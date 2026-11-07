@@ -661,6 +661,8 @@ export const ContentApp = ({
           >
           <span className="cub-meter-hover" />
           <span className="cub-meter-fill" style={{ width: `${barWidth}%` }} />
+          {/* Stands in for the meter when the composer row is too narrow for it. */}
+          <span className="cub-meter-number" aria-hidden="true">{barDisplay}</span>
           <span className="cub-usage-tooltip" role="tooltip">
             {showReviewBanner && (
               <span className="cub-review-banner">

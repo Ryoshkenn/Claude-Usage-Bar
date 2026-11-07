@@ -66,9 +66,8 @@ export const findCoworkControlsAnchor = (disclaimerMount: HTMLElement | null): H
 // sits absolutely centered between the two groups — and when the column gets
 // too narrow (e.g. a doc open in the side panel) Claude turns that copy
 // `invisible` and shows a second one in a band above the composer.
-// The bar takes the empty middle of the chin when it fits, otherwise its own
-// row under the chin (appended to the ChatComposer, so it pushes the composer
-// up instead of overlaying anything).
+// The bar takes the empty middle of the chin, folding to fit when the middle
+// gets narrow (see pickFitLevel).
 export interface ChinSlot {
   composer: HTMLElement;
   row: HTMLElement;
@@ -97,7 +96,7 @@ export const findChinSlot = (): ChinSlot | null => {
 //     ├─ [data-testid="chat-input"] (the editor)
 //     └─ row: [data-testid="chat-input-attach"] … [data-testid="model-selector-dropdown"]
 // The row is the nearest ancestor of + that also holds the model picker. The
-// fieldset is the "composer": a spacer appended to it lands under the whole card.
+// fieldset is the "composer", whose size changes trigger a re-fit.
 const NEW_COMPOSER_EDITOR_SELECTOR = '[data-testid="chat-input"]';
 const NEW_COMPOSER_ATTACH_SELECTOR = '[data-testid="chat-input-attach"]';
 const NEW_COMPOSER_MODEL_SELECTOR = '[data-testid="model-selector-dropdown"]';
@@ -118,6 +117,25 @@ export const findToolbarSlot = (): ChinSlot | null => {
     return null;
   }
   return { composer, row };
+};
+
+// How far the bar folds to fit the free space in the composer row. Each level
+// drops one more thing, and the bar never leaves the row for a line of its own
+// (that pushed the composer up and ate the transcript):
+//   0 everything
+//   1 the meter shrinks to its percentage
+//   2 …and the prompt clipboard (and the beta Compact button) go
+//   3 …and the context wheel goes
+//   4 nothing: not even the percentage fits
+export const FIT_LEVEL_HIDDEN = 4;
+
+export const pickFitLevel = (available: number, widthAt: (level: number) => number): number => {
+  for (let level = 0; level < FIT_LEVEL_HIDDEN; level += 1) {
+    if (widthAt(level) <= available) {
+      return level;
+    }
+  }
+  return FIT_LEVEL_HIDDEN;
 };
 
 // The chin's own disclaimer (not the band copy above the composer).

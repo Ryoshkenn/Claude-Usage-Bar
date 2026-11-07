@@ -152,6 +152,69 @@ body.cub-tour-bar-open #claude-usage-bar-root {
   flex-shrink: 0;
 }
 
+/* ── Folding to fit the composer row ──────────────────────
+   content.tsx sets data-cub-fit on the host when the free space in the
+   composer row is too narrow for everything: 1 turns the meter into its
+   percentage, 2 also drops the clipboard (and Compact), 3 also drops the
+   context wheel. Past that the host is hidden. */
+
+.cub-meter-number {
+  display: none;
+}
+
+#claude-usage-bar-root[data-cub-fit] .cub-bar-cell {
+  min-width: 0;
+}
+
+#claude-usage-bar-root[data-cub-fit] .cub-bar-label,
+#claude-usage-bar-root[data-cub-fit] .cub-meter-fill {
+  display: none;
+}
+
+#claude-usage-bar-root[data-cub-fit] .cub-meter {
+  width: auto;
+  flex: none;
+  height: auto;
+  /* !important: the light theme paints the track with a later rule. */
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#claude-usage-bar-root[data-cub-fit] .cub-meter-number {
+  display: inline;
+  font-size: 14px;
+  line-height: 1;
+  color: rgb(195 194 184);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+#claude-usage-bar-root[data-cub-fit] .cub-meter[data-near-limit="true"] > .cub-meter-number {
+  animation: cub-meter-breathe 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #claude-usage-bar-root[data-cub-fit] .cub-meter[data-near-limit="true"] > .cub-meter-number {
+    animation: none;
+  }
+}
+
+/* The folded meter sits at the row's left edge; open its details from there
+   instead of centred on it, or the panel hangs off the composer. */
+#claude-usage-bar-root[data-cub-fit] .cub-usage-tooltip {
+  left: 0;
+  translate: 50% 0;
+}
+
+#claude-usage-bar-root[data-cub-fit="2"] .cub-prompt-button,
+#claude-usage-bar-root[data-cub-fit="2"] .cub-compact-btn,
+#claude-usage-bar-root[data-cub-fit="3"] .cub-prompt-button,
+#claude-usage-bar-root[data-cub-fit="3"] .cub-compact-btn,
+#claude-usage-bar-root[data-cub-fit="3"] .cub-wheel-wrap {
+  display: none !important;
+}
+
 /* ── Wheel wrap (optional label + ring, inline) ───────────── */
 
 .cub-wheel-wrap {
@@ -837,6 +900,7 @@ button.cub-ctx-percent[data-loading="true"] {
 }
 
 #claude-usage-bar-root.cub-theme-light .cub-bar-label,
+#claude-usage-bar-root.cub-theme-light .cub-meter-number,
 #claude-usage-bar-root.cub-theme-light .cub-wheel-label {
   color: rgb(80 78 72);
 }

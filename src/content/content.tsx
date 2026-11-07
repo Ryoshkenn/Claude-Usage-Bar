@@ -26,8 +26,10 @@ import {
   findDisclaimerMount,
   findNewChatInsertionPoint,
   findToolbarSlot,
+  FIT_LEVEL_HIDDEN,
   measureCardActionStrip,
   measureChinGap,
+  pickFitLevel,
   type ChinSlot,
   type NewChatInsertionPoint,
 } from "./composerMount";
@@ -66,7 +68,6 @@ let disclaimerResizeObserver: ResizeObserver | null = null;
 let chinObservedComposer: HTMLElement | null = null;
 let chinHiddenDisclaimer: HTMLElement | null = null;
 let observedBarRoot: Element | null = null;
-let chinSpacer: HTMLElement | null = null;
 let lastSentCount = 0;
 let lastApiRefreshUrl = "";
 let lastConversationContextUrl = "";
@@ -255,11 +256,8 @@ const removeStaleHosts = () => {
       element.remove();
     }
   });
-  document.querySelectorAll<HTMLElement>("#claude-usage-bar-spacer").forEach((element) => {
-    if (element !== chinSpacer) {
-      element.remove();
-    }
-  });
+  // Older builds reserved a row under the composer; drop any left behind.
+  document.querySelectorAll<HTMLElement>("#claude-usage-bar-spacer").forEach((element) => element.remove());
 };
 
 const removeUsageBarHost = () => {
@@ -557,41 +555,28 @@ const observeChinComposer = (composer: HTMLElement | null) => {
   }
 };
 
-// Height of the reserved row under the chin when the bar doesn't fit inside it.
-const CHIN_ROW_HEIGHT_PX = 28;
-
-const removeChinSpacer = () => {
-  chinSpacer?.remove();
-  chinSpacer = null;
-};
-
-// An empty row appended to the composer so Claude lays out (and pushes the
-// composer up) around the bar. The bar itself stays a body-level fixed overlay
-// on top of it: mounted inside Claude's column, its popovers got clipped and
-// the clipboard's full-page backdrop was trapped in the composer.
-const ensureChinSpacer = (composer: HTMLElement): HTMLElement => {
-  if (!chinSpacer) {
-    chinSpacer = document.createElement("div");
-    chinSpacer.id = "claude-usage-bar-spacer";
-    chinSpacer.setAttribute("aria-hidden", "true");
-    chinSpacer.style.setProperty("height", `${CHIN_ROW_HEIGHT_PX}px`, "important");
-    chinSpacer.style.setProperty("flex", "none", "important");
-    chinSpacer.style.setProperty("pointer-events", "none", "important");
+const setFitLevel = (level: number) => {
+  if (!host) {
+    return;
   }
-  if (chinSpacer.parentElement !== composer || chinSpacer.nextElementSibling) {
-    composer.appendChild(chinSpacer);
+  if (level > 0) {
+    host.setAttribute("data-cub-fit", String(Math.min(level, FIT_LEVEL_HIDDEN - 1)));
+  } else {
+    host.removeAttribute("data-cub-fit");
   }
-  return chinSpacer;
 };
 
 const releaseChin = () => {
   setChinDisclaimerHidden(null);
   observeChinComposer(null);
-  removeChinSpacer();
+  setFitLevel(0);
   host?.classList.remove("cub-chin-overlay");
 };
 
-// Natural width of the rendered bar content (0 before the first render).
+// Width the bar's in-flow pieces take side by side (0 before the first render).
+// Summed per child rather than read off the root: the root's scrollWidth also
+// counts the hidden details panel hanging off the meter, which once folded is
+// far wider than the meter itself.
 const measureBarWidth = (): number => {
   const barRoot = host?.querySelector(".cub-root");
   if (!barRoot) {
@@ -604,12 +589,38 @@ const measureBarWidth = (): number => {
     observedBarRoot = barRoot;
     disclaimerResizeObserver?.observe(barRoot);
   }
-  return Math.ceil(Math.max(barRoot.scrollWidth, barRoot.getBoundingClientRect().width));
+  let width = 0;
+  let count = 0;
+  for (const child of barRoot.children) {
+    const style = getComputedStyle(child);
+    if (style.display === "none" || style.position === "absolute" || style.position === "fixed") {
+      continue;
+    }
+    const childWidth = child.getBoundingClientRect().width;
+    if (childWidth > 0) {
+      width += childWidth;
+      count += 1;
+    }
+  }
+  const gap = parseFloat(getComputedStyle(barRoot).columnGap) || 0;
+  return Math.ceil(width + gap * Math.max(0, count - 1));
 };
 
-// Sit in the empty middle of the chin (between + / mic and the model picker)
-// while it fits; otherwise take a real row under the chin so the composer is
-// pushed up instead of the bar overlapping controls.
+// Fold the bar until it fits the gap (see pickFitLevel); the result is left
+// applied. Measuring needs the host laid out, so the caller shows it first.
+const fitLevelFor = (gap: { left: number; right: number } | null): number => {
+  if (!gap) {
+    return FIT_LEVEL_HIDDEN;
+  }
+  return pickFitLevel(gap.right - gap.left - CHIN_GAP_PADDING_PX * 2, (level) => {
+    setFitLevel(level);
+    return measureBarWidth();
+  });
+};
+
+// Sit in the empty middle of the chin (between + / mic and the model picker),
+// folding to fit as the composer narrows. The bar never takes a row of its own
+// under the composer: that pushed the composer up and ate into the transcript.
 const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
   if (!host) {
     return false;
@@ -620,19 +631,8 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
   }
   observeChinComposer(composer);
 
-  const barWidth = measureBarWidth();
-  const fitsIn = (gap: { left: number; right: number } | null) =>
-    gap !== null && gap.right - gap.left - CHIN_GAP_PADDING_PX * 2 >= barWidth;
-  // Preferred on /new: the strip inside the card between + and dictate/voice.
-  const strip = measureCardActionStrip(composer);
-  const stripFits = strip !== null && fitsIn(strip.gap);
-  const gap = stripFits ? null : measureChinGap(row);
-  const rowRect = row.getBoundingClientRect();
-  const fits = !stripFits && rowRect.height > 0 && fitsIn(gap);
-
   if (host.classList.contains("cub-new-chat-inline")) {
     host.classList.remove("cub-new-chat-inline");
-    host.style.removeProperty("display");
     applyFixedHostStyles();
   }
   host.classList.add("cub-chin-overlay");
@@ -640,34 +640,41 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
     document.body.appendChild(host);
   }
   removeStaleHosts();
+  host.style.setProperty("display", "flex", "important");
+
+  // Preferred on /new: the strip inside the card between + and dictate/voice.
+  // The chin's gap wins only when the bar has to fold less there.
+  const strip = measureCardActionStrip(composer);
+  const stripLevel = strip ? fitLevelFor(strip.gap) : FIT_LEVEL_HIDDEN;
+  const rowRect = row.getBoundingClientRect();
+  const gap = stripLevel > 0 && rowRect.height > 0 ? measureChinGap(row) : null;
+  const chinLevel = gap ? fitLevelFor(gap) : FIT_LEVEL_HIDDEN;
+  const useStrip = stripLevel <= chinLevel;
+  const level = Math.min(stripLevel, chinLevel);
+  setFitLevel(level);
+
+  if (level >= FIT_LEVEL_HIDDEN) {
+    setChinDisclaimerHidden(null);
+    host.style.setProperty("display", "none", "important");
+    return true;
+  }
 
   let left: number;
   let top: number;
   let height: number;
-  if (stripFits && strip?.gap) {
-    removeChinSpacer();
+  if (useStrip && strip?.gap) {
     setChinDisclaimerHidden(null);
     left = strip.gap.left + CHIN_GAP_PADDING_PX;
     top = strip.top;
     height = strip.height;
-  } else if (fits && gap) {
+  } else {
     // Left-aligned in the free middle of the chin, just past + / mic.
-    removeChinSpacer();
     setChinDisclaimerHidden(findChinDisclaimer(row));
-    left = gap.left + CHIN_GAP_PADDING_PX;
+    left = (gap?.left ?? rowRect.left) + CHIN_GAP_PADDING_PX;
     top = rowRect.top;
     height = rowRect.height;
-  } else {
-    // Its own row under the chin, lined up with the first chin control.
-    setChinDisclaimerHidden(null);
-    const spacerRect = ensureChinSpacer(composer).getBoundingClientRect();
-    const firstControl = row.querySelector<HTMLElement>("button")?.getBoundingClientRect();
-    left = firstControl && firstControl.width > 0 ? firstControl.left : spacerRect.left;
-    top = spacerRect.top;
-    height = spacerRect.height;
   }
 
-  host.style.setProperty("display", "flex", "important");
   host.style.setProperty("left", `${Math.round(left)}px`, "important");
   host.style.setProperty("top", `${Math.round(top)}px`, "important");
   host.style.removeProperty("width");

@@ -16,6 +16,15 @@ describe("content styles", () => {
     expect(contentScript).toContain("window.addEventListener(\"scroll\", repositionHost");
   });
 
+  it("folds into the composer row instead of reserving a row under it", () => {
+    expect(contentScript).not.toContain("ensureChinSpacer");
+    expect(contentScript).toContain('host.setAttribute("data-cub-fit"');
+    expect(styles).toContain("#claude-usage-bar-root[data-cub-fit] .cub-meter-number {\n  display: inline;");
+    expect(styles).toContain('#claude-usage-bar-root[data-cub-fit="2"] .cub-prompt-button,');
+    expect(styles).toContain('#claude-usage-bar-root[data-cub-fit="3"] .cub-wheel-wrap {');
+    expect(styles).toContain("#claude-usage-bar-root.cub-theme-light .cub-meter-number,");
+  });
+
   it("uses a thicker rounded-rectangle main meter", () => {
     expect(styles).toContain("height: 10px;");
     expect(styles).toContain("border-radius: 3px;");
@@ -36,7 +45,7 @@ describe("content styles", () => {
 
   it("uses readable dark text for inline labels in light mode", () => {
     expect(styles).toContain(
-      "#claude-usage-bar-root.cub-theme-light .cub-bar-label,\n#claude-usage-bar-root.cub-theme-light .cub-wheel-label {\n  color: rgb(80 78 72);",
+      "#claude-usage-bar-root.cub-theme-light .cub-bar-label,\n#claude-usage-bar-root.cub-theme-light .cub-meter-number,\n#claude-usage-bar-root.cub-theme-light .cub-wheel-label {\n  color: rgb(80 78 72);",
     );
   });
 

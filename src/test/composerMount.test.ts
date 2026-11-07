@@ -14,10 +14,43 @@ import {
   findNewChatComposerCard,
   findNewChatComposerSurface,
   findNewChatInsertionPoint,
+  FIT_LEVEL_HIDDEN,
+  pickFitLevel,
 } from "../content/composerMount";
 
 afterEach(() => {
   document.body.innerHTML = "";
+});
+
+describe("folding the bar to fit the composer row", () => {
+  // Widths per level: full, meter as number, no clipboard, no context wheel.
+  const widths = [260, 120, 84, 40];
+  const widthAt = (level: number) => widths[level];
+
+  it("keeps everything when it fits", () => {
+    expect(pickFitLevel(400, widthAt)).toBe(0);
+    expect(pickFitLevel(260, widthAt)).toBe(0);
+  });
+
+  it("drops the meter first, then the clipboard, then the context wheel", () => {
+    expect(pickFitLevel(259, widthAt)).toBe(1);
+    expect(pickFitLevel(100, widthAt)).toBe(2);
+    expect(pickFitLevel(60, widthAt)).toBe(3);
+  });
+
+  it("hides the bar when not even the percentage fits", () => {
+    expect(pickFitLevel(39, widthAt)).toBe(FIT_LEVEL_HIDDEN);
+    expect(pickFitLevel(-10, widthAt)).toBe(FIT_LEVEL_HIDDEN);
+  });
+
+  it("measures levels in order and stops at the first that fits", () => {
+    const measured: number[] = [];
+    pickFitLevel(100, (level) => {
+      measured.push(level);
+      return widths[level];
+    });
+    expect(measured).toEqual([0, 1, 2]);
+  });
 });
 
 describe("composer mounting", () => {
