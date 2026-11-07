@@ -620,6 +620,18 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
   }
   observeChinComposer(composer);
 
+  // A closed composer (e.g. a Claude doc opened full screen) stays in the DOM
+  // with no layout box. Every rect below would be zeros and pin the bar to the
+  // top-left corner, so hide it until the composer has a box again. The resize
+  // observer on the composer fires when it reappears.
+  const composerRect = composer.getBoundingClientRect();
+  if (composerRect.width <= 0 || composerRect.height <= 0) {
+    removeChinSpacer();
+    setChinDisclaimerHidden(null);
+    host.style.setProperty("display", "none", "important");
+    return true;
+  }
+
   const barWidth = measureBarWidth();
   const fitsIn = (gap: { left: number; right: number } | null) =>
     gap !== null && gap.right - gap.left - CHIN_GAP_PADDING_PX * 2 >= barWidth;
