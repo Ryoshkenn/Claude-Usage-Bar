@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "Nämä keskustelun oikean reunan merkit kuvaavat viestejäsi, ja kirkas merkki näyttää nykyisen kohtasi. Siirry mihin tahansa viestiin napsauttamalla sen merkkiä."
   },
-  "tourCacheTitle": {
-    "message": "Välimuistiajastin"
-  },
-  "tourCacheBody": {
-    "message": "Kun Claude vastaa, kehotevälimuistisi pysyy lämpimänä muutaman minuutin, jolloin jatkokysymys kuluttaa vähemmän käyttörajaasi. Välimuistiajastin laskee tätä aikaa keskustelun ylätunnisteessa."
-  },
-  "tourCacheAsk": {
-    "message": "Näytetäänkö välimuistiajastin?"
-  },
-  "tourUseIt": {
-    "message": "Ota käyttöön"
-  },
   "tourThreadTitle": {
     "message": "Ketjunäkymä"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Kun keskustelu ylittää 250K tokenia ja sen välimuisti on vanhentunut, Tiivistä-painike laatii pyynnön siirtoyhteenvedosta uuden keskustelun aloittamiseen."
   },
+  "setSecLegacy": {
+    "message": "Vanhat ominaisuudet"
+  },
+  "setLegacyClipboard": {
+    "message": "Kehoteleikepöytä"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Tallentaa kehotteita, jotka voit liittää kirjoituskenttään käyttöpalkin vieressä olevasta ⌘-painikkeesta."
+  },
   "compactButton": {
     "message": "Tiivistä"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Tiivistä tämä keskustelu siirtoyhteenvedoksi, jonka voin liittää uuteen keskusteluun: tavoite, keskeiset päätökset, nykytilanne, avoimet kysymykset sekä kaikki koodi tai tiedot, joita vielä tarvitsen. Pidä se lyhyenä."
+  },
+  "compactTitleUpdate": {
+    "message": "Aloita omalla rivillään uuden keskustelun otsikolla: tämän keskustelun nimi on ”$1”, joten päivitä otsikko vastaamaan nykytilannetta."
+  },
+  "compactTitleNew": {
+    "message": "Aloita omalla rivillään lyhyellä otsikolla uudelle keskustelulle nykytilanteen pohjalta."
   },
   "compactTooltip": {
     "message": "Välimuisti on vanhentunut, joten seuraava viestisi lukee kaikki $1 tokenia uudelleen täyteen hintaan. Tämä laatii pyynnön siirtoyhteenvedosta, jonka voit viedä uuteen keskusteluun."

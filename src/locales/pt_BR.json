@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "Em uma conversa, estes marcadores na borda direita representam suas mensagens, e o mais claro indica onde você está. Clique em qualquer marcador para ir até ele."
   },
-  "tourCacheTitle": {
-    "message": "Temporizador de cache"
-  },
-  "tourCacheBody": {
-    "message": "Depois que o Claude responde, o cache do seu prompt continua ativo por alguns minutos, então a próxima mensagem consome menos do seu limite. O temporizador de cache faz essa contagem regressiva no cabeçalho da conversa."
-  },
-  "tourCacheAsk": {
-    "message": "Mostrar o temporizador de cache?"
-  },
-  "tourUseIt": {
-    "message": "Usar"
-  },
   "tourThreadTitle": {
     "message": "Visão de conversas"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Quando um chat passa de 250K tokens e o cache expirou, um botão Compactar redige um pedido de resumo de passagem para começar um novo chat."
   },
+  "setSecLegacy": {
+    "message": "Recursos antigos"
+  },
+  "setLegacyClipboard": {
+    "message": "Área de Transferência de Prompts"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Salva prompts que você pode colar no campo de mensagem com um botão ⌘ ao lado da barra de uso."
+  },
   "compactButton": {
     "message": "Compactar"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Resuma esta conversa como uma passagem compacta que eu possa colar em um novo chat: o objetivo, as decisões principais, o estado atual, as questões em aberto e qualquer código ou fato de que eu ainda vá precisar. Seja conciso."
+  },
+  "compactTitleUpdate": {
+    "message": "Comece com um título para o novo chat em uma linha própria: este chat se chama “$1”, então atualize esse título de acordo com a situação atual."
+  },
+  "compactTitleNew": {
+    "message": "Comece com um título curto para o novo chat em uma linha própria, de acordo com a situação atual."
   },
   "compactTooltip": {
     "message": "O cache expirou, então sua próxima mensagem relê todos os $1 tokens pelo preço cheio. Isto redige um pedido de resumo de passagem para levar a um novo chat."

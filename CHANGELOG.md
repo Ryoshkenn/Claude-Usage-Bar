@@ -9,10 +9,11 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
 - The usage bar breathes slowly once it reaches 80%, so getting close to a limit is noticed without reading the number. It stops at 100%, and with reduced motion on.
 - A Beta section in Usage Bar settings. Beta features are off until you turn them on there:
   - Learned pace marker: the weekly marker follows the hours you usually use Claude instead of a straight line, once a week of learning is in.
-  - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat.
+  - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat. The summary starts with a title for the new chat: the current chat's name, updated to where things stand.
 
 ### Changed
 - The thread view switch moved from Sidebar to Beta. The tour and the one-time card still offer it.
+- The Prompt Clipboard and the cache timer are off for everyone and have moved to a new Legacy section in Usage Bar settings, where they can be turned back on until they're removed. Saved prompts are kept. The tour no longer offers the cache timer.
 
 ## [1.7.0] - 2026-10-31
 

@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "In a chat, these marks on the right edge stand for your messages, and the bright one is where you are. Click any mark to jump to it."
   },
-  "tourCacheTitle": {
-    "message": "Cache timer"
-  },
-  "tourCacheBody": {
-    "message": "After Claude replies, your prompt cache stays warm for a few minutes, so a follow-up costs less of your limit. The cache timer counts that down in the chat header."
-  },
-  "tourCacheAsk": {
-    "message": "Show the cache timer?"
-  },
-  "tourUseIt": {
-    "message": "Use it"
-  },
   "tourThreadTitle": {
     "message": "Thread view"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Once a chat passes 250K tokens and its cache has expired, a Compact button drafts a request for a handoff summary to start a new chat with."
   },
+  "setSecLegacy": {
+    "message": "Legacy"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Saves prompts you can paste into the composer from a ⌘ button beside the usage bar."
+  },
   "compactButton": {
     "message": "Compact"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Summarize this conversation as a compact handoff I can paste into a new chat: the goal, key decisions, current state, open questions, and any code or facts I'll still need. Keep it concise."
+  },
+  "compactTitleUpdate": {
+    "message": "Begin with a title for the new chat on its own line: this chat is called “$1”, so update that title to where things stand now."
+  },
+  "compactTitleNew": {
+    "message": "Begin with a short title for the new chat on its own line, based on where things stand now."
   },
   "compactTooltip": {
     "message": "The cache has expired, so your next message re-reads all $1 tokens at full cost. This drafts a request for a handoff summary you can carry into a new chat."

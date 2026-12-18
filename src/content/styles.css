@@ -1170,8 +1170,7 @@ body.cub-tour-bar-open .cub-usage-tooltip {
 /* Fade-out state during page navigation */
 .cub-tour-fading .cub-tour-spotlight,
 .cub-tour-fading .cub-tour-card,
-.cub-tour-fading .cub-tour-demo-rail,
-.cub-tour-fading .cub-tour-demo-cache {
+.cub-tour-fading .cub-tour-demo-rail {
   opacity: 0;
   transition: opacity 180ms ease;
 }
@@ -1365,72 +1364,6 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   margin: 0 0 14px;
   color: var(--cub-tour-text);
   user-select: none;
-}
-
-.cub-tour-cache-preview {
-  overflow: hidden;
-  border: 1px solid var(--cub-tour-line);
-  border-radius: 10px;
-  background: var(--cub-tour-surface);
-}
-
-.cub-tour-mock-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 40px;
-  padding: 0 8px 0 12px;
-  border-bottom: 1px solid var(--cub-tour-line);
-}
-
-.cub-tour-mock-title {
-  overflow: hidden;
-  font-size: 13px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* The real timer's hover tooltip would be clipped by the preview. */
-.cub-tour-cache-preview .cub-cache-timer-tooltip {
-  display: none;
-}
-
-.cub-tour-mock-spacer {
-  flex: 1;
-}
-
-.cub-tour-mock-pill {
-  flex: none;
-  width: 54px;
-  height: 20px;
-  border-radius: 6px;
-  background: var(--cub-tour-line);
-}
-
-.cub-tour-mock-chat {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 12px;
-}
-
-.cub-tour-mock-bubble--user {
-  align-self: flex-end;
-  width: 45%;
-  height: 22px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 9%);
-}
-
-.cub-tour-mock-line {
-  width: 90%;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--cub-tour-line);
-}
-
-.cub-tour-mock-line--short {
-  width: 60%;
 }
 
 .cub-tour-thread-cols {
@@ -1715,10 +1648,6 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   --cub-tour-line: rgb(0 0 0 / 8%);
   --cub-tour-text: rgb(28 28 27);
   --cub-tour-muted: rgb(120 118 112);
-}
-
-.cub-tour-light .cub-tour-mock-bubble--user {
-  background: rgb(0 0 0 / 8%);
 }
 
 .cub-tour-light .cub-tour-thread-row {

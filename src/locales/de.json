@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "In einem Chat stehen diese Markierungen am rechten Rand für deine Nachrichten, und die hervorgehobene zeigt deine aktuelle Position. Klicke auf eine Markierung, um dorthin zu springen."
   },
-  "tourCacheTitle": {
-    "message": "Cache-Timer"
-  },
-  "tourCacheBody": {
-    "message": "Nach einer Antwort von Claude bleibt dein Prompt-Cache einige Minuten aktiv, sodass eine Anschlussfrage weniger vom Limit verbraucht. Der Cache-Timer zählt diese Zeit oben im Chat herunter."
-  },
-  "tourCacheAsk": {
-    "message": "Cache-Timer anzeigen?"
-  },
-  "tourUseIt": {
-    "message": "Aktivieren"
-  },
   "tourThreadTitle": {
     "message": "Unterhaltungsansicht"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Sobald ein Chat 250K Tokens überschreitet und sein Cache abgelaufen ist, entwirft eine Kompakt-Schaltfläche eine Bitte um eine Übergabe-Zusammenfassung für einen neuen Chat."
   },
+  "setSecLegacy": {
+    "message": "Ältere Funktionen"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Speichert Prompts, die du über eine ⌘-Schaltfläche neben der Nutzungsleiste ins Eingabefeld einfügen kannst."
+  },
   "compactButton": {
     "message": "Kompakt"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Fasse dieses Gespräch als kompakte Übergabe zusammen, die ich in einen neuen Chat einfügen kann: Ziel, wichtige Entscheidungen, aktueller Stand, offene Fragen und jeglicher Code oder Fakten, die ich noch brauche. Halte es knapp."
+  },
+  "compactTitleUpdate": {
+    "message": "Beginne mit einem Titel für den neuen Chat in einer eigenen Zeile: Dieser Chat heißt „$1“, passe den Titel also an den aktuellen Stand an."
+  },
+  "compactTitleNew": {
+    "message": "Beginne mit einem kurzen Titel für den neuen Chat in einer eigenen Zeile, passend zum aktuellen Stand."
   },
   "compactTooltip": {
     "message": "Der Cache ist abgelaufen, daher liest deine nächste Nachricht alle $1 Tokens zum vollen Preis neu. Dies entwirft eine Bitte um eine Übergabe-Zusammenfassung für einen neuen Chat."

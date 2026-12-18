@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "I en samtale viser disse merkene langs høyre kant meldingene dine, og det opplyste merket viser hvor du er. Klikk på et merke for å hoppe til det."
   },
-  "tourCacheTitle": {
-    "message": "Hurtigbuffernedtelling"
-  },
-  "tourCacheBody": {
-    "message": "Etter at Claude svarer, holdes hurtigbufferen varm i noen minutter, slik at en oppfølging bruker mindre av kvoten din. Hurtigbuffernedtellingen teller ned tiden øverst i samtalen."
-  },
-  "tourCacheAsk": {
-    "message": "Vise hurtigbuffernedtellingen?"
-  },
-  "tourUseIt": {
-    "message": "Bruk den"
-  },
   "tourThreadTitle": {
     "message": "Trådvisning"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Når en chat passerer 250K tokens og hurtigbufferen har utløpt, skriver en Komprimer-knapp en forespørsel om et overleveringssammendrag å starte en ny chat med."
   },
+  "setSecLegacy": {
+    "message": "Eldre funksjoner"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt-utklippstavle"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Lagrer prompter du kan lime inn i skrivefeltet fra en ⌘-knapp ved siden av forbrukslinjen."
+  },
   "compactButton": {
     "message": "Komprimer"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Oppsummer denne samtalen som en kompakt overlevering jeg kan lime inn i en ny chat: målet, viktige beslutninger, nåværende status, åpne spørsmål og all kode eller fakta jeg fortsatt trenger. Hold det kort."
+  },
+  "compactTitleUpdate": {
+    "message": "Start med en tittel for den nye chatten på en egen linje: denne chatten heter «$1», så oppdater tittelen slik at den passer til der ting står nå."
+  },
+  "compactTitleNew": {
+    "message": "Start med en kort tittel for den nye chatten på en egen linje, ut fra der ting står nå."
   },
   "compactTooltip": {
     "message": "Hurtigbufferen har utløpt, så neste melding leser alle $1 tokens på nytt til full pris. Dette skriver en forespørsel om et overleveringssammendrag du kan ta med til en ny chat."

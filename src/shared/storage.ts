@@ -76,7 +76,6 @@ export const DEFAULT_SETTINGS: Settings = {
   showPace: true,
   // The cache timer defaults off (the tour offers it); the bar defaults on.
   // Either choice sticks (reads honor the stored value).
-  showCacheTimer: false,
   showMessageRail: true,
   paceSurplusFormat: "percent",
   weeklyMetricsEnabled: true,
@@ -86,7 +85,6 @@ export const DEFAULT_SETTINGS: Settings = {
   weeklyManualStartHour: 9,
   hasSeenTour: false,
   seenThreadViewIntro: false,
-  showClipboard: true,
   // Banners default to claude.ai only: useful out of the box, and it needs no
   // permission beyond the one the extension already has.
   resetBannerScope: "claude",
@@ -95,6 +93,9 @@ export const DEFAULT_SETTINGS: Settings = {
   // Beta features are always off until turned on under Settings → Beta.
   betaLearnedPace: false,
   betaCompactButton: false,
+  // Legacy features stay off until turned back on under Settings → Legacy.
+  legacyPromptClipboard: false,
+  legacyCacheTimer: false,
 };
 
 // Rewrite settings persisted by older versions onto the current schema. The
@@ -115,6 +116,11 @@ interface RemovedSettings {
   threadSidebarRecentCount?: unknown;
   // UI language picker — the UI now follows Claude's own language.
   language?: unknown;
+  // The prompt clipboard's on/off (on by default). It moved to Legacy as
+  // legacyPromptClipboard, off for everyone; saved prompts are kept.
+  showClipboard?: unknown;
+  // The cache timer's on/off, likewise moved to Legacy as legacyCacheTimer, off.
+  showCacheTimer?: unknown;
 }
 
 const migrateSettings = (stored: Settings & RemovedSettings): Settings => {
@@ -123,6 +129,8 @@ const migrateSettings = (stored: Settings & RemovedSettings): Settings => {
     threadDoneAlerts: _threadDoneAlerts,
     threadSidebarRecentCount: _threadRecentCount,
     language: _language,
+    showClipboard: _showClipboard,
+    showCacheTimer: _showCacheTimer,
     resetBannerSession,
     resetBannerWeekly,
     ...settings

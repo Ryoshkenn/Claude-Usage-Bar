@@ -163,7 +163,7 @@ describe("content styles", () => {
     expect(contentScript).toContain("location.pathname.startsWith(\"/designs/\")");
     expect(contentScript).toContain("barMetric: \"session\" as const");
     expect(contentScript).toContain("showWheel: false");
-    expect(contentScript).toContain("showClipboard: false");
+    expect(contentScript).toContain("legacyPromptClipboard: false");
     expect(contentScript).toContain("ringTarget: \"hidden\" as const");
   });
 });

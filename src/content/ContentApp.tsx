@@ -362,6 +362,32 @@ const ringMetricLabel = (metric: string): string | undefined => {
 // with a handoff summary is worth offering.
 export const COMPACT_MIN_TOKENS = 250_000;
 
+// The open chat's name, from the tab title Claude sets ("Name - Claude"), so
+// Claude's handoff can suggest the new chat's title. Claude doesn't see chat
+// names itself. Read when Compact is clicked, only to go into the drafted
+// prompt the user sees before sending; never kept.
+export const currentChatTitle = (): string | null => {
+  const title = document.title.replace(/\s+[-–—|]\s+Claude\s*$/, "").trim();
+  if (!title || /^claude$/i.test(title)) return null;
+  return title;
+};
+
+export const buildCompactPrompt = (title: string | null): string => {
+  const base = t(
+    "compactPrompt",
+    "Summarize this conversation as a compact handoff I can paste into a new chat: the goal, key decisions, current state, open questions, and any code or facts I'll still need. Keep it concise.",
+  );
+  const titleLine = title
+    ? t(
+        "compactTitleUpdate",
+        "Begin with a title for the new chat on its own line: this chat is called “$1”, so update that title to where things stand now.",
+        title,
+      )
+    : t("compactTitleNew", "Begin with a short title for the new chat on its own line, based on where things stand now.");
+  // Full-width sentence endings (Japanese, Chinese) take no space after them.
+  return `${base}${/[。！？]$/.test(base) ? "" : " "}${titleLine}`;
+};
+
 interface CompactButtonProps {
   cacheExpiresAt?: number;
   contextTokens?: number;
@@ -390,12 +416,7 @@ export const CompactButton = ({ cacheExpiresAt, contextTokens }: CompactButtonPr
       data-display="text"
       aria-label={t("compactAria", "Compact this chat: draft a handoff summary for a new chat")}
       onClick={() => {
-        insertIntoComposer(
-          t(
-            "compactPrompt",
-            "Summarize this conversation as a compact handoff I can paste into a new chat: the goal, key decisions, current state, open questions, and any code or facts I'll still need. Keep it concise.",
-          ),
-        );
+        insertIntoComposer(buildCompactPrompt(currentChatTitle()));
       }}
     >
       {t("compactButton", "Compact")}
@@ -493,7 +514,7 @@ export const ContentApp = ({
   const showWheel = settings.showWheel !== false;
   const contextDisplay = settings.contextDisplay ?? "ring";
   const showPace = settings.showPace !== false;
-  const showClipboard = settings.showClipboard !== false;
+  const showClipboard = settings.legacyPromptClipboard === true;
 
   // Model-aware window: Opus 5 / Sonnet 5 / Fable 5.1 get 1M, Opus 4.6–4.8 and
   // Sonnet 4.6 get 500K, everything else (and unknown models) 200K. The label

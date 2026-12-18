@@ -1,42 +1,13 @@
 import { useEffect, useState } from "react";
 import { t } from "../shared/i18n";
-import { CacheTimer } from "./ContentApp";
 
 // Mock-ups shown inside the onboarding tour's card, so a feature can be judged
 // before it's switched on. They draw nothing from the page: titles and times
 // are made up.
 
-const CACHE_TTL_MS = 5 * 60_000;
-
 const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
-// A chat header with the real cache timer in it, counting down from five
-// minutes and starting over, as it would after each reply.
-export const CacheTimerPreview = () => {
-  const [expiresAt, setExpiresAt] = useState(() => Date.now() + CACHE_TTL_MS - 1_000);
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setExpiresAt((current) => (current - Date.now() < CACHE_TTL_MS - 30_000 ? Date.now() + CACHE_TTL_MS - 1_000 : current));
-    }, 1_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return (
-    <div className="cub-tour-preview cub-tour-cache-preview" aria-hidden="true">
-      <div className="cub-tour-mock-header">
-        <span className="cub-tour-mock-title">{t("tourMockThread2", "Weekly report draft")}</span>
-        <CacheTimer cacheExpiresAt={expiresAt} />
-        <span className="cub-tour-mock-spacer" />
-        <span className="cub-tour-mock-pill" />
-      </div>
-      <div className="cub-tour-mock-chat">
-        <span className="cub-tour-mock-bubble cub-tour-mock-bubble--user" />
-        <span className="cub-tour-mock-line" />
-        <span className="cub-tour-mock-line cub-tour-mock-line--short" />
-      </div>
-    </div>
-  );
-};
 
 // One loop of the thread view's story: a thread is started, works, finishes,
 // and is settled away. Each phase holds for its duration (ms).

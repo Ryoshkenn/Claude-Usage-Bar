@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "Dans une conversation, ces repères sur le bord droit représentent vos messages, et le plus lumineux indique où vous êtes. Cliquez sur un repère pour y accéder."
   },
-  "tourCacheTitle": {
-    "message": "Minuteur de cache"
-  },
-  "tourCacheBody": {
-    "message": "Après une réponse de Claude, votre cache de prompt reste actif quelques minutes : un message de suivi consomme alors moins de votre limite. Le minuteur de cache affiche ce décompte dans l'en-tête de la conversation."
-  },
-  "tourCacheAsk": {
-    "message": "Afficher le minuteur de cache ?"
-  },
-  "tourUseIt": {
-    "message": "L'utiliser"
-  },
   "tourThreadTitle": {
     "message": "Vue des conversations"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Quand une discussion dépasse 250K tokens et que son cache a expiré, un bouton Compacter rédige une demande de résumé de passation pour démarrer une nouvelle discussion."
   },
+  "setSecLegacy": {
+    "message": "Fonctions héritées"
+  },
+  "setLegacyClipboard": {
+    "message": "Presse-papiers de prompts"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Enregistre des prompts à coller dans la zone de saisie depuis un bouton ⌘ à côté de la barre d’utilisation."
+  },
   "compactButton": {
     "message": "Compacter"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Résume cette conversation sous forme de passation compacte que je peux coller dans une nouvelle discussion : l'objectif, les décisions clés, l'état actuel, les questions ouvertes et tout code ou fait dont j'aurai encore besoin. Reste concis."
+  },
+  "compactTitleUpdate": {
+    "message": "Commence par un titre pour la nouvelle discussion, sur sa propre ligne : cette discussion s’appelle « $1 », alors mets ce titre à jour selon où en sont les choses."
+  },
+  "compactTitleNew": {
+    "message": "Commence par un titre court pour la nouvelle discussion, sur sa propre ligne, selon où en sont les choses."
   },
   "compactTooltip": {
     "message": "Le cache a expiré : votre prochain message relira les $1 tokens au plein tarif. Ceci rédige une demande de résumé de passation à reprendre dans une nouvelle discussion."

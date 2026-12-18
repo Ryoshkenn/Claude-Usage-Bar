@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "I en chat står disse mærker i højre kant for dine beskeder, og det lyse viser, hvor du er. Klik på et mærke for at hoppe til det."
   },
-  "tourCacheTitle": {
-    "message": "Cache-timer"
-  },
-  "tourCacheBody": {
-    "message": "Når Claude svarer, holdes din prompt-cache varm i nogle få minutter, så en opfølgning bruger mindre af din grænse. Cache-timeren tæller ned øverst i chatten."
-  },
-  "tourCacheAsk": {
-    "message": "Vis cache-timeren?"
-  },
-  "tourUseIt": {
-    "message": "Brug den"
-  },
   "tourThreadTitle": {
     "message": "Trådvisning"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Når en chat passerer 250K tokens, og dens cache er udløbet, skriver en Komprimér-knap en anmodning om et overdragelsesresumé til at starte en ny chat med."
   },
+  "setSecLegacy": {
+    "message": "Ældre funktioner"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Gemmer prompts, som du kan indsætte i skrivefeltet fra en ⌘-knap ved siden af forbrugsbjælken."
+  },
   "compactButton": {
     "message": "Komprimér"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Opsummer denne samtale som en kompakt overdragelse, jeg kan indsætte i en ny chat: målet, vigtige beslutninger, nuværende status, åbne spørgsmål og al kode eller fakta, jeg stadig får brug for. Hold det kort."
+  },
+  "compactTitleUpdate": {
+    "message": "Start med en titel til den nye chat på sin egen linje: denne chat hedder “$1”, så opdater titlen, så den passer til, hvor tingene står nu."
+  },
+  "compactTitleNew": {
+    "message": "Start med en kort titel til den nye chat på sin egen linje, ud fra hvor tingene står nu."
   },
   "compactTooltip": {
     "message": "Cachen er udløbet, så din næste besked genlæser alle $1 tokens til fuld pris. Dette skriver en anmodning om et overdragelsesresumé, du kan tage med til en ny chat."

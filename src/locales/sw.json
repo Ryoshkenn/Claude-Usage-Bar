@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "Kwenye gumzo, alama hizi kwenye ukingo wa kulia zinawakilisha ujumbe wako, na ile inayong'aa ndipo ulipo. Bofya alama yoyote ili kurukia hapo."
   },
-  "tourCacheTitle": {
-    "message": "Kipima muda cha kache"
-  },
-  "tourCacheBody": {
-    "message": "Baada ya Claude kujibu, kache yako ya maagizo hubaki hai kwa dakika chache, kwa hivyo ujumbe unaofuata unatumia kiasi kidogo cha kikomo chako. Kipima muda cha kache huhesabu muda huo kwenye kichwa cha gumzo."
-  },
-  "tourCacheAsk": {
-    "message": "Onyesha kipima muda cha kache?"
-  },
-  "tourUseIt": {
-    "message": "Itumie"
-  },
   "tourThreadTitle": {
     "message": "Mwonekano wa mijadala"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Gumzo likipita tokeni 250K na akiba yake ikiisha muda, kitufe cha Fupisha huandaa ombi la muhtasari wa makabidhiano ili kuanza gumzo jipya."
   },
+  "setSecLegacy": {
+    "message": "Vipengele vya zamani"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Huhifadhi prompts unazoweza kubandika kwenye kisanduku cha kuandika kutoka kitufe cha ⌘ kando ya upau wa matumizi."
+  },
   "compactButton": {
     "message": "Fupisha"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Fupisha mazungumzo haya kama makabidhiano mafupi ninayoweza kubandika kwenye gumzo jipya: lengo, maamuzi muhimu, hali ya sasa, maswali yaliyobaki, na msimbo au ukweli wowote nitakaouhitaji bado. Iwe fupi."
+  },
+  "compactTitleUpdate": {
+    "message": "Anza na kichwa cha gumzo jipya kwenye mstari wake: gumzo hili linaitwa “$1”, kwa hivyo sasisha kichwa hicho kulingana na hali ilivyo sasa."
+  },
+  "compactTitleNew": {
+    "message": "Anza na kichwa kifupi cha gumzo jipya kwenye mstari wake, kulingana na hali ilivyo sasa."
   },
   "compactTooltip": {
     "message": "Akiba imeisha muda, kwa hiyo ujumbe wako unaofuata utasoma tena tokeni zote $1 kwa bei kamili. Hii huandaa ombi la muhtasari wa makabidhiano utakaoupeleka kwenye gumzo jipya."

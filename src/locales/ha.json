@@ -521,18 +521,6 @@
   "tourRailBody": {
     "message": "A cikin tattaunawa, waɗannan alamun da ke gefen dama suna wakiltar saƙonninka, kuma mai haske ita ce inda kake. Danna kowace alama don tsallakawa zuwa gare ta."
   },
-  "tourCacheTitle": {
-    "message": "Agogon ma'ajiya"
-  },
-  "tourCacheBody": {
-    "message": "Bayan Claude ya ba da amsa, ma'ajiyar tambayarka tana kasancewa a shirye na 'yan mintuna, don haka ci gaba da magana yana cin ƙasa daga iyakarka. Agogon ma'ajiya yana ƙirga wannan lokacin a saman tattaunawa."
-  },
-  "tourCacheAsk": {
-    "message": "A nuna agogon ma'ajiya?"
-  },
-  "tourUseIt": {
-    "message": "Yi amfani da shi"
-  },
   "tourThreadTitle": {
     "message": "Jerin zare"
   },
@@ -641,6 +629,15 @@
   "setBetaCompactDesc": {
     "message": "Idan hira ta wuce tokens 250K kuma ma'ajiyarta ta ƙare, maɓallin Taƙaita yana shirya roƙon taƙaitaccen bayanin miƙawa don fara sabuwar hira."
   },
+  "setSecLegacy": {
+    "message": "Tsofaffin fasali"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Yana adana prompts da za ka iya liƙawa a wurin rubutu daga maɓallin ⌘ kusa da sandar amfani."
+  },
   "compactButton": {
     "message": "Taƙaita"
   },
@@ -649,6 +646,12 @@
   },
   "compactPrompt": {
     "message": "Taƙaita wannan tattaunawa a matsayin gajeren bayanin miƙawa da zan iya liƙawa a sabuwar hira: manufa, muhimman shawarwari, halin da ake ciki, tambayoyin da suka rage, da duk wani code ko bayani da zan buƙata har yanzu. A taƙaice."
+  },
+  "compactTitleUpdate": {
+    "message": "Fara da taken sabuwar hira a layinsa: sunan wannan hirar “$1” ne, don haka sabunta wannan take bisa yadda abubuwa suke yanzu."
+  },
+  "compactTitleNew": {
+    "message": "Fara da gajeren take na sabuwar hira a layinsa, bisa yadda abubuwa suke yanzu."
   },
   "compactTooltip": {
     "message": "Ma'ajiya ta ƙare, don haka saƙonka na gaba zai sake karanta duk tokens $1 a cikakken farashi. Wannan yana shirya roƙon taƙaitaccen bayanin miƙawa da za ka kai sabuwar hira."
