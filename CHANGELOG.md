@@ -12,6 +12,7 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat. The summary starts with a title for the new chat: the current chat's name, updated to where things stand.
 
 ### Fixed
+- The thread view works with Claude's current sidebar. Status lines no longer overlap the titles, threads waiting on you or still running show as cards again, the nav links fold into the icon row, pinned Code projects and the Pinned heading are back, project chats line up with the rest, and the date headers no longer show a lighter band.
 - The usage details panel and the context breakdown no longer run off the edge of the screen when the composer sits near it, for example in a narrow window or beside an artifact panel.
 - The thread view now lists chats that belong to a project. Claude keeps them out of its recents and shows them only under their project, so they never appeared before. They show for projects that are expanded in Claude's sidebar, labelled with the project's name.
 

@@ -35,7 +35,7 @@
 [data-cub-threads="on"] {
   display: flex !important;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   position: relative;
 }
 
@@ -46,6 +46,14 @@
 
 [data-cub-thread="label"] {
   margin-top: 6px;
+}
+
+/* Claude's Pinned heading (a keyed row since Dec 2026), right under the
+   icon strip rather than a section's gap below it. */
+[data-cub-threads="on"] [data-row-key="label:pinned"] {
+  margin-top: 0 !important;
+  padding-top: 4px !important;
+  height: auto !important;
 }
 
 [data-cub-thread="label-hidden"],
@@ -64,6 +72,16 @@
   list-style: none;
 }
 
+/* Dec 2026 layout, where the list item is the row: Claude indents it by
+   padding and draws the project's guide line in its ::after. */
+[data-cub-thread][data-select-row-key][data-row] {
+  padding-inline-start: 10px !important;
+}
+
+[data-cub-thread][data-select-row-key][data-row]::after {
+  content: none !important;
+}
+
 /* Group label: Claude's says "Read" / "Unread", which no longer describes the
    re-sectioned list. */
 [data-group-name][data-cub-thread-label] {
@@ -79,6 +97,11 @@
 
 [data-cub-thread-card] {
   position: relative;
+  height: auto !important;
+  min-height: var(--df-row-h, 32px);
+  padding-inline-start: 0 !important;
+  /* Claude sizes rows with contain: size, which would hold a card to one line. */
+  contain: none !important;
   border-radius: 10px !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -97,11 +120,13 @@
 /* Claude's row link is a fixed-height single line; a card is two: the status
    line, then the title. */
 [data-cub-thread-card] > [data-row-main-button] {
+  display: flex !important;
   height: auto !important;
   flex-wrap: wrap;
   align-content: flex-start;
-  row-gap: 5px;
-  padding: 10px 12px 11px !important;
+  row-gap: 4px;
+  padding: 9px 10px 10px !important;
+  line-height: 20px !important;
 }
 
 /* Pinned rows carry a leading kind icon that recents don't; a card has none. */
@@ -109,10 +134,14 @@
   display: none !important;
 }
 
-[data-cub-thread-card] [data-row-label] {
+[data-cub-thread-card] [data-row-label],
+[data-cub-thread-card] > [data-row-main-button] > :not(.cub-thread-meta, .df-leading-slot, [data-row-label]) {
   flex: 1 1 100%;
   min-width: 0;
-  padding-inline: 0 22px !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline: 0 6px !important;
   font-size: 14.5px;
   line-height: 20px;
   color: var(--cds-text-secondary, currentColor);
@@ -120,13 +149,18 @@
 }
 
 [data-cub-thread-card]:hover [data-row-label],
-[data-cub-thread-card][data-cub-thread-current] [data-row-label] {
+[data-cub-thread-card][data-cub-thread-current] [data-row-label],
+[data-cub-thread-card]:hover > [data-row-main-button] > :not(.cub-thread-meta),
+[data-cub-thread-card][data-cub-thread-current] > [data-row-main-button] > :not(.cub-thread-meta) {
   color: var(--cds-text-primary, currentColor);
 }
 
+/* !important: Claude styles the spans in its row links (display, padding). */
 .cub-thread-meta {
-  display: flex;
+  display: flex !important;
   align-items: center;
+  justify-content: flex-start !important;
+  padding: 0 !important;
   gap: 8px;
   min-width: 0;
   font-size: 12.5px;
@@ -150,7 +184,9 @@
 }
 
 .cub-thread-when {
-  display: inline-flex;
+  display: inline-flex !important;
+  margin: 0 !important;
+  padding: 0 !important;
   flex: none;
   align-items: center;
   gap: 5px;
@@ -200,7 +236,8 @@
 /* Claude's hover actions (the ⋮ menu) take the right end of a card's status
    line on hover, where T3 shows its row actions, so the project name steps
    aside for them. */
-[data-cub-thread-card] > div:not([data-row-main-button]) {
+[data-cub-thread-card] > div:not([data-row-main-button], [data-lead], [data-end]),
+[data-cub-thread-card] > [data-row-action] {
   top: 7px !important;
   transform: none !important;
   translate: none !important;
@@ -222,6 +259,7 @@
   translate: none !important;
 }
 
+[data-cub-thread-card] > .sb-dot,
 [data-cub-thread-card] [data-row-decoration] .status-dot,
 [data-cub-thread="pinned"][data-cub-thread-status] [data-cub-thread-slim] [data-row-decoration] .status-dot {
   display: none !important;
@@ -233,13 +271,36 @@
   position: relative;
 }
 
-/* Divider between the cards and the quiet rows under them. */
+/* Title, then the status or age at the end of the line. */
+[data-cub-thread-slim] > [data-row-main-button] {
+  display: flex !important;
+  align-items: center;
+  min-width: 0;
+}
+
+[data-cub-thread-slim] > [data-row-main-button] > :not(.cub-thread-meta, .df-leading-slot, [data-cds="Icon"]) {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Divider between the cards and the quiet rows under them. Out of the flow:
+   in the Dec 2026 layout the row it's on is itself a flex row. */
+[data-cub-thread-first] {
+  position: relative;
+  margin-top: 13px !important;
+}
+
 [data-cub-thread-first]::before {
   content: "";
-  display: block;
+  position: absolute;
+  top: -8px;
+  inset-inline: 12px;
   height: 1px;
-  margin: 6px 12px;
   background: color-mix(in srgb, currentColor 10%, transparent);
+  pointer-events: none;
 }
 
 /* ── Settle (T3's row action), left of Claude's ⋮ on hover ────────────────── */
@@ -424,10 +485,18 @@
 [data-cub-thread-nav] {
   display: flex !important;
   flex-direction: row !important;
-  flex-wrap: wrap;
+  flex-wrap: wrap !important;
   align-items: center;
+  align-content: flex-start;
   gap: 2px;
   margin-bottom: 6px;
+}
+
+/* Everything else in the strip's container (Dec 2026: the scroll column, which
+   also holds our top row and the lists) keeps a line of its own. */
+[data-cub-thread-line] {
+  flex: 0 0 100% !important;
+  min-width: 0;
 }
 
 [data-cub-thread-nav] > [data-nav-end-spacer] {
@@ -438,6 +507,39 @@
   position: relative;
   flex: none !important;
   width: auto !important;
+}
+
+/* Dec 2026: the icon sits beside the row's link rather than in it (or the
+   row is the button, as More is). The link shrinks to nothing — its hit area
+   is a ::before over the whole row — and the label goes. */
+[data-cub-thread-tip]:not(:has(> [data-row-main-button] :is([data-cds="Icon"], .df-leading-slot))) {
+  gap: 0 !important;
+  padding-inline: 8px !important;
+  margin-bottom: 4px !important;
+}
+
+[data-cub-thread-tip] > [data-row-main-button]:not(:has(:is([data-cds="Icon"], .df-leading-slot))) {
+  flex: none !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+[data-cub-thread-tip][data-row-main-button] > span:not([data-cds]) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+}
+
+[data-cub-thread-tip] [data-away],
+[data-cub-thread-tip] [data-badge],
+[data-cub-thread-tip] [data-row-controls] {
+  display: none !important;
 }
 
 [data-cub-thread-tip] > [data-row-main-button] {
@@ -464,7 +566,7 @@
 }
 
 /* Claude's "has updates" dot, on the icon's corner. */
-[data-cub-thread-tip] > [data-row-decoration] {
+[data-cub-thread-tip] [data-row-decoration] {
   position: absolute !important;
   top: 4px !important;
   right: 4px !important;
@@ -591,7 +693,7 @@
   order: 1900000;
   gap: 6px;
   height: 28px;
-  padding: 0 var(--df-row-px, 8px);
+  padding: 0 10px;
   border-radius: var(--df-radius-pill, 8px);
   font-size: 12.5px;
   color: var(--cds-text-muted, color-mix(in srgb, currentColor 55%, transparent));

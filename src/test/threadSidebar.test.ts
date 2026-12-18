@@ -1679,3 +1679,111 @@ describe("shared state", () => {
     expect(placementOf(`chat:${uuid(2)}`)).toBe("settled");
   });
 });
+
+// claude.ai's sidebar as served in Dec 2026 ("hub" layout): the nav rows sit
+// straight in the scroll column, each list item is the row itself (with its
+// state in data-state), the Pinned heading is a keyed row, and Code projects
+// are keyed "epitaxy-project:".
+describe("thread sidebar DOM, Dec 2026 layout", () => {
+  const hubRow = (key: string, state?: string): string => `
+    <li ${state ? `data-state="${state}" ` : ""}data-row-key="${key}" data-row="" class="sb-row relative">
+      <b class="sb-dot"${state ? ' data-tip="x"' : ""}></b>
+      <a href="/chat/${idOf(key)}" data-row-main-button="true"><span dir="auto">Title ${idOf(key)}</span></a>
+      <button type="button" data-action="row" data-row-action="" aria-label="More options"></button>
+    </li>`;
+  const hubProject = (key: string, name: string): string => `
+    <li data-box="box:${key}" data-row-key="${key}" data-group-label="${name}" class="relative">
+      <ul role="none"><li data-row="" data-heads="${key}" class="sb-row">
+        <span data-cds="Icon"></span>
+        <a href="/project/${idOf(key)}" data-row-main-button="true"><span dir="auto">${name}</span></a>
+      </li></ul>
+    </li>`;
+  const navItem = (name: string, label: string): string => `
+    <div data-nav-item="${name}" data-row="" class="sb-row"><span data-cds="Icon"></span><a href="/${name}" data-row-main-button=""><span>${label}</span></a></div>`;
+
+  const mountHub = (rows: string[]): HTMLElement => {
+    document.body.innerHTML = `
+      <aside aria-label="Sidebar"><div data-testid="sidebar">
+        <nav aria-label="Navigation" id="hub-nav">
+          <a href="/new" data-action="new" data-row="" data-row-main-button="" aria-keyshortcuts="Meta+Shift+o">New</a>
+          ${navItem("projects", "Projects")}
+          ${navItem("design", "Design")}
+          <button data-nav-item="more" data-row="" data-row-main-button="" aria-label="More navigation items" type="button"><span data-cds="Icon"></span><span>More</span></button>
+          <span style="display: contents"><div id="todays-list"><div data-testid="nav-pin-rows"><div></div></div></div></span>
+          <div data-lists="true" data-kind="cowork" id="hub-lists">
+            <section data-testid="sidebar-pinned" style="display: contents">
+              <div data-row-key="label:pinned" data-sidebar-group-label=""><h3><button data-group-toggle=""><span data-group-name="true">Pinned</span></button></h3></div>
+              <div data-box="lead"><div data-row-key="section:home-projects"><div data-testid="sidebar-projects"><ul data-pinned-rows="true">
+                ${hubProject("epitaxy-project:code1", "Calc D")}
+                ${hubProject("project:p1", "English")}
+              </ul></div></div></div>
+              <ul data-pinned-rows="">${hubRow("chat:pin")}</ul>
+            </section>
+            <div data-testid="sidebar-recents">
+              <section data-section="unread-read">
+                <div data-row-key="label:unread-read" data-sidebar-group-label=""><h3><button data-group-toggle=""><span data-group-name="true">Read</span></button></h3></div>
+                <ul>${rows.join("")}</ul>
+              </section>
+            </div>
+          </div>
+        </nav>
+      </div></aside>`;
+    return document.getElementById("hub-nav")!;
+  };
+
+  it("reads the live state from the row's data-state, not from our own status line", () => {
+    mountHub([]);
+    const row = document.createElement("li");
+    row.setAttribute("data-row", "");
+    row.setAttribute("data-state", "awaiting");
+    expect(readRowStatus(row)).toBe("awaiting");
+    row.setAttribute("data-state", "running");
+    expect(readRowStatus(row)).toBe("working");
+    row.setAttribute("data-state", "ready");
+    expect(readRowStatus(row)).toBe("done");
+    row.removeAttribute("data-state");
+    row.innerHTML = '<a data-row-main-button=""><span class="cub-thread-meta"><span class="cub-thread-when" data-state="awaiting"></span></span></a>';
+    expect(readRowStatus(row)).toBeNull();
+  });
+
+  it("cards live rows, keeps the Pinned heading and shows Code projects as pinned", () => {
+    mountHub([hubRow("chat:ask", "awaiting"), hubRow("chat:run", "running"), hubRow("chat:idle")]);
+    syncThreadSidebar({ threadSidebar: true });
+
+    expect(placementOf("chat:ask")).toBe("live");
+    expect(placementOf("chat:run")).toBe("live");
+    // The row is its own box: the card and status line are on it.
+    expect(rowEl("chat:ask").hasAttribute("data-cub-thread-card")).toBe(true);
+    expect(whenOf("chat:ask")).toMatch(/^Waiting/);
+    expect(orderOf("chat:ask")).toBeLessThan(orderOf("chat:run"));
+
+    const pinnedLabel = rowEl("label:pinned");
+    expect(pinnedLabel.hasAttribute("data-cub-thread")).toBe(false);
+    expect(pinnedLabel.hasAttribute("data-cub-thread-off")).toBe(false);
+    for (const key of ["epitaxy-project:code1", "project:p1"]) {
+      const head = rowEl(key).querySelector('ul[role="none"]')!;
+      expect(head.getAttribute("data-cub-thread")).toBe("pinned");
+      expect(rowEl(key).hasAttribute("data-cub-thread-off")).toBe(false);
+    }
+    expect(placementOf("chat:pin")).toBe("pinned");
+  });
+
+  it("makes a strip of the nav rows in the scroll column, giving everything else its own line", () => {
+    const nav = mountHub([hubRow("chat:a")]);
+    const before = document.body.innerHTML;
+    syncThreadSidebar({ threadSidebar: true });
+
+    expect(nav.getAttribute("data-cub-thread-nav")).toBe("strip");
+    const tips = [...nav.querySelectorAll("[data-cub-thread-tip]")].map((el) => el.getAttribute("data-cub-thread-tip"));
+    expect(tips).toEqual(["Projects", "Design", "More"]);
+    // The old container is no longer the strip; the lists and the wrapper's
+    // contents each take a line.
+    expect(document.querySelector('[data-testid="nav-pin-rows"]')!.hasAttribute("data-cub-thread-nav")).toBe(false);
+    expect(document.getElementById("hub-lists")!.hasAttribute("data-cub-thread-line")).toBe(true);
+    expect(document.getElementById("todays-list")!.hasAttribute("data-cub-thread-line")).toBe(true);
+    expect(document.getElementById(TOP_ROW_ID)!.hasAttribute("data-cub-thread-line")).toBe(true);
+
+    syncThreadSidebar({ threadSidebar: false });
+    expect(document.body.innerHTML).toBe(before);
+  });
+});

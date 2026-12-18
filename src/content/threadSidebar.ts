@@ -55,10 +55,15 @@ const RECENTS_SELECTOR = '[data-testid="sidebar-recents"]';
 const PINNED_SELECTOR = '[data-testid="sidebar-pinned"]';
 const NAV_ROWS_SELECTOR = '[data-testid="nav-pin-rows"]';
 const ROW_SELECTOR = "[data-row-key]";
-const PROJECT_ROW_SELECTOR = '[data-row-key^="project:"]';
+// A project's row: "project:<id>" for a chat project, "epitaxy-project:<id>"
+// for a Code project (Dec 2026).
+const PROJECT_ROW_SELECTOR = '[data-row-key^="project:"], [data-row-key*="-project:"]';
+const isProjectKey = (key: string): boolean => /^(?:[a-z]+-)?project:/.test(key);
 // A project's chats, under its row while it's expanded. Their key sits on
 // data-select-row-key; the "View all" item after them has none.
-const PROJECT_THREAD_SELECTOR = `${PROJECT_ROW_SELECTOR} li[data-select-row-key]`;
+const PROJECT_THREAD_SELECTOR = PROJECT_ROW_SELECTOR.split(", ")
+  .map((project) => `${project} li[data-select-row-key]`)
+  .join(", ");
 // A project's name, on the wrapper around its row and its chats.
 const PROJECT_NAME_ATTR = "data-group-label";
 const MAIN_BUTTON_SELECTOR = "[data-row-main-button]";
@@ -87,6 +92,9 @@ const HIDDEN_ATTR = "data-cub-thread-hidden";
 const NAV_ATTR = "data-cub-thread-nav";
 // A nav row in the icon strip, carrying its label for the hover tooltip.
 const TIP_ATTR = "data-cub-thread-tip";
+// Anything else in the strip's container, which takes a line of its own: in the
+// Dec 2026 layout the nav rows sit straight in the sidebar's scroll column.
+const LINE_ATTR = "data-cub-thread-line";
 // Folded away: a settled row under a closed date header, or a pinned item past
 // the limit while "Show all" is closed.
 const FOLD_ATTR = "data-cub-thread-fold";
@@ -107,6 +115,7 @@ const OWN_ATTRS = [
   HIDDEN_ATTR,
   NAV_ATTR,
   TIP_ATTR,
+  LINE_ATTR,
   FOLD_ATTR,
   OFF_ATTR,
 ];
@@ -249,6 +258,15 @@ export const readRowStatus = (row: Element): ThreadStatus | null => {
   const found = new Set<ThreadStatus>();
   row.querySelectorAll(".status-dot[data-kind]").forEach((dot) => {
     const status = STATUS_DOT_KINDS[dot.getAttribute("data-kind") ?? ""];
+    if (status) found.add(status);
+  });
+  // Dec 2026 layout: the state is on the row itself (data-state="running" /
+  // "awaiting" / "ready" …), with a plain dot inside. Only Claude's rows count:
+  // our own status line carries a data-state too.
+  const stateRows = [...row.querySelectorAll("[data-row][data-state]")];
+  if (row.matches("[data-row][data-state]")) stateRows.push(row);
+  stateRows.forEach((el) => {
+    const status = STATUS_DOT_KINDS[el.getAttribute("data-state") ?? ""];
     if (status) found.add(status);
   });
   if (row.querySelector("[data-unread-mark]")) found.add("unread");
@@ -803,7 +821,7 @@ const readRowInfos = (
   // threads.
   const pinned = pinnedRows.map((row): ThreadRowInfo => {
     const key = row.getAttribute("data-row-key") ?? "";
-    const hidden = key.startsWith("project:") || key.startsWith("section:") || key.startsWith("label:");
+    const hidden = isProjectKey(key) || key.startsWith("section:");
     return { label: false, pinned: !hidden, hidden, status: hidden ? null : readRowStatus(row), current: isCurrentRow(row) };
   });
   let inUnreadGroup = false;
@@ -1201,7 +1219,9 @@ const ensureNode = <T extends HTMLElement>(id: string, host: Element | null, wan
 // (flattened, so the headers are flex items of the scroll column too). Opaque,
 // in the sidebar's own colour, since rows scroll under them while they stick.
 const syncGroupHeaders = (recents: Element, counts: Map<ThreadGroup, number>): void => {
-  sidebarBackground ??= paintedBackground(recents);
+  // Read on every pass: read once, a value taken while the sidebar was still
+  // fading in (or peeking over the page) stuck as a lighter band.
+  sidebarBackground = paintedBackground(recents);
   let previous: Element | null = null;
   for (const group of THREAD_GROUPS) {
     const count = counts.get(group) ?? 0;
@@ -1279,19 +1299,48 @@ const syncPinnedMore = (pinned: Element | null, total: number): void => {
 // icons under the top row. Their labels stay in the DOM (visually hidden, so
 // they still name the links) and come back as a tooltip on hover. A status dot
 // Claude shows on one of them stays, on the icon's corner.
+const navItemsOf = (sidebar: Element): HTMLElement[] => {
+  const items = new Set<HTMLElement>();
+  sidebar.querySelectorAll<HTMLElement>("[data-nav-item]").forEach((el) => {
+    if (el.closest(OWN_NODE_SELECTOR)) return;
+    items.add(el.closest<HTMLElement>("[data-row]") ?? el);
+  });
+  if (items.size === 0) {
+    sidebar.querySelectorAll<HTMLElement>(`${NAV_ROWS_SELECTOR} [data-row]`).forEach((el) => items.add(el));
+  }
+  return [...items];
+};
+
+// The boxes laid out by a container: its children, looking through
+// display:contents wrappers.
+const laidOutChildren = (container: Element): Element[] =>
+  [...container.children].flatMap((child) =>
+    getComputedStyle(child).display === "contents" ? laidOutChildren(child) : [child],
+  );
+
 const syncNavStrip = (sidebar: Element): void => {
-  const nav = sidebar.querySelector(NAV_ROWS_SELECTOR);
-  if (!nav) return;
-  setAttr(nav, NAV_ATTR, "strip");
-  nav.querySelectorAll<HTMLElement>("[data-row]").forEach((item) => {
+  const items = navItemsOf(sidebar);
+  const nav = items[0]?.parentElement ?? null;
+  document.querySelectorAll(`[${NAV_ATTR}]`).forEach((el) => {
+    if (el !== nav) el.removeAttribute(NAV_ATTR);
+  });
+  const lines = new Set<Element>();
+  if (nav) {
+    setAttr(nav, NAV_ATTR, "strip");
+    const inStrip = new Set<Element>(items.filter((item) => item.parentElement === nav));
+    for (const child of laidOutChildren(nav)) if (!inStrip.has(child)) lines.add(child);
+  }
+  document.querySelectorAll(`[${LINE_ATTR}]`).forEach((el) => {
+    if (!lines.has(el)) el.removeAttribute(LINE_ATTR);
+  });
+  lines.forEach((el) => setAttr(el, LINE_ATTR, ""));
+  items.forEach((item) => {
     const main = item.matches(MAIN_BUTTON_SELECTOR) ? item : item.querySelector(MAIN_BUTTON_SELECTOR);
     if (!main) return;
-    const label = (
-      main.getAttribute("aria-label") ??
-      main.querySelector("[data-row-label]")?.textContent ??
-      main.textContent ??
-      ""
-    ).trim();
+    // The visible label ("More", not "More navigation items").
+    const label =
+      (main.querySelector("[data-row-label]")?.textContent ?? main.textContent ?? "").trim() ||
+      (main.getAttribute("aria-label") ?? "").trim();
     setAttr(item, TIP_ATTR, label || null);
   });
 };
@@ -1371,7 +1420,9 @@ const syncSettleButton = (box: HTMLElement, key: string, wanted: boolean): void 
   button.dataset.key = key;
   const label = button.querySelector(".cub-thread-settle-label");
   if (label) setText(label, t("threadSettle", "Settle"));
-  const actions = box.querySelector<HTMLElement>(":scope > div:not([data-row-main-button])");
+  const actions = box.querySelector<HTMLElement>(
+    ":scope > [data-row-action], :scope > div:not([data-row-main-button]):not([data-lead]):not([data-end])",
+  );
   const offset = actions?.offsetWidth ? box.clientWidth - actions.offsetLeft + 2 : 34;
   const inset = `${Math.max(0, Math.round(offset))}px`;
   if (button.style.insetInlineEnd !== inset) button.style.insetInlineEnd = inset;
@@ -1566,7 +1617,11 @@ export const applyThreadSidebar = (): void => {
 
   const pinnedEl = shownList(PINNED_SELECTOR);
   const pinned = pinnedEl && root.contains(pinnedEl) && isDisplayed(pinnedEl) ? pinnedEl : null;
-  const pinnedRows = pinned ? topLevelRows(pinned) : [];
+  // Claude's Pinned heading is a keyed row in the Dec 2026 layout; it stays as
+  // Claude draws it, leading the section (order 0).
+  const pinnedRows = pinned
+    ? topLevelRows(pinned).filter((row) => !rowKeyOf(row).startsWith("label:"))
+    : [];
   const recentRows = topLevelRows(recents);
   const projectRows = pinned
     ? [...pinned.querySelectorAll<HTMLElement>(PROJECT_THREAD_SELECTOR)].filter((row) =>
