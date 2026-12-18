@@ -30,6 +30,8 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Weekly window: the estimate learns how much of your weekly usage typically lands in each hour of the week, not just how often you send messages, and early in the week it leans on how your past weeks ended. It no longer takes the higher of two estimates, which made it consistently pessimistic.
   - Weekly learning now builds up over time instead of being recalculated from the last 100 readings, which for frequent users never covered a full week, so learning never finished.
 - The prompt clipboard button and the context chip in the composer now match the height and corner rounding of Claude's own buttons beside them, instead of sitting smaller.
+- The message navigator stays short in long chats. Past 15 messages it shows the 11 around the one you're reading, with an arrow at each end that has more. Clicking an arrow opens a compact strip of every message that magnifies under the pointer and previews each one's opening words, so you can jump anywhere in the chat.
+- The message navigator stays over the chat when an artifact or document is open beside it, and follows the chat's edge as that panel is opened, closed or resized. Where the chat is too narrow for the dashes to clear the text, they shrink to dots that open back into dashes when you point at them.
 
 ## [1.7.0] - 2026-10-31
 
