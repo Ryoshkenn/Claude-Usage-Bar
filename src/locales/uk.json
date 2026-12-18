@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Гілки"
   },
-  "threadSettled": {
-    "message": "Відкладені ($1)"
-  },
-  "threadKindChat": {
-    "message": "Чат"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Рутина"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Проєкт"
-  },
-  "threadKindOther": {
-    "message": "Гілка"
   },
   "threadStatusWorking": {
     "message": "Працює"
@@ -426,10 +408,7 @@
     "message": "Перегляд гілок"
   },
   "setThreadSidebarDesc": {
-    "message": "Останні чати відображаються як картки, а решта — у відкладених. Гілка стає карткою, коли в ній є нова активність, доки ви її не відкладете. Працює також у Code."
-  },
-  "threadNavLabel": {
-    "message": "Проєкти та інструменти"
+    "message": "Закріплені гілки лишаються вгорі, гілки, у яких щось відбувається, показуються картками, а решта відкладаються під своєю датою. Працює і в Code."
   },
   "threadStatusPinned": {
     "message": "Закріплено"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Відкласти"
+  },
+  "threadGroupToday": {
+    "message": "Сьогодні"
+  },
+  "threadGroupYesterday": {
+    "message": "Учора"
+  },
+  "threadGroupWeek": {
+    "message": "Останні 7 днів"
+  },
+  "threadGroupMonth": {
+    "message": "Останні 30 днів"
+  },
+  "threadGroupOlder": {
+    "message": "Раніше"
+  },
+  "threadShowAll": {
+    "message": "Показати всі ($1)"
+  },
+  "threadShowLess": {
+    "message": "Згорнути"
+  },
+  "threadSettledToast": {
+    "message": "Відкладено"
+  },
+  "threadUndo": {
+    "message": "Скасувати"
+  },
+  "setThreadAutoSettle": {
+    "message": "Відкладати автоматично"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Відкрита гілка без активності відкладається сама після цього часу. Будь-яка нова активність знову її відкриває."
+  },
+  "setOptAfterOneDay": {
+    "message": "Через 1 день"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Через 3 дні"
   },
   "clipRetiringTitle": {
     "message": "Буфер обміну промптів виводиться з обігу"

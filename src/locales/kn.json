@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "ಥ್ರೆಡ್‌ಗಳು"
   },
-  "threadSettled": {
-    "message": "ಇತ್ಯರ್ಥಗೊಂಡವು ($1)"
-  },
-  "threadKindChat": {
-    "message": "ಚಾಟ್"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "ರೂಟೀನ್"
-  },
-  "threadKindCode": {
-    "message": "ಕೋಡ್"
-  },
   "threadKindProject": {
     "message": "ಪ್ರಾಜೆಕ್ಟ್"
-  },
-  "threadKindOther": {
-    "message": "ಥ್ರೆಡ್"
   },
   "threadStatusWorking": {
     "message": "ಕೆಲಸ ಮಾಡುತ್ತಿದೆ"
@@ -426,10 +408,7 @@
     "message": "ಥ್ರೆಡ್ ನೋಟ"
   },
   "setThreadSidebarDesc": {
-    "message": "ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಚಾಟ್‌ಗಳು ಕಾರ್ಡ್‌ಗಳಾಗಿ ಮತ್ತು ಉಳಿದವು ಇತ್ಯರ್ಥಗೊಂಡವುಗಳಾಗಿ ಪ್ರಾರಂಭವಾಗುತ್ತವೆ. ನೀವು ಇತ್ಯರ್ಥಗೊಳಿಸುವವರೆಗೆ, ಹೊಸ ಚಟುವಟಿಕೆಯಿರುವ ಥ್ರೆಡ್ ಕಾರ್ಡ್ ಆಗಿರುತ್ತದೆ. ಇದು Code ನಲ್ಲಿಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ."
-  },
-  "threadNavLabel": {
-    "message": "ಪ್ರಾಜೆಕ್ಟ್‌ಗಳು ಮತ್ತು ಟೂಲ್‌ಗಳು"
+    "message": "ಪಿನ್ ಮಾಡಿದ ಥ್ರೆಡ್‌ಗಳು ಮೇಲೆ ಇರುತ್ತವೆ, ಏನಾದರೂ ನಡೆಯುತ್ತಿರುವ ಥ್ರೆಡ್‌ಗಳು ಕಾರ್ಡ್‌ಗಳಾಗಿ ಕಾಣುತ್ತವೆ, ಉಳಿದವು ಅವುಗಳ ದಿನಾಂಕದ ಅಡಿಯಲ್ಲಿ ಇತ್ಯರ್ಥಗೊಳ್ಳುತ್ತವೆ. Code ನಲ್ಲಿಯೂ ಕೆಲಸ ಮಾಡುತ್ತದೆ."
   },
   "threadStatusPinned": {
     "message": "ಪಿನ್ ಮಾಡಲಾಗಿದೆ"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "ಇತ್ಯರ್ಥಗೊಳಿಸಿ"
+  },
+  "threadGroupToday": {
+    "message": "ಇಂದು"
+  },
+  "threadGroupYesterday": {
+    "message": "ನಿನ್ನೆ"
+  },
+  "threadGroupWeek": {
+    "message": "ಹಿಂದಿನ 7 ದಿನಗಳು"
+  },
+  "threadGroupMonth": {
+    "message": "ಹಿಂದಿನ 30 ದಿನಗಳು"
+  },
+  "threadGroupOlder": {
+    "message": "ಹಳೆಯವು"
+  },
+  "threadShowAll": {
+    "message": "ಎಲ್ಲವನ್ನೂ ತೋರಿಸಿ ($1)"
+  },
+  "threadShowLess": {
+    "message": "ಕಡಿಮೆ ತೋರಿಸಿ"
+  },
+  "threadSettledToast": {
+    "message": "ಇತ್ಯರ್ಥಗೊಂಡಿದೆ"
+  },
+  "threadUndo": {
+    "message": "ರದ್ದುಮಾಡಿ"
+  },
+  "setThreadAutoSettle": {
+    "message": "ಸ್ವಯಂ ಇತ್ಯರ್ಥ"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "ಯಾವುದೇ ಚಟುವಟಿಕೆ ಇಲ್ಲದ ತೆರೆದ ಥ್ರೆಡ್ ಇಷ್ಟು ಸಮಯದ ನಂತರ ತಾನಾಗಿಯೇ ಇತ್ಯರ್ಥಗೊಳ್ಳುತ್ತದೆ. ಯಾವುದೇ ಹೊಸ ಚಟುವಟಿಕೆ ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯುತ್ತದೆ."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 ದಿನದ ನಂತರ"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 ದಿನಗಳ ನಂತರ"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard ಅನ್ನು ಸ್ಥಗಿತಗೊಳಿಸಲಾಗುತ್ತಿದೆ"

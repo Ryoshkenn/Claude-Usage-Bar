@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "スレッド"
   },
-  "threadSettled": {
-    "message": "完了済み ($1)"
-  },
-  "threadKindChat": {
-    "message": "チャット"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "ルーティン"
-  },
-  "threadKindCode": {
-    "message": "コード"
-  },
   "threadKindProject": {
     "message": "プロジェクト"
-  },
-  "threadKindOther": {
-    "message": "スレッド"
   },
   "threadStatusWorking": {
     "message": "作業中"
@@ -426,10 +408,7 @@
     "message": "スレッド表示"
   },
   "setThreadSidebarDesc": {
-    "message": "最近のチャットはカードとして表示され、それ以外は完了済みにまとまります。スレッドに新しい動きがあると、完了にするまでカードとして表示されます。Code でも利用できます。"
-  },
-  "threadNavLabel": {
-    "message": "プロジェクトとツール"
+    "message": "ピン留めしたスレッドは上に残り、動きのあるスレッドはカードで表示され、それ以外は日付ごとに完了済みとしてまとめられます。Code でも使えます。"
   },
   "threadStatusPinned": {
     "message": "ピン留め"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "完了にする"
+  },
+  "threadGroupToday": {
+    "message": "今日"
+  },
+  "threadGroupYesterday": {
+    "message": "昨日"
+  },
+  "threadGroupWeek": {
+    "message": "過去 7 日間"
+  },
+  "threadGroupMonth": {
+    "message": "過去 30 日間"
+  },
+  "threadGroupOlder": {
+    "message": "それ以前"
+  },
+  "threadShowAll": {
+    "message": "すべて表示 ($1)"
+  },
+  "threadShowLess": {
+    "message": "表示を減らす"
+  },
+  "threadSettledToast": {
+    "message": "完了にしました"
+  },
+  "threadUndo": {
+    "message": "元に戻す"
+  },
+  "setThreadAutoSettle": {
+    "message": "自動で完了にする"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "動きのない開いたスレッドは、この期間が過ぎると自動で完了になります。新しい動きがあれば再び開きます。"
+  },
+  "setOptAfterOneDay": {
+    "message": "1 日後"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 日後"
   },
   "clipRetiringTitle": {
     "message": "プロンプトクリップボードは提供終了となります"

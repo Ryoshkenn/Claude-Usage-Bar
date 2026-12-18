@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Conversaciones"
   },
-  "threadSettled": {
-    "message": "Resueltas ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutina"
-  },
-  "threadKindCode": {
-    "message": "Código"
-  },
   "threadKindProject": {
     "message": "Proyecto"
-  },
-  "threadKindOther": {
-    "message": "Conversación"
   },
   "threadStatusWorking": {
     "message": "En curso"
@@ -426,10 +408,7 @@
     "message": "Vista de conversaciones"
   },
   "setThreadSidebarDesc": {
-    "message": "Tus chats más recientes aparecen como tarjetas y el resto como resueltas. Una conversación se convierte en tarjeta cuando tiene actividad nueva, hasta que la resuelvas. También funciona en Code."
-  },
-  "threadNavLabel": {
-    "message": "Proyectos y herramientas"
+    "message": "Las conversaciones fijadas quedan arriba, las que tienen actividad se muestran como tarjetas y el resto se resuelven bajo su fecha. También funciona en Code."
   },
   "threadStatusPinned": {
     "message": "Fijada"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Resolver"
+  },
+  "threadGroupToday": {
+    "message": "Hoy"
+  },
+  "threadGroupYesterday": {
+    "message": "Ayer"
+  },
+  "threadGroupWeek": {
+    "message": "Últimos 7 días"
+  },
+  "threadGroupMonth": {
+    "message": "Últimos 30 días"
+  },
+  "threadGroupOlder": {
+    "message": "Anteriores"
+  },
+  "threadShowAll": {
+    "message": "Mostrar todas ($1)"
+  },
+  "threadShowLess": {
+    "message": "Mostrar menos"
+  },
+  "threadSettledToast": {
+    "message": "Resuelta"
+  },
+  "threadUndo": {
+    "message": "Deshacer"
+  },
+  "setThreadAutoSettle": {
+    "message": "Resolver automáticamente"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Una conversación abierta sin actividad se resuelve sola pasado este tiempo. Cualquier actividad nueva la vuelve a abrir."
+  },
+  "setOptAfterOneDay": {
+    "message": "Tras 1 día"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Tras 3 días"
   },
   "clipRetiringTitle": {
     "message": "El Portapapeles de prompts se va a retirar"

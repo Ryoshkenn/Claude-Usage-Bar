@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "ውይይቶች"
   },
-  "threadSettled": {
-    "message": "የተረጋጉ ($1)"
-  },
-  "threadKindChat": {
-    "message": "ውይይት"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "መደበኛ"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "ፕሮጀክት"
-  },
-  "threadKindOther": {
-    "message": "ውይይት"
   },
   "threadStatusWorking": {
     "message": "በመሥራት ላይ"
@@ -426,10 +408,7 @@
     "message": "የውይይት እይታ"
   },
   "setThreadSidebarDesc": {
-    "message": "የቅርብ ጊዜ ውይይቶችዎ እንደ ካርድ ሆነው ይጀምራሉ፣ የተቀሩት ደግሞ እንደተረጋጉ ይቆያሉ። አንድ ውይይት አዲስ እንቅስቃሴ ሲኖረው እስኪያረጋጉት ድረስ ካርድ ይሆናል። በCode ውስጥም ይሠራል።"
-  },
-  "threadNavLabel": {
-    "message": "ፕሮጀክቶች እና መሣሪያዎች"
+    "message": "የተሰኩ ውይይቶች ከላይ ይቆያሉ፣ እንቅስቃሴ ያላቸው ውይይቶች እንደ ካርድ ይታያሉ፣ የተቀሩት ደግሞ በቀናቸው ስር ይረጋጋሉ። በCode ውስጥም ይሰራል።"
   },
   "threadStatusPinned": {
     "message": "የተሰካ"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "አረጋጋ"
+  },
+  "threadGroupToday": {
+    "message": "ዛሬ"
+  },
+  "threadGroupYesterday": {
+    "message": "ትናንት"
+  },
+  "threadGroupWeek": {
+    "message": "ያለፉት 7 ቀናት"
+  },
+  "threadGroupMonth": {
+    "message": "ያለፉት 30 ቀናት"
+  },
+  "threadGroupOlder": {
+    "message": "የቆዩ"
+  },
+  "threadShowAll": {
+    "message": "ሁሉንም አሳይ ($1)"
+  },
+  "threadShowLess": {
+    "message": "ያነሰ አሳይ"
+  },
+  "threadSettledToast": {
+    "message": "ተረጋግቷል"
+  },
+  "threadUndo": {
+    "message": "ቀልብስ"
+  },
+  "setThreadAutoSettle": {
+    "message": "በራስ-ሰር አረጋጋ"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "ምንም እንቅስቃሴ የሌለው ክፍት ውይይት ከዚህ ጊዜ በኋላ በራሱ ይረጋጋል። ማንኛውም አዲስ እንቅስቃሴ እንደገና ይከፍተዋል።"
+  },
+  "setOptAfterOneDay": {
+    "message": "ከ1 ቀን በኋላ"
+  },
+  "setOptAfterThreeDays": {
+    "message": "ከ3 ቀናት በኋላ"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard ሊቋረጥ ነው"

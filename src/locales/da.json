@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Tråde"
   },
-  "threadSettled": {
-    "message": "Henlagte ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutine"
-  },
-  "threadKindCode": {
-    "message": "Kode"
-  },
   "threadKindProject": {
     "message": "Projekt"
-  },
-  "threadKindOther": {
-    "message": "Tråd"
   },
   "threadStatusWorking": {
     "message": "Arbejder"
@@ -426,10 +408,7 @@
     "message": "Trådvisning"
   },
   "setThreadSidebarDesc": {
-    "message": "Dine seneste chats starter som kort og resten som henlagte. En tråd bliver til et kort ved ny aktivitet, indtil du henlægger den. Virker også i Code."
-  },
-  "threadNavLabel": {
-    "message": "Projekter og værktøjer"
+    "message": "Fastgjorte tråde bliver øverst, tråde med aktivitet vises som kort, og resten henlægges under deres dato. Virker også i Code."
   },
   "threadStatusPinned": {
     "message": "Fastgjort"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Henlæg"
+  },
+  "threadGroupToday": {
+    "message": "I dag"
+  },
+  "threadGroupYesterday": {
+    "message": "I går"
+  },
+  "threadGroupWeek": {
+    "message": "Seneste 7 dage"
+  },
+  "threadGroupMonth": {
+    "message": "Seneste 30 dage"
+  },
+  "threadGroupOlder": {
+    "message": "Ældre"
+  },
+  "threadShowAll": {
+    "message": "Vis alle ($1)"
+  },
+  "threadShowLess": {
+    "message": "Vis færre"
+  },
+  "threadSettledToast": {
+    "message": "Henlagt"
+  },
+  "threadUndo": {
+    "message": "Fortryd"
+  },
+  "setThreadAutoSettle": {
+    "message": "Henlæg automatisk"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "En åben tråd uden aktivitet henlægges af sig selv efter så lang tid. Ny aktivitet åbner den igen."
+  },
+  "setOptAfterOneDay": {
+    "message": "Efter 1 dag"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Efter 3 dage"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard udfases"

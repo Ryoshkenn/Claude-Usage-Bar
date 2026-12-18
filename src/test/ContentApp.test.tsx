@@ -28,6 +28,7 @@ const settings: Settings = {
   resetBannerScope: "claude",
   threadSidebar: false,
   threadSidebarSort: "edited",
+  threadAutoSettle: "1d",
   betaLearnedPace: false,
   betaCompactButton: false,
 };

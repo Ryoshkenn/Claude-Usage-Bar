@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Zaren hira"
   },
-  "threadSettled": {
-    "message": "An adana ($1)"
-  },
-  "threadKindChat": {
-    "message": "Hira"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Yau da kullum"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Aiki"
-  },
-  "threadKindOther": {
-    "message": "Zare"
   },
   "threadStatusWorking": {
     "message": "Yana aiki"
@@ -426,10 +408,7 @@
     "message": "Jerin zare"
   },
   "setThreadSidebarDesc": {
-    "message": "Sabbin tattaunawarka suna farawa a matsayin kati sauran kuma a matsayin waɗanda aka adana. Zare yana zama kati idan yana da sabon motsi, har sai ka adana shi. Yana aiki a Code ma."
-  },
-  "threadNavLabel": {
-    "message": "Ayyuka & kayan aiki"
+    "message": "Zaren da aka makala suna zama a sama, zaren da ke da aiki suna bayyana a matsayin katuna, sauran kuma ana adana su ƙarƙashin kwanan watansu. Yana aiki a Code ma."
   },
   "threadStatusPinned": {
     "message": "An makala"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Adana"
+  },
+  "threadGroupToday": {
+    "message": "Yau"
+  },
+  "threadGroupYesterday": {
+    "message": "Jiya"
+  },
+  "threadGroupWeek": {
+    "message": "Kwanaki 7 da suka wuce"
+  },
+  "threadGroupMonth": {
+    "message": "Kwanaki 30 da suka wuce"
+  },
+  "threadGroupOlder": {
+    "message": "Tsofaffi"
+  },
+  "threadShowAll": {
+    "message": "Nuna duka ($1)"
+  },
+  "threadShowLess": {
+    "message": "Nuna kaɗan"
+  },
+  "threadSettledToast": {
+    "message": "An adana"
+  },
+  "threadUndo": {
+    "message": "Soke"
+  },
+  "setThreadAutoSettle": {
+    "message": "Adana kai tsaye"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Zaren da aka buɗe ba tare da wani aiki ba zai adanu da kansa bayan wannan lokaci. Duk wani sabon aiki zai sake buɗe shi."
+  },
+  "setOptAfterOneDay": {
+    "message": "Bayan kwana 1"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Bayan kwana 3"
   },
   "clipRetiringTitle": {
     "message": "Za a daina amfani da Prompt Clipboard"

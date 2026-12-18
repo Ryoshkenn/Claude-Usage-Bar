@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Sohbetler"
   },
-  "threadSettled": {
-    "message": "Kaldırılanlar ($1)"
-  },
-  "threadKindChat": {
-    "message": "Sohbet"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutin"
-  },
-  "threadKindCode": {
-    "message": "Kod"
-  },
   "threadKindProject": {
     "message": "Proje"
-  },
-  "threadKindOther": {
-    "message": "Sohbet"
   },
   "threadStatusWorking": {
     "message": "Çalışıyor"
@@ -426,10 +408,7 @@
     "message": "Sohbet görünümü"
   },
   "setThreadSidebarDesc": {
-    "message": "Son sohbetleriniz kart olarak, diğerleri ise kaldırılanlar altında başlar. Bir sohbet yeni bir etkinlik olduğunda siz onu kaldırana kadar karta dönüşür. Code'da da çalışır."
-  },
-  "threadNavLabel": {
-    "message": "Projeler ve araçlar"
+    "message": "Sabitlenen sohbetler üstte kalır, bir şeyler olan sohbetler kart olarak görünür, geri kalanlar tarihlerinin altına kaldırılır. Code'da da çalışır."
   },
   "threadStatusPinned": {
     "message": "Sabitlendi"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Kaldır"
+  },
+  "threadGroupToday": {
+    "message": "Bugün"
+  },
+  "threadGroupYesterday": {
+    "message": "Dün"
+  },
+  "threadGroupWeek": {
+    "message": "Son 7 gün"
+  },
+  "threadGroupMonth": {
+    "message": "Son 30 gün"
+  },
+  "threadGroupOlder": {
+    "message": "Daha eski"
+  },
+  "threadShowAll": {
+    "message": "Tümünü göster ($1)"
+  },
+  "threadShowLess": {
+    "message": "Daha az göster"
+  },
+  "threadSettledToast": {
+    "message": "Kaldırıldı"
+  },
+  "threadUndo": {
+    "message": "Geri al"
+  },
+  "setThreadAutoSettle": {
+    "message": "Otomatik kaldır"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Hiçbir etkinlik olmayan açık bir sohbet bu süreden sonra kendiliğinden kaldırılır. Yeni bir etkinlik onu yeniden açar."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 gün sonra"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 gün sonra"
   },
   "clipRetiringTitle": {
     "message": "İstem Panosu kullanımdan kaldırılıyor"

@@ -9,28 +9,31 @@ import {
   type ThreadActivity,
   type ThreadPlaces,
 } from "../shared/threadStore";
-import type { ThreadSort } from "../shared/types";
+import type { ThreadAutoSettle, ThreadSort } from "../shared/types";
 import "./threadSidebar.css";
 
-// Thread sidebar: a T3-style view of Claude's sidebar. Everything starts
-// settled, folded under a "Settled (N)" bar locked to the bottom of the list,
-// apart from the latest few threads. A thread that does something — you start
-// it or send to it, Claude works on it, it changes in Claude's list — opens as
-// a card and stays one until you settle it; there's no cap, the list just
-// scrolls. Cards that need you lead (a question or permission, then finished
-// work, then work still running), then pinned threads, then the rest. Pinned
-// projects leave the list (they're still under Projects),
-// Claude's nav rows — Projects, Artifacts, Scheduled, … — fold into one
-// "Projects & tools" row, and a Search / sort / new-chat row sits at the top.
+// Thread sidebar: a T3-style view of Claude's sidebar. Under a Search / sort /
+// new-chat row and Claude's nav rows (shrunk to a strip of icons) comes a
+// Pinned section — pinned threads and pinned projects, at most PINNED_LIMIT of
+// them until "Show all" — and then the threads. A thread that has a live status
+// (waiting on you, error, finished, unread, working) is a full card, in that
+// order; one that has done something lately but is quiet now is a slim row; the
+// rest are settled, under date headers (Today, Yesterday, …) that fold.
+//
+// Everything starts settled apart from the latest few threads. A thread that
+// does something — you start it or send to it, Claude works on it, it changes in
+// Claude's list — opens, and stays open until you settle it (Undo puts it back)
+// or, with auto-settle on, until it has been quiet for a day or three.
 //
 // claude.ai's sidebar is a React tree we don't own, so this never moves, clones
 // or re-parents its nodes. It tags them with data-cub-thread* attributes, sets
-// a flex `order` on each row, and adds a few nodes of its own (the toggles, the
-// top row, and a meta line and Settle button on each card). threadSidebar.css
-// does the rest.
-// Claude's own handlers (navigation, hover menus, rename, drag) keep running on
-// the real rows, and turning the option off removes every attribute, style and
-// node this module added, which leaves Claude's DOM exactly as it was.
+// a flex `order` on each row, and adds a few nodes of its own (the top row, the
+// date headers, "Show all", the undo toast, and a meta line and Settle button on
+// rows). threadSidebar.css does the rest.
+// Claude's own handlers (navigation, hover menus, rename, drag, a project's
+// expand toggle) keep running on the real rows, and turning the option off
+// removes every attribute, style and node this module added, which leaves
+// Claude's DOM exactly as it was.
 //
 // "Done" is tracked here, not by Claude: a thread seen working that stops
 // working, while you weren't looking at it, is done until you open it. That
@@ -40,12 +43,24 @@ import "./threadSidebar.css";
 //
 // Claude's sidebar holds the chat list and the Code session list at once and
 // hides the other mode's; the view works on whichever is on screen.
+//
+// Claude leaves chats in a project out of its recents: they're listed under
+// their project's row in the Projects section instead, while that project is
+// expanded. The view takes those rows out of the project (by flattening its
+// wrappers, as for every other row) so they're threads like the rest; the
+// project's own row stays in the Pinned section.
 
 const SIDEBAR_SELECTOR = '[data-testid="sidebar"]';
 const RECENTS_SELECTOR = '[data-testid="sidebar-recents"]';
 const PINNED_SELECTOR = '[data-testid="sidebar-pinned"]';
 const NAV_ROWS_SELECTOR = '[data-testid="nav-pin-rows"]';
 const ROW_SELECTOR = "[data-row-key]";
+const PROJECT_ROW_SELECTOR = '[data-row-key^="project:"]';
+// A project's chats, under its row while it's expanded. Their key sits on
+// data-select-row-key; the "View all" item after them has none.
+const PROJECT_THREAD_SELECTOR = `${PROJECT_ROW_SELECTOR} li[data-select-row-key]`;
+// A project's name, on the wrapper around its row and its chats.
+const PROJECT_NAME_ATTR = "data-group-label";
 const MAIN_BUTTON_SELECTOR = "[data-row-main-button]";
 const GROUP_LABEL_SELECTOR = "[data-sidebar-group-label]";
 // New chat, or New session in Code mode: both advertise Ctrl/⌘+Shift+O.
@@ -58,39 +73,56 @@ const SEARCH_ROW_SELECTOR = '[data-row-main-button][aria-keyshortcuts$="+k" i]';
 const UNREAD_GROUP_KEY = "label:unread-unread";
 
 const ROOT_ATTR = "data-cub-threads";
-const SETTLED_ATTR = "data-cub-threads-settled";
 const THEME_ATTR = "data-cub-threads-theme";
 const ROW_ATTR = "data-cub-thread";
 const STATUS_ATTR = "data-cub-thread-status";
 const CARD_ATTR = "data-cub-thread-card";
+// A one-line row of ours: a quiet open thread, or a pinned one.
+const SLIM_ATTR = "data-cub-thread-slim";
 const CURRENT_ATTR = "data-cub-thread-current";
 const FIRST_ATTR = "data-cub-thread-first";
 const FLAT_ATTR = "data-cub-thread-flat";
 const LABEL_ATTR = "data-cub-thread-label";
 const HIDDEN_ATTR = "data-cub-thread-hidden";
 const NAV_ATTR = "data-cub-thread-nav";
+// A nav row in the icon strip, carrying its label for the hover tooltip.
+const TIP_ATTR = "data-cub-thread-tip";
+// Folded away: a settled row under a closed date header, or a pinned item past
+// the limit while "Show all" is closed.
+const FOLD_ATTR = "data-cub-thread-fold";
+// Inside a project whose chats are pulled out: everything but those chats and
+// its own row ("View all", a duplicate of a pinned chat).
+const OFF_ATTR = "data-cub-thread-off";
 const OWN_ATTRS = [
   ROOT_ATTR,
-  SETTLED_ATTR,
   THEME_ATTR,
   ROW_ATTR,
   STATUS_ATTR,
   CARD_ATTR,
+  SLIM_ATTR,
   CURRENT_ATTR,
   FIRST_ATTR,
   FLAT_ATTR,
   LABEL_ATTR,
   HIDDEN_ATTR,
   NAV_ATTR,
+  TIP_ATTR,
+  FOLD_ATTR,
+  OFF_ATTR,
 ];
+// Our per-row attributes, cleared from an element that stops being one of our
+// items (a project's head moves when it's expanded or collapsed).
+const ITEM_ATTRS = [ROW_ATTR, STATUS_ATTR, FIRST_ATTR, FOLD_ATTR];
 
-export const SETTLED_TOGGLE_ID = "cub-thread-settled-toggle";
-export const NAV_TOGGLE_ID = "cub-thread-nav-toggle";
 export const TOP_ROW_ID = "cub-thread-top";
 export const TOP_ACTIONS_ID = "cub-thread-top-actions";
+export const PINNED_MORE_ID = "cub-thread-pinned-more";
+export const TOAST_ID = "cub-thread-toast";
+const GROUP_ID_PREFIX = "cub-thread-group-";
+const GROUP_CLASS = "cub-thread-group";
 const META_CLASS = "cub-thread-meta";
 const SETTLE_CLASS = "cub-thread-settle";
-const OWN_NODE_SELECTOR = `#${SETTLED_TOGGLE_ID}, #${NAV_TOGGLE_ID}, #${TOP_ROW_ID}, .${META_CLASS}, .${SETTLE_CLASS}`;
+const OWN_NODE_SELECTOR = `#${TOP_ROW_ID}, #${PINNED_MORE_ID}, #${TOAST_ID}, .${GROUP_CLASS}, .${META_CLASS}, .${SETTLE_CLASS}`;
 
 // Attributes Claude flips when a row's state changes. Ours are deliberately
 // absent so writing them never re-triggers the observer.
@@ -114,25 +146,44 @@ const MAX_THREAD_TIMES = 2_000;
 const SETTLE_GRACE_MS = 5_000;
 // The flex gap between rows (threadSidebar.css).
 const ROW_GAP_PX = 2;
+// How long the "Settled · Undo" toast stays up.
+export const UNDO_TOAST_MS = 5_000;
+// Pinned items shown before "Show all".
+export const PINNED_LIMIT = 4;
+const DAY_MS = 86_400_000;
+
+// How long a quiet open thread stays open without activity, per setting.
+export const AUTO_SETTLE_MS: Record<ThreadAutoSettle, number | null> = {
+  off: null,
+  "1d": DAY_MS,
+  "3d": 3 * DAY_MS,
+};
 
 // Flex `order` bands. Each row adds its position in the sorted list, so rows
 // stay sorted inside their band. Bands are a million apart so no list is long
-// enough to push one into the next (the Settled toggle's order: 6000000 in
-// threadSidebar.css sits between open and settled). Live cards come first, in
-// LIVE_ORDER_BASE's bands, then pinned, then open ones.
-const ORDER_BASE = { label: 100, pinned: 4_000_000, open: 5_000_000, settled: 7_000_000 } as const;
+// enough to push one into the next. Claude's nav strip and its Pinned heading
+// keep order 0 and lead; then the pinned items (with "Show all" at 1900000 in
+// threadSidebar.css), the Threads heading, the live cards in LIVE_ORDER_BASE's
+// bands, the quiet open rows, and the date groups from GROUP_ORDER_BASE on.
+const ORDER_BASE = { pinned: 1_000_000, label: 2_000_000, open: 6_000_000 } as const;
 
 // What needs you first: a question or permission (or an error), then finished
 // work, then work still running.
 const LIVE_ORDER_BASE: Record<ThreadStatus, number> = {
-  awaiting: 1_000_000,
-  error: 1_000_000,
-  done: 2_000_000,
-  unread: 2_000_000,
-  working: 3_000_000,
+  awaiting: 3_000_000,
+  error: 3_000_000,
+  done: 4_000_000,
+  unread: 4_000_000,
+  working: 5_000_000,
 };
 
-export type ThreadKind = "chat" | "cowork" | "routine" | "code" | "project" | "other";
+// Settled threads, newest first, under one header per group: the header takes
+// the band's base, its rows the band's base + 1 + their position.
+export const THREAD_GROUPS = ["today", "yesterday", "week", "month", "older"] as const;
+export type ThreadGroup = (typeof THREAD_GROUPS)[number];
+const GROUP_ORDER_BASE = 7_000_000;
+const groupOrderBase = (group: ThreadGroup): number => GROUP_ORDER_BASE + THREAD_GROUPS.indexOf(group) * 1_000_000;
+
 export type ThreadStatus = "working" | "awaiting" | "error" | "done" | "unread";
 export type ThreadPlacement =
   | "label"
@@ -149,7 +200,8 @@ export interface ThreadRowInfo {
   current: boolean;
   pinned?: boolean;
   hidden?: boolean;
-  // Has done something since it was last settled (or since the view started).
+  // Has done something since it was last settled (or since the view started),
+  // and hasn't been quiet long enough to settle on its own.
   open?: boolean;
   // Settled by hand and quiet since.
   settled?: boolean;
@@ -158,6 +210,7 @@ export interface ThreadRowInfo {
 export interface ThreadSidebarOptions {
   threadSidebar?: boolean;
   threadSidebarSort?: ThreadSort;
+  threadAutoSettle?: ThreadAutoSettle;
 }
 
 interface ThreadTimes {
@@ -181,33 +234,13 @@ const STATUS_DOT_KINDS: Record<string, ThreadStatus> = {
 // that most needs the user wins.
 const STATUS_PRIORITY: ThreadStatus[] = ["awaiting", "error", "working", "done", "unread"];
 
-// Sections that render as cards, top to bottom. A divider separates each from
-// the one above it.
-const CARD_SECTIONS: ThreadPlacement[] = ["live", "pinned", "open"];
+// Sections of the threads area above the date groups, top to bottom. A divider
+// separates the quiet rows from the cards above them.
+const OPEN_SECTIONS: ThreadPlacement[] = ["live", "open"];
 
 // Turning the view on opens this many of the latest threads in each list, so
 // it doesn't start out empty.
 export const SEED_OPEN_COUNT = 3;
-
-export const threadKindOf = (rowKey: string): ThreadKind => {
-  const prefix = rowKey.slice(0, rowKey.indexOf(":"));
-  switch (prefix) {
-    case "chat":
-      return "chat";
-    case "cowork":
-      return "cowork";
-    case "scheduled-task":
-      return "routine";
-    case "code":
-    case "code-session":
-    case "session":
-      return "code";
-    case "project":
-      return "project";
-    default:
-      return "other";
-  }
-};
 
 // The id Claude's APIs use for a row: "chat:<uuid>" → "<uuid>".
 const threadIdOf = (rowKey: string): string => rowKey.slice(rowKey.indexOf(":") + 1);
@@ -231,15 +264,16 @@ const isCurrentRow = (row: Element): boolean => {
   return Boolean(href) && href === location.pathname;
 };
 
-// Rows arrive in display order. Live threads (waiting on you, done but unseen,
-// working — pinned or not) lead the list, then the other pinned threads, then
-// every open one — no cap. Threads settled by hand stay settled, and so does
-// everything else.
-// The thread you're on is lifted out of a folded Settled section so it can
-// always be seen (`liftCurrent`), but never out of an open one, where it would
-// jump away from under the click that opened it. Only the first group label
-// survives (it carries Claude's Search / Filter / View all buttons); later ones
-// would split the re-sectioned list in odd places.
+// Rows arrive in display order. Pinned threads go to the Pinned section, live
+// or not. Live threads (waiting on you, done but unseen, working) are cards;
+// open ones without a status are slim rows — no cap on either. Threads settled
+// by hand stay settled, and so does everything else.
+// With `liftCurrent`, the thread you're on is lifted out of the settled ones
+// so it can be seen; the caller only asks for that while its date group is
+// folded, never while it's open, where the row would jump away from under the
+// click that opened it. Only the first group label survives (it carries
+// Claude's Search / Filter / View all buttons); later ones would split the
+// re-sectioned list in odd places.
 export const placeThreadRows = (rows: ThreadRowInfo[], liftCurrent = true): ThreadPlacement[] => {
   let seenLabel = false;
   return rows.map((row) => {
@@ -249,7 +283,7 @@ export const placeThreadRows = (rows: ThreadRowInfo[], liftCurrent = true): Thre
       seenLabel = true;
       return placement;
     }
-    if (row.pinned) return row.status ? "live" : "pinned";
+    if (row.pinned) return "pinned";
     if (row.settled) return "settled";
     if (row.status) return "live";
     if (row.open || (row.current && liftCurrent)) return "open";
@@ -265,6 +299,16 @@ export interface ThreadOrderEntry {
   activityAt?: number;
 }
 
+// The time a thread sorts (and is dated) by: its creation, or its latest edit
+// or activity.
+export const threadSortTime = (entry: ThreadOrderEntry, sort: ThreadSort): number | undefined =>
+  sort === "created"
+    ? entry.createdAt
+    : [entry.updatedAt, entry.activityAt].reduce<number | undefined>(
+        (max, value) => (value === undefined ? max : max === undefined ? value : Math.max(max, value)),
+        undefined,
+      );
+
 // Display order (as indices) for rows given in Claude's DOM order. Rows without
 // a timestamp inherit the one above them in Claude's order, so they stay next
 // to the neighbours Claude put them by; with no timestamps at all, Claude's
@@ -272,17 +316,44 @@ export interface ThreadOrderEntry {
 export const threadDisplayOrder = (entries: ThreadOrderEntry[], sort: ThreadSort): number[] => {
   let inherited = Number.POSITIVE_INFINITY;
   const keys = entries.map((entry) => {
-    const own =
-      sort === "created"
-        ? entry.createdAt
-        : [entry.updatedAt, entry.activityAt].reduce<number | undefined>(
-            (max, value) => (value === undefined ? max : max === undefined ? value : Math.max(max, value)),
-            undefined,
-          );
+    const own = threadSortTime(entry, sort);
     if (own !== undefined) inherited = own;
     return own ?? inherited;
   });
   return entries.map((_, index) => index).sort((a, b) => keys[b] - keys[a] || a - b);
+};
+
+// The date header a settled thread files under, by local calendar day. A
+// thread whose time isn't known yet goes under Older.
+export const threadDateGroup = (at: number | undefined, now: number): ThreadGroup => {
+  if (at === undefined || !Number.isFinite(at)) return "older";
+  const midnight = new Date(now);
+  midnight.setHours(0, 0, 0, 0);
+  const daysBack = (days: number): number => {
+    const day = new Date(midnight);
+    day.setDate(day.getDate() - days);
+    return day.getTime();
+  };
+  if (at >= midnight.getTime()) return "today";
+  if (at >= daysBack(1)) return "yesterday";
+  if (at >= daysBack(7)) return "week";
+  if (at >= daysBack(30)) return "month";
+  return "older";
+};
+
+const groupLabel = (group: ThreadGroup): string => {
+  switch (group) {
+    case "today":
+      return t("threadGroupToday", "Today");
+    case "yesterday":
+      return t("threadGroupYesterday", "Yesterday");
+    case "week":
+      return t("threadGroupWeek", "Previous 7 days");
+    case "month":
+      return t("threadGroupMonth", "Previous 30 days");
+    default:
+      return t("threadGroupOlder", "Older");
+  }
 };
 
 export const formatThreadAgo = (ms: number): string => {
@@ -297,25 +368,8 @@ export const formatThreadAgo = (ms: number): string => {
   return t("threadAgoWeeks", "$1w", Math.floor(days / 7));
 };
 
-const kindLabel = (kind: ThreadKind): string => {
-  switch (kind) {
-    case "chat":
-      return t("threadKindChat", "Chat");
-    case "cowork":
-      return t("threadKindCowork", "Cowork");
-    case "routine":
-      return t("threadKindRoutine", "Routine");
-    case "code":
-      return t("threadKindCode", "Code");
-    case "project":
-      return t("threadKindProject", "Project");
-    default:
-      return t("threadKindOther", "Thread");
-  }
-};
-
-// Right-hand side of a card's meta line: the live state, or how long ago the
-// thread last changed.
+// The status line of a card, or the right-hand side of a slim row: the live
+// state, or how long ago the thread last changed.
 export const threadWhenText = (
   status: ThreadStatus | null,
   activity: ThreadActivity | undefined,
@@ -348,10 +402,15 @@ export const threadWhenText = (
 
 let enabled = false;
 let sort: ThreadSort = "edited";
+let autoSettle: ThreadAutoSettle = "1d";
 let lightTheme = false;
-// Both start collapsed, like T3; remembered for the life of the tab only.
-let settledOpen = false;
-let navOpen = false;
+// Date headers opened or closed by hand, for the life of the tab. A header not
+// in here is open if it's the newest one with threads in it (`newestGroup`, as
+// of the last pass), closed otherwise.
+const groupOpen = new Map<ThreadGroup, boolean>();
+let newestGroup: ThreadGroup | null = null;
+// "Show all" on the Pinned section; remembered for the life of the tab.
+let pinnedAll = false;
 let isActive: () => boolean = () => true;
 let sidebarObserver: MutationObserver | null = null;
 let documentObserver: MutationObserver | null = null;
@@ -359,7 +418,7 @@ let observedSidebar: Element | null = null;
 let attachFrame: number | undefined;
 let clockTimer: number | undefined;
 let claudeSearchBar: HTMLElement | null = null;
-// The sidebar's painted background, for the Settled bar that sticks over the
+// The sidebar's painted background, for the date headers that stick over the
 // list. Read lazily, again after a theme change or a new sidebar.
 let sidebarBackground: string | null = null;
 let sortMenuOpen = false;
@@ -367,6 +426,17 @@ let sortMenuOpen = false;
 // few seconds rather than repeated on every sidebar mutation.
 let searchScanAt = 0;
 const SEARCH_RESCAN_MS = 3_000;
+
+// The thread just settled by hand, while its Undo toast is up: what it takes to
+// put it back (the done mark settling cleared), and when the toast goes.
+interface UndoState {
+  key: string;
+  settledAt: number;
+  activity?: ThreadActivity;
+}
+let undo: UndoState | null = null;
+let undoTimer: number | undefined;
+
 
 // Thread id → created / updated times, fed by the page probe from Claude's own
 // list responses. Memory only.
@@ -661,6 +731,9 @@ const setOrder = (el: HTMLElement, order: number | null): void => {
   }
 };
 
+const rowKeyOf = (row: Element): string =>
+  row.getAttribute("data-row-key") ?? row.getAttribute("data-select-row-key") ?? "";
+
 // Rows nested inside another row (a cowork session's children) travel with
 // their parent rather than being sectioned on their own.
 const topLevelRows = (container: Element): HTMLElement[] =>
@@ -706,7 +779,7 @@ const listIdOf = (recents: Element): string =>
 const seedList = (listId: string, rows: HTMLElement[], infos: ThreadRowInfo[], now: number): boolean => {
   if (!canSeed || !placesLoaded || seededLists.includes(listId)) return false;
   const candidates = rows
-    .map((row, index) => ({ key: row.getAttribute("data-row-key") ?? "", info: infos[index] }))
+    .map((row, index) => ({ key: rowKeyOf(row), info: infos[index] }))
     .filter(({ key, info }) => !info.label && !info.hidden && !info.pinned && ROW_KEY_PATTERN.test(key));
   // Claude hasn't loaded this list yet.
   if (candidates.length === 0) return false;
@@ -720,8 +793,14 @@ const seedList = (listId: string, rows: HTMLElement[], infos: ThreadRowInfo[], n
 const orderBaseOf = (placement: ThreadPlacement, status: ThreadStatus | null): number | undefined =>
   placement === "live" && status ? LIVE_ORDER_BASE[status] : ORDER_BASE[placement as keyof typeof ORDER_BASE];
 
-const readRowInfos = (pinnedRows: HTMLElement[], recentRows: HTMLElement[]): ThreadRowInfo[] => {
-  // Pinned projects are dropped from the list; they stay under Projects.
+const readRowInfos = (
+  pinnedRows: HTMLElement[],
+  recentRows: HTMLElement[],
+  projectRows: HTMLElement[],
+): ThreadRowInfo[] => {
+  // Projects (and the section holding them) aren't threads: their own rows join
+  // the Pinned section on their own, and the chats listed under them come in as
+  // threads.
   const pinned = pinnedRows.map((row): ThreadRowInfo => {
     const key = row.getAttribute("data-row-key") ?? "";
     const hidden = key.startsWith("project:") || key.startsWith("section:") || key.startsWith("label:");
@@ -737,7 +816,24 @@ const readRowInfos = (pinnedRows: HTMLElement[], recentRows: HTMLElement[]): Thr
     const status = readRowStatus(row) ?? (inUnreadGroup ? "unread" : null);
     return { label: false, status, current: isCurrentRow(row) };
   });
-  return [...pinned, ...recent];
+  const project = projectRows.map(
+    (row): ThreadRowInfo => ({ label: false, status: readRowStatus(row), current: isCurrentRow(row) }),
+  );
+  return [...pinned, ...recent, ...project];
+};
+
+// A project's own row, without the chats listed under it: the outermost box
+// around its row that holds nothing else. Collapsed, that's just below the
+// project's wrapper; expanded, it's the row beside the list of chats.
+const projectHeadOf = (project: HTMLElement): HTMLElement | null => {
+  const main = project.querySelector<HTMLElement>(MAIN_BUTTON_SELECTOR);
+  const box = main?.closest<HTMLElement>("[data-row]");
+  let head = box && project.contains(box) && box !== project ? box : main;
+  if (!head) return null;
+  while (head.parentElement && head.parentElement !== project && head.parentElement.childElementCount === 1) {
+    head = head.parentElement;
+  }
+  return head;
 };
 
 const svg = (body: string, size = 16, stroke = 1.75): string =>
@@ -745,20 +841,13 @@ const svg = (body: string, size = 16, stroke = 1.75): string =>
 
 const ICONS = {
   caret: '<polyline points="6 9 12 15 18 9"/>',
-  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><line x1="20" y1="20" x2="16" y2="16"/>',
   sort: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="17" x2="14" y2="17"/>',
   compose: '<path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/><path d="M17.5 3.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/>',
-  pin: '<path d="M9 4h6l-1 5 3 3v2H7v-2l3-3z"/><line x1="12" y1="14" x2="12" y2="20"/>',
   check: '<polyline points="5 12.5 10 17 19 7.5"/>',
   alert: '<circle cx="12" cy="12" r="8.5"/><line x1="12" y1="8" x2="12" y2="12.5"/><line x1="12" y1="16" x2="12" y2="16"/>',
   dot: '<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
   spinner: '<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 3.2"/>',
-  chat: '<path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0.5"/>',
-  cowork: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
-  routine: '<circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15 14"/>',
-  code: '<polyline points="9 7 4 12 9 17"/><polyline points="15 7 20 12 15 17"/>',
-  project: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',
 } as const;
 
 const STATUS_ICONS: Record<ThreadStatus, string> = {
@@ -767,15 +856,6 @@ const STATUS_ICONS: Record<ThreadStatus, string> = {
   error: ICONS.alert,
   done: ICONS.check,
   unread: ICONS.dot,
-};
-
-const KIND_ICONS: Record<ThreadKind, string> = {
-  chat: ICONS.chat,
-  cowork: ICONS.cowork,
-  routine: ICONS.routine,
-  code: ICONS.code,
-  project: ICONS.project,
-  other: ICONS.dot,
 };
 
 // ── Our nodes ────────────────────────────────────────────────────────────────
@@ -791,40 +871,6 @@ const buildButton = (id: string | null, className: string, onClick: () => void):
     onClick();
   });
   return button;
-};
-
-const buildSettledToggle = (): HTMLButtonElement => {
-  const toggle = buildButton(SETTLED_TOGGLE_ID, "", () => {
-    settledOpen = !settledOpen;
-    applyThreadSidebar();
-    if (settledOpen) revealSettled(toggle);
-  });
-  const label = document.createElement("span");
-  label.className = "cub-thread-settled-label";
-  const rule = document.createElement("span");
-  rule.className = "cub-thread-settled-rule";
-  rule.setAttribute("aria-hidden", "true");
-  toggle.append(label, rule);
-  toggle.insertAdjacentHTML("beforeend", svg(ICONS.caret, 12, 2.25).replace("<svg", '<svg class="cub-thread-caret"'));
-  return toggle;
-};
-
-const buildNavToggle = (): HTMLButtonElement => {
-  const toggle = buildButton(NAV_TOGGLE_ID, "", () => {
-    navOpen = !navOpen;
-    applyThreadSidebar();
-  });
-  const icon = document.createElement("span");
-  icon.className = "cub-thread-nav-icon";
-  icon.innerHTML = svg(ICONS.grid);
-  const label = document.createElement("span");
-  label.className = "cub-thread-nav-label";
-  const dot = document.createElement("span");
-  dot.className = "cub-thread-nav-dot";
-  dot.setAttribute("aria-hidden", "true");
-  toggle.append(icon, label, dot);
-  toggle.insertAdjacentHTML("beforeend", svg(ICONS.caret, 12, 2.25).replace("<svg", '<svg class="cub-thread-caret"'));
-  return toggle;
 };
 
 const isMac = (): boolean => /Mac|iPhone|iPad|iPod/.test(navigator.platform) || /Mac OS X/.test(navigator.userAgent);
@@ -1087,27 +1133,97 @@ const syncTopRow = (scope: Element, sidebar: Element): void => {
   syncTopRowContent(row);
 };
 
-// Our toggles are the only nodes this module adds outside a row. Any copy
+const scrollParentOf = (el: Element): HTMLElement | null => {
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (/^(auto|scroll|overlay)$/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
+  }
+  return null;
+};
+
+// ── Date headers ─────────────────────────────────────────────────────────────
+
+const isGroupOpen = (group: ThreadGroup): boolean => groupOpen.get(group) ?? group === newestGroup;
+
+const buildGroupHeader = (group: ThreadGroup): HTMLButtonElement => {
+  const header = buildButton(`${GROUP_ID_PREFIX}${group}`, GROUP_CLASS, () => {
+    const open = !isGroupOpen(group);
+    groupOpen.set(group, open);
+    applyThreadSidebar();
+    if (open) revealGroup(header, group);
+  });
+  header.dataset.group = group;
+  header.innerHTML =
+    '<span class="cub-thread-group-label"></span><span class="cub-thread-group-count"></span>' +
+    `<span class="cub-thread-group-rule" aria-hidden="true"></span>${svg(ICONS.caret, 12, 2.25).replace("<svg", '<svg class="cub-thread-caret"')}`;
+  return header;
+};
+
+// A header opened near the bottom of a long list would leave its rows out of
+// sight below it: scroll it up to the top of the column, where it sticks.
+const revealGroup = (header: HTMLElement, group: ThreadGroup): void => {
+  const base = groupOrderBase(group);
+  let first: HTMLElement | null = null;
+  for (const row of document.querySelectorAll<HTMLElement>(`[${ROW_ATTR}="settled"]`)) {
+    const order = Number(row.style.order);
+    if (order <= base || order >= base + 1_000_000) continue;
+    if (!first || order < Number(first.style.order)) first = row;
+  }
+  const scroller = scrollParentOf(header);
+  if (!first || !scroller) return;
+  const view = scroller.getBoundingClientRect();
+  const row = first.getBoundingClientRect();
+  if (row.bottom <= view.bottom) return;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  scroller.scrollBy?.({
+    top: row.top - view.top - header.offsetHeight - ROW_GAP_PX,
+    behavior: reduceMotion ? "auto" : "smooth",
+  });
+};
+
+// Our own nodes are the only ones this module adds outside a row. Any copy
 // outside its host — left behind when Claude re-rendered the host — is
 // dropped, then the host gets one if it needs it.
-const ensureToggle = (
-  id: string,
-  host: Element | null,
-  wanted: boolean,
-  build: () => HTMLButtonElement,
-  prepend = false,
-): HTMLButtonElement | null => {
+const ensureNode = <T extends HTMLElement>(id: string, host: Element | null, wanted: boolean, build: () => T): T | null => {
   document.querySelectorAll(`#${id}`).forEach((el) => {
     if (!wanted || el.parentElement !== host) el.remove();
   });
   if (!wanted || !host) return null;
-  let toggle = host.querySelector<HTMLButtonElement>(`:scope > #${id}`);
-  if (!toggle) {
-    toggle = build();
-    if (prepend) host.insertBefore(toggle, host.firstChild);
-    else host.appendChild(toggle);
+  let node = host.querySelector<T>(`:scope > #${id}`);
+  if (!node) {
+    node = build();
+    host.appendChild(node);
   }
-  return toggle;
+  return node;
+};
+
+// One header per date group with settled threads in it, in the recents list
+// (flattened, so the headers are flex items of the scroll column too). Opaque,
+// in the sidebar's own colour, since rows scroll under them while they stick.
+const syncGroupHeaders = (recents: Element, counts: Map<ThreadGroup, number>): void => {
+  sidebarBackground ??= paintedBackground(recents);
+  let previous: Element | null = null;
+  for (const group of THREAD_GROUPS) {
+    const count = counts.get(group) ?? 0;
+    const header = ensureNode(`${GROUP_ID_PREFIX}${group}`, recents, count > 0, () => buildGroupHeader(group));
+    if (!header) continue;
+    // Kept in date order in the DOM too, so Tab reaches them top to bottom.
+    if (previous && header.compareDocumentPosition(previous) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      previous.after(header);
+    }
+    previous = header;
+    const label = header.querySelector(".cub-thread-group-label");
+    if (label) setText(label, groupLabel(group));
+    const countEl = header.querySelector(".cub-thread-group-count");
+    if (countEl) setText(countEl, String(count));
+    setAttr(header, "aria-expanded", isGroupOpen(group) ? "true" : "false");
+    const order = String(groupOrderBase(group));
+    if (header.style.order !== order) header.style.order = order;
+    if (header.style.getPropertyValue("--cub-thread-bar-bg") !== sidebarBackground) {
+      if (sidebarBackground) header.style.setProperty("--cub-thread-bar-bg", sidebarBackground);
+      else header.style.removeProperty("--cub-thread-bar-bg");
+    }
+  }
 };
 
 // Alpha of a computed colour: rgb() / rgba() or a modern "… / a" form.
@@ -1120,8 +1236,8 @@ const colorAlpha = (color: string): number => {
 };
 
 // What the sidebar paints behind its rows, as a background value: each
-// translucent layer up to the first opaque one, so the Settled bar can cover
-// the rows scrolling under it with exactly the colour around it.
+// translucent layer up to the first opaque one, so a date header can cover the
+// rows scrolling under it with exactly the colour around it.
 const paintedBackground = (from: Element): string => {
   const layers: string[] = [];
   for (let el: Element | null = from; el; el = el.parentElement) {
@@ -1138,84 +1254,68 @@ const paintedBackground = (from: Element): string => {
   return [...layers.map((color) => `linear-gradient(${color}, ${color})`), base].join(", ");
 };
 
-const syncSettledToggle = (recents: Element, settledCount: number): void => {
-  const toggle = ensureToggle(SETTLED_TOGGLE_ID, recents, settledCount > 0, buildSettledToggle);
-  if (!toggle) return;
-  const label = toggle.querySelector(".cub-thread-settled-label");
-  if (label) setText(label, t("threadSettled", "Settled ($1)", settledCount));
-  setAttr(toggle, "aria-expanded", settledOpen ? "true" : "false");
-  sidebarBackground ??= paintedBackground(recents);
-  if (toggle.style.getPropertyValue("--cub-thread-bar-bg") !== sidebarBackground) {
-    if (sidebarBackground) toggle.style.setProperty("--cub-thread-bar-bg", sidebarBackground);
-    else toggle.style.removeProperty("--cub-thread-bar-bg");
-  }
+// ── Pinned section ───────────────────────────────────────────────────────────
+
+const buildPinnedMore = (): HTMLButtonElement => {
+  const button = buildButton(PINNED_MORE_ID, "", () => {
+    pinnedAll = !pinnedAll;
+    applyThreadSidebar();
+  });
+  button.innerHTML = `<span class="cub-thread-pinned-more-label"></span>${svg(ICONS.caret, 12, 2.25).replace("<svg", '<svg class="cub-thread-caret"')}`;
+  return button;
 };
 
-const scrollParentOf = (el: Element): HTMLElement | null => {
-  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
-    const { overflowY } = getComputedStyle(node);
-    if (/^(auto|scroll|overlay)$/.test(overflowY) && node.scrollHeight > node.clientHeight) return node;
-  }
-  return null;
+const syncPinnedMore = (pinned: Element | null, total: number): void => {
+  const button = ensureNode(PINNED_MORE_ID, pinned, total > PINNED_LIMIT, buildPinnedMore);
+  if (!button) return;
+  const label = button.querySelector(".cub-thread-pinned-more-label");
+  if (label) setText(label, pinnedAll ? t("threadShowLess", "Show less") : t("threadShowAll", "Show all ($1)", total));
+  setAttr(button, "aria-expanded", pinnedAll ? "true" : "false");
 };
 
-// The Settled bar is locked to the bottom of the scroll area, so over a long
-// list of cards the rows it just opened land out of sight below it. Scroll the
-// bar up to the top of the column to show them.
-const revealSettled = (toggle: HTMLElement): void => {
-  let first: HTMLElement | null = null;
-  for (const row of document.querySelectorAll<HTMLElement>('[data-cub-thread="settled"]')) {
-    if (!first || Number(row.style.order) < Number(first.style.order)) first = row;
-  }
-  const scroller = scrollParentOf(toggle);
-  if (!first || !scroller) return;
-  const view = scroller.getBoundingClientRect();
-  const row = first.getBoundingClientRect();
-  if (row.bottom <= view.bottom) return;
-  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  scroller.scrollBy?.({
-    top: row.top - view.top - toggle.offsetHeight - ROW_GAP_PX,
-    behavior: reduceMotion ? "auto" : "smooth",
+// ── Nav strip ────────────────────────────────────────────────────────────────
+
+// Projects, Artifacts, Scheduled, Design, Customize and More become one row of
+// icons under the top row. Their labels stay in the DOM (visually hidden, so
+// they still name the links) and come back as a tooltip on hover. A status dot
+// Claude shows on one of them stays, on the icon's corner.
+const syncNavStrip = (sidebar: Element): void => {
+  const nav = sidebar.querySelector(NAV_ROWS_SELECTOR);
+  if (!nav) return;
+  setAttr(nav, NAV_ATTR, "strip");
+  nav.querySelectorAll<HTMLElement>("[data-row]").forEach((item) => {
+    const main = item.matches(MAIN_BUTTON_SELECTOR) ? item : item.querySelector(MAIN_BUTTON_SELECTOR);
+    if (!main) return;
+    const label = (
+      main.getAttribute("aria-label") ??
+      main.querySelector("[data-row-label]")?.textContent ??
+      main.textContent ??
+      ""
+    ).trim();
+    setAttr(item, TIP_ATTR, label || null);
   });
 };
 
-// Projects, Artifacts, Scheduled, Design, Customize and More fold into one row
-// under the top row. A status dot Claude shows on any of them (e.g. "Scheduled
-// tasks have updates") is mirrored on the folded row so it isn't lost.
-const syncNavRows = (sidebar: Element): void => {
-  const nav = sidebar.querySelector(NAV_ROWS_SELECTOR);
-  const toggle = ensureToggle(NAV_TOGGLE_ID, nav, true, buildNavToggle, true);
-  if (!nav || !toggle) return;
-  setAttr(nav, NAV_ATTR, navOpen ? "open" : "closed");
-  const label = toggle.querySelector(".cub-thread-nav-label");
-  if (label) setText(label, t("threadNavLabel", "Projects & tools"));
-  setAttr(toggle, "aria-expanded", navOpen ? "true" : "false");
-  setAttr(toggle, "data-dot", nav.querySelector(".status-dot") ? "" : null);
-};
+// ── Rows ─────────────────────────────────────────────────────────────────────
 
-// Claude's own "Pinned" heading goes: its threads now lead the Threads list. If
-// the group is collapsed it stays, so it can still be opened.
-const syncPinnedLabel = (pinned: Element): void => {
-  const label = pinned.querySelector(GROUP_LABEL_SELECTOR);
-  if (!label) return;
-  const collapsed = label.querySelector("[data-group-toggle]")?.getAttribute("aria-expanded") === "false";
-  setAttr(label, HIDDEN_ATTR, collapsed ? null : "");
-};
-
-// The meta line on top of each card: kind chip and label, a pin for pinned
-// threads, and the live state or age on the right. It lives inside Claude's row
-// link so the whole card stays one click target. Rebuilt only when its shape
-// changes; the clock tick just rewrites the time, so a running spinner never
-// restarts.
-const syncCardMeta = (
+// A card's top line — the live state, and the project a project chat belongs
+// to on the right — or a slim row's right-hand side, the live state or age. It
+// lives inside Claude's row link so the whole row stays one click target.
+// Rebuilt only when its shape changes; the clock tick just rewrites the time,
+// so a running spinner never restarts.
+const syncRowMeta = (
   main: Element,
-  kind: ThreadKind,
-  pinned: boolean,
+  density: "card" | "slim",
   status: ThreadStatus | null,
   when: string,
+  project: string | null,
 ): void => {
   let meta = main.querySelector<HTMLElement>(`:scope > .${META_CLASS}`);
-  const shape = [kind, pinned, status ?? "", kindLabel(kind)].join("|");
+  if (!status && !when && !project) {
+    meta?.remove();
+    return;
+  }
+  const shape = [density, status ?? "", project ?? ""].join("|");
   if (meta?.dataset.shape === shape) {
     const whenText = meta.querySelector(".cub-thread-when-text");
     if (whenText) setText(whenText, when);
@@ -1224,12 +1324,14 @@ const syncCardMeta = (
   if (!meta) {
     meta = document.createElement("span");
     meta.className = META_CLASS;
-    main.insertBefore(meta, main.firstChild);
+    if (density === "card") main.insertBefore(meta, main.firstChild);
+    else main.appendChild(meta);
+  } else if (density === "card" ? meta !== main.firstChild : meta !== main.lastChild) {
+    if (density === "card") main.insertBefore(meta, main.firstChild);
+    else main.appendChild(meta);
   }
   meta.dataset.shape = shape;
-  const label = document.createElement("span");
-  label.className = "cub-thread-kind";
-  label.textContent = kindLabel(kind);
+  meta.dataset.density = density;
   const whenEl = document.createElement("span");
   whenEl.className = "cub-thread-when";
   whenEl.dataset.state = status ?? "time";
@@ -1238,22 +1340,25 @@ const syncCardMeta = (
   whenText.className = "cub-thread-when-text";
   whenText.textContent = when;
   whenEl.append(whenText);
-  meta.innerHTML = `<span class="cub-thread-chip" data-kind="${kind}">${svg(KIND_ICONS[kind], 11, 2)}</span>`;
-  meta.append(label);
-  if (pinned) meta.insertAdjacentHTML("beforeend", `<span class="cub-thread-pin">${svg(ICONS.pin, 12)}</span>`);
-  meta.append(whenEl);
+  meta.replaceChildren(whenEl);
+  if (project) {
+    const name = document.createElement("span");
+    name.className = "cub-thread-project";
+    name.textContent = project;
+    meta.append(name);
+  }
 };
 
-const removeCardMeta = (main: Element): void => {
+const removeRowMeta = (main: Element): void => {
   main.querySelector(`:scope > .${META_CLASS}`)?.remove();
 };
 
-// T3's Settle, next to Claude's ⋮ on a card's hover: files the thread under
-// Settled until it next has activity. Sits on Claude's row box rather than in
-// its link, so it's its own button; placed just left of Claude's actions,
-// whose width is measured since rows can carry more than one.
-const syncSettleButton = (card: HTMLElement, key: string, wanted: boolean): void => {
-  let button = card.querySelector<HTMLElement>(`:scope > .${SETTLE_CLASS}`);
+// T3's Settle, next to Claude's ⋮ on a row's hover: files the thread under its
+// date until it next has activity. Sits on Claude's row box rather than in its
+// link, so it's its own button; placed just left of Claude's actions, whose
+// width is measured since rows can carry more than one.
+const syncSettleButton = (box: HTMLElement, key: string, wanted: boolean): void => {
+  let button = box.querySelector<HTMLElement>(`:scope > .${SETTLE_CLASS}`);
   if (!wanted) {
     button?.remove();
     return;
@@ -1261,28 +1366,92 @@ const syncSettleButton = (card: HTMLElement, key: string, wanted: boolean): void
   if (!button) {
     button = buildButton(null, SETTLE_CLASS, () => settleThread(button?.dataset.key ?? ""));
     button.innerHTML = `${svg(ICONS.check, 13, 2.5)}<span class="cub-thread-settle-label"></span>`;
-    card.appendChild(button);
+    box.appendChild(button);
   }
   button.dataset.key = key;
   const label = button.querySelector(".cub-thread-settle-label");
   if (label) setText(label, t("threadSettle", "Settle"));
-  const actions = card.querySelector<HTMLElement>(":scope > div:not([data-row-main-button])");
-  const offset = actions?.offsetWidth ? card.clientWidth - actions.offsetLeft + 2 : 34;
+  const actions = box.querySelector<HTMLElement>(":scope > div:not([data-row-main-button])");
+  const offset = actions?.offsetWidth ? box.clientWidth - actions.offsetLeft + 2 : 34;
   const inset = `${Math.max(0, Math.round(offset))}px`;
   if (button.style.insetInlineEnd !== inset) button.style.insetInlineEnd = inset;
 };
 
+// ── Settle and undo ──────────────────────────────────────────────────────────
+
+const clearUndoTimer = (): void => {
+  if (undoTimer !== undefined) {
+    window.clearTimeout(undoTimer);
+    undoTimer = undefined;
+  }
+};
+
+const dismissUndo = (): void => {
+  clearUndoTimer();
+  if (!undo) return;
+  undo = null;
+  applyThreadSidebar();
+};
+
 const settleThread = (key: string): void => {
   if (!ROW_KEY_PATTERN.test(key) || !placesLoaded) return;
-  settled[key] = Date.now();
+  const settledAt = Date.now();
+  // Settling a finished thread also clears its done mark; Undo brings it back.
+  const cleared = activity[key]?.doneAt ? activity[key] : undefined;
+  settled[key] = settledAt;
   delete opened[key];
-  if (activity[key]?.doneAt) {
+  if (cleared) {
     setActivity(key, undefined);
     saveActivity();
   }
   savePlaces();
+  // One toast at a time: a newer settle replaces the last one's.
+  clearUndoTimer();
+  undo = { key, settledAt, activity: cleared };
+  undoTimer = window.setTimeout(dismissUndo, UNDO_TOAST_MS);
   applyThreadSidebar();
 };
+
+// Opens the thread again, through the same places patch as any other open: its
+// open time is newer than the settle, so it wins in every tab.
+const undoSettle = (): void => {
+  const last = undo;
+  clearUndoTimer();
+  undo = null;
+  if (last && placesLoaded) {
+    delete settled[last.key];
+    opened[last.key] = Math.max(Date.now(), last.settledAt + 1);
+    if (last.activity && !activity[last.key]) {
+      setActivity(last.key, last.activity);
+      saveActivity();
+    }
+    savePlaces();
+  }
+  applyThreadSidebar();
+};
+
+const buildToast = (): HTMLElement => {
+  const toast = document.createElement("div");
+  toast.id = TOAST_ID;
+  toast.setAttribute("role", "status");
+  const text = document.createElement("span");
+  text.className = "cub-thread-toast-text";
+  const button = buildButton(null, "cub-thread-toast-undo", undoSettle);
+  toast.append(text, button);
+  return toast;
+};
+
+// "Settled · Undo", stuck to the bottom of the sidebar's list.
+const syncToast = (recents: Element): void => {
+  const toast = ensureNode(TOAST_ID, recents, undo !== null, buildToast);
+  if (!toast) return;
+  const text = toast.querySelector(".cub-thread-toast-text");
+  if (text) setText(text, t("threadSettledToast", "Settled"));
+  const button = toast.querySelector(".cub-thread-toast-undo");
+  if (button) setText(button, t("threadUndo", "Undo"));
+};
+
+// ── Activity ─────────────────────────────────────────────────────────────────
 
 // Working → done bookkeeping for one row. Returns the status to show, which
 // adds "done" for threads that finished while you weren't looking.
@@ -1346,7 +1515,34 @@ const activeSince = (key: string, since: number | undefined): boolean => {
   );
 };
 
+// The last sign of life of an open thread: when it opened, when Claude last
+// changed it, or when any tab saw it work, wait or finish.
+const lastActivityOf = (key: string): number => {
+  const local = activity[key];
+  return Math.max(
+    opened[key] ?? 0,
+    threadTimes.get(threadIdOf(key))?.updatedAt ?? 0,
+    local?.workingSince ?? 0,
+    local?.awaitingSince ?? 0,
+    local?.doneAt ?? 0,
+  );
+};
+
+// Auto-settle: an open thread that's been quiet longer than the setting allows
+// is placed with the settled ones. Nothing is written — the next sign of life
+// makes it open again — and the thread you're on is never settled this way.
+const quietTooLong = (key: string, info: ThreadRowInfo, now: number): boolean => {
+  const limit = AUTO_SETTLE_MS[autoSettle];
+  if (limit === null || info.status || info.current) return false;
+  return now - lastActivityOf(key) > limit;
+};
+
 // ── Apply ────────────────────────────────────────────────────────────────────
+
+interface PinnedItem {
+  el: HTMLElement;
+  status: ThreadStatus | null;
+}
 
 export const applyThreadSidebar = (): void => {
   if (!enabled) return;
@@ -1357,28 +1553,42 @@ export const applyThreadSidebar = (): void => {
     const scope = sidebar.closest("aside") ?? sidebar;
     setAttr(scope, THEME_ATTR, lightTheme ? "light" : "dark");
     syncTopRow(scope, sidebar);
-    syncNavRows(sidebar);
+    syncNavStrip(sidebar);
   }
 
   const recents = shownList(RECENTS_SELECTOR);
   if (!recents) return;
   const root = flexRootOf(recents);
   document.querySelectorAll(`[${ROOT_ATTR}]`).forEach((el) => {
-    if (el !== root) {
-      el.removeAttribute(ROOT_ATTR);
-      el.removeAttribute(SETTLED_ATTR);
-    }
+    if (el !== root) el.removeAttribute(ROOT_ATTR);
   });
   setAttr(root, ROOT_ATTR, "on");
-  setAttr(root, SETTLED_ATTR, settledOpen ? "open" : "closed");
 
   const pinnedEl = shownList(PINNED_SELECTOR);
   const pinned = pinnedEl && root.contains(pinnedEl) && isDisplayed(pinnedEl) ? pinnedEl : null;
-  if (pinned) syncPinnedLabel(pinned);
   const pinnedRows = pinned ? topLevelRows(pinned) : [];
-  const rows = [...pinnedRows, ...topLevelRows(recents)];
-  const infos = readRowInfos(pinnedRows, rows.slice(pinnedRows.length));
-  const keys = rows.map((row) => row.getAttribute("data-row-key") ?? "");
+  const recentRows = topLevelRows(recents);
+  const projectRows = pinned
+    ? [...pinned.querySelectorAll<HTMLElement>(PROJECT_THREAD_SELECTOR)].filter((row) =>
+        row.querySelector(MAIN_BUTTON_SELECTOR),
+      )
+    : [];
+  // Pinned projects: their own rows, apart from the chats under them.
+  const projectHeads = pinned
+    ? [...pinned.querySelectorAll<HTMLElement>(PROJECT_ROW_SELECTOR)]
+        .map(projectHeadOf)
+        .filter((head): head is HTMLElement => head !== null)
+    : [];
+  const rows = [...pinnedRows, ...recentRows, ...projectRows];
+  const infos = readRowInfos(pinnedRows, recentRows, projectRows);
+  const keys = rows.map(rowKeyOf);
+  const projectStart = pinnedRows.length + recentRows.length;
+  // A project chat that's also pinned shows once, as the pinned row.
+  const seenKeys = new Set(keys.slice(0, projectStart));
+  for (let index = projectStart; index < rows.length; index += 1) {
+    if (seenKeys.has(keys[index]) || !ROW_KEY_PATTERN.test(keys[index])) infos[index].hidden = true;
+    seenKeys.add(keys[index]);
+  }
 
   // Live state, including our own "done". Marks past their lifetime go first:
   // a tab left open sees no storage event to expire them.
@@ -1395,7 +1605,7 @@ export const applyThreadSidebar = (): void => {
     info.status = tracked.status;
     activityChanged ||= tracked.changed;
     if (info.pinned || !placesLoaded) return;
-    // A live thread opens for good (unless settled by hand), so it stays a card
+    // A live thread opens for good (unless settled by hand), so it stays open
     // after Claude drops its mark — on a reload, say.
     const live = info.status !== null && settled[key] === undefined;
     if (opened[key] === undefined && (live || activeSince(key, settled[key] ?? viewSince))) {
@@ -1403,7 +1613,7 @@ export const applyThreadSidebar = (): void => {
       delete settled[key];
       placesChanged = true;
     }
-    info.open = opened[key] !== undefined;
+    info.open = opened[key] !== undefined && !quietTooLong(key, info, now);
     info.settled = settled[key] !== undefined;
   });
   // Also retries changes a failed write left pending.
@@ -1417,19 +1627,20 @@ export const applyThreadSidebar = (): void => {
   const fixed: number[] = [];
   const sortable: number[] = [];
   infos.forEach((info, index) => (info.label || info.hidden || info.pinned ? fixed : sortable).push(index));
+  const entries: ThreadOrderEntry[] = infos.map((_info, index) => {
+    const times = threadTimes.get(threadIdOf(keys[index]));
+    const local = activity[keys[index]];
+    const activityAt = Math.max(local?.workingSince ?? 0, local?.doneAt ?? 0) || undefined;
+    return { createdAt: times?.createdAt, updatedAt: times?.updatedAt, activityAt };
+  });
   const sortedSortable = threadDisplayOrder(
-    sortable.map((index) => {
-      const times = threadTimes.get(threadIdOf(keys[index]));
-      const local = activity[keys[index]];
-      const activityAt = Math.max(local?.workingSince ?? 0, local?.doneAt ?? 0) || undefined;
-      return { createdAt: times?.createdAt, updatedAt: times?.updatedAt, activityAt };
-    }),
+    sortable.map((index) => entries[index]),
     sort,
   ).map((position) => sortable[position]);
   const ordered = [...fixed, ...sortedSortable];
   const orderedPlacements = placeThreadRows(
     ordered.map((index) => infos[index]),
-    !settledOpen,
+    false,
   );
   const placements: ThreadPlacement[] = [];
   const rank: number[] = [];
@@ -1438,50 +1649,114 @@ export const applyThreadSidebar = (): void => {
     rank[index] = position;
   });
 
+  // Settled threads by date. The newest group with threads in it starts open;
+  // the thread you're on is lifted out of a group that's folded.
+  const groupOf: ThreadGroup[] = infos.map((_info, index) => threadDateGroup(threadSortTime(entries[index], sort), now));
+  const countGroups = (): Map<ThreadGroup, number> => {
+    const counts = new Map<ThreadGroup, number>();
+    placements.forEach((placement, index) => {
+      if (placement === "settled") counts.set(groupOf[index], (counts.get(groupOf[index]) ?? 0) + 1);
+    });
+    return counts;
+  };
+  newestGroup = THREAD_GROUPS.find((group) => countGroups().has(group)) ?? null;
+  placements.forEach((placement, index) => {
+    if (placement === "settled" && infos[index].current && !infos[index].settled && !isGroupOpen(groupOf[index])) {
+      placements[index] = "open";
+    }
+  });
+  const groupCounts = countGroups();
+
   const firstOfSection = new Set<number>();
   let earlierSection = false;
-  for (const section of CARD_SECTIONS) {
-    const position = orderedPlacements.indexOf(section);
+  for (const section of OPEN_SECTIONS) {
+    const position = ordered.findIndex((index) => placements[index] === section);
     if (position === -1) continue;
     if (earlierSection) firstOfSection.add(ordered[position]);
     earlierSection = true;
   }
 
-  let settledCount = 0;
+  // The Pinned section: anything with a live status first, so the limit never
+  // hides it, then Claude's own order (projects, then threads, as it lists them).
+  const pinnedItems: PinnedItem[] = [
+    ...projectHeads.map((el) => ({ el, status: readRowStatus(el) })),
+    ...rows.flatMap((el, index) => (placements[index] === "pinned" ? [{ el, status: infos[index].status }] : [])),
+  ]
+    .sort((a, b) => (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+    .sort((a, b) => Number(b.status !== null) - Number(a.status !== null));
+  const pinnedPosition = new Map<Element, number>(pinnedItems.map((item, position) => [item.el, position]));
+
   const flat = new Set<Element>();
+  const items = new Set<Element>();
+  const flattenAbove = (el: Element): void => {
+    for (let parent = el.parentElement; parent && parent !== root; parent = parent.parentElement) flat.add(parent);
+  };
+  // Our date headers and toast live in the recents list.
+  flat.add(recents);
+  flattenAbove(recents);
+
+  pinnedItems.forEach(({ el, status }, position) => {
+    if (!projectHeads.includes(el)) return;
+    // A project's own row: Claude's, left as it draws it, expand toggle and all.
+    items.add(el);
+    setAttr(el, ROW_ATTR, "pinned");
+    setAttr(el, STATUS_ATTR, status);
+    setAttr(el, FIRST_ATTR, null);
+    setAttr(el, FOLD_ATTR, position >= PINNED_LIMIT && !pinnedAll ? "" : null);
+    setOrder(el, ORDER_BASE.pinned + position);
+    flattenAbove(el);
+  });
 
   rows.forEach((row, index) => {
     const placement = placements[index];
     const info = infos[index];
     const key = keys[index];
+    items.add(row);
     setAttr(row, ROW_ATTR, placement);
     setAttr(row, STATUS_ATTR, info.status);
     setAttr(row, FIRST_ATTR, firstOfSection.has(index) ? "" : null);
-    const base = orderBaseOf(placement, info.status);
-    setOrder(row, base === undefined ? null : base + (placement === "label" ? 0 : rank[index]));
-    if (placement === "settled") settledCount += 1;
+    let order: number | null;
+    let folded = false;
+    if (placement === "pinned") {
+      const position = pinnedPosition.get(row) ?? 0;
+      order = ORDER_BASE.pinned + position;
+      folded = position >= PINNED_LIMIT && !pinnedAll;
+    } else if (placement === "settled") {
+      order = groupOrderBase(groupOf[index]) + 1 + rank[index];
+      folded = !isGroupOpen(groupOf[index]);
+    } else {
+      const base = orderBaseOf(placement, info.status);
+      order = base === undefined ? null : base + (placement === "label" ? 0 : rank[index]);
+    }
+    setOrder(row, order);
+    setAttr(row, FOLD_ATTR, folded ? "" : null);
 
     // Every wrapper between the flex root and a row is flattened, so all rows
     // are flex items of one container and `order` can section them even though
     // Claude splits them across pinned, group and recents containers.
-    if (placement !== "hidden") {
-      for (let el = row.parentElement; el && el !== root; el = el.parentElement) flat.add(el);
-    }
+    if (placement !== "hidden") flattenAbove(row);
 
-    const isCard = CARD_SECTIONS.includes(placement);
+    // Live threads are cards; quiet open threads and pinned ones slim rows.
+    const density = placement === "live" ? "card" : placement === "open" || placement === "pinned" ? "slim" : null;
     const main = row.querySelector(MAIN_BUTTON_SELECTOR);
-    const card = main?.closest("[data-row]") ?? null;
-    if (card instanceof HTMLElement) {
-      setAttr(card, CARD_ATTR, isCard ? "" : null);
-      setAttr(card, CURRENT_ATTR, isCard && info.current ? "" : null);
-      syncSettleButton(card, key, isCard && !info.pinned);
+    const box = main?.closest("[data-row]") ?? null;
+    if (box instanceof HTMLElement) {
+      setAttr(box, CARD_ATTR, density === "card" ? "" : null);
+      setAttr(box, SLIM_ATTR, density === "slim" ? "" : null);
+      setAttr(box, CURRENT_ATTR, density && info.current ? "" : null);
+      syncSettleButton(box, key, density !== null && placement !== "pinned");
     }
     if (main) {
-      if (isCard) {
+      if (density) {
         const when = threadWhenText(info.status, activity[key], threadTimes.get(threadIdOf(key)), now);
-        syncCardMeta(main, threadKindOf(key), Boolean(info.pinned), info.status, when);
+        const project =
+          density === "card" && index >= projectStart
+            ? row.closest(`[${PROJECT_NAME_ATTR}]`)?.getAttribute(PROJECT_NAME_ATTR)?.trim() ||
+              t("threadKindProject", "Project")
+            : null;
+        syncRowMeta(main, density, info.status, when, project);
       } else {
-        removeCardMeta(main);
+        removeRowMeta(main);
       }
     }
 
@@ -1491,16 +1766,46 @@ export const applyThreadSidebar = (): void => {
     }
   });
 
+  // Elements that were one of our items on an earlier pass and aren't now — a
+  // project's head moves when it's expanded or collapsed.
+  root.querySelectorAll<HTMLElement>(`[${ROW_ATTR}]`).forEach((el) => {
+    if (items.has(el)) return;
+    for (const name of ITEM_ATTRS) el.removeAttribute(name);
+    setOrder(el, null);
+  });
+
+  // Inside a project (or the section of projects) everything flattened keeps
+  // only what's shown: the project's own row and the chats lifted out of it.
+  // The rest — "View all", a chat shown as a pinned row instead — stays out of
+  // sight (the flat rule outranks the section's hidden placement).
+  const hiddenRows = rows.filter((_row, index) => placements[index] === "hidden");
+  const shown = new Set<Element>([...projectHeads, ...rows.filter((_row, index) => placements[index] !== "hidden")]);
+  const off = new Set<Element>();
+  flat.forEach((el) => {
+    if (!hiddenRows.some((hidden) => hidden.contains(el)) && !el.closest(PROJECT_ROW_SELECTOR)) return;
+    for (const child of el.children) {
+      if (!flat.has(child) && !shown.has(child)) off.add(child);
+    }
+  });
+
   root.querySelectorAll(`[${FLAT_ATTR}]`).forEach((el) => {
     if (!flat.has(el)) el.removeAttribute(FLAT_ATTR);
   });
   flat.forEach((el) => setAttr(el, FLAT_ATTR, ""));
+  root.querySelectorAll(`[${OFF_ATTR}]`).forEach((el) => {
+    if (!off.has(el)) el.removeAttribute(OFF_ATTR);
+  });
+  off.forEach((el) => setAttr(el, OFF_ATTR, ""));
 
-  syncSettledToggle(recents, settledCount);
+  syncPinnedMore(pinned, pinnedItems.length);
+  syncGroupHeaders(recents, groupCounts);
+  syncToast(recents);
 };
 
 const clearThreadSidebar = (): void => {
   closeSortMenu();
+  clearUndoTimer();
+  undo = null;
   document.querySelectorAll<HTMLElement>(`[${ROW_ATTR}]`).forEach((row) => setOrder(row, null));
   document.querySelectorAll(OWN_NODE_SELECTOR).forEach((el) => el.remove());
   const selector = OWN_ATTRS.map((name) => `[${name}]`).join(",");
@@ -1625,6 +1930,8 @@ export const syncThreadSidebarTheme = (light: boolean): void => {
 // open-thread highlight follows SPA navigation.
 export const syncThreadSidebar = (settings: ThreadSidebarOptions): void => {
   sort = settings.threadSidebarSort === "created" ? "created" : "edited";
+  autoSettle =
+    settings.threadAutoSettle === "off" || settings.threadAutoSettle === "3d" ? settings.threadAutoSettle : "1d";
   if (settings.threadSidebar === true) {
     if (enabled) applyThreadSidebar();
     else start();
@@ -1636,9 +1943,11 @@ export const syncThreadSidebar = (settings: ThreadSidebarOptions): void => {
 // Test hook: drop all module state between cases.
 export const resetThreadSidebarForTests = (): void => {
   stop();
-  settledOpen = false;
-  navOpen = false;
+  groupOpen.clear();
+  newestGroup = null;
+  pinnedAll = false;
   sort = "edited";
+  autoSettle = "1d";
   lightTheme = false;
   isActive = () => true;
   threadTimes.clear();

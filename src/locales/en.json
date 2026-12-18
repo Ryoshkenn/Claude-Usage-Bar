@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Threads"
   },
-  "threadSettled": {
-    "message": "Settled ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Project"
-  },
-  "threadKindOther": {
-    "message": "Thread"
   },
   "threadStatusWorking": {
     "message": "Working"
@@ -426,10 +408,7 @@
     "message": "Thread view"
   },
   "setThreadSidebarDesc": {
-    "message": "Your latest chats start as cards and the rest as settled. A thread becomes a card when it has new activity, until you settle it. Works in Code too."
-  },
-  "threadNavLabel": {
-    "message": "Projects & tools"
+    "message": "Pinned threads stay on top, threads with something going on show as cards, and the rest settle under their date. Works in Code too."
   },
   "threadStatusPinned": {
     "message": "Pinned"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Settle"
+  },
+  "threadGroupToday": {
+    "message": "Today"
+  },
+  "threadGroupYesterday": {
+    "message": "Yesterday"
+  },
+  "threadGroupWeek": {
+    "message": "Previous 7 days"
+  },
+  "threadGroupMonth": {
+    "message": "Previous 30 days"
+  },
+  "threadGroupOlder": {
+    "message": "Older"
+  },
+  "threadShowAll": {
+    "message": "Show all ($1)"
+  },
+  "threadShowLess": {
+    "message": "Show less"
+  },
+  "threadSettledToast": {
+    "message": "Settled"
+  },
+  "threadUndo": {
+    "message": "Undo"
+  },
+  "setThreadAutoSettle": {
+    "message": "Auto-settle"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "An open thread with nothing going on settles by itself after this long. Any new activity opens it again."
+  },
+  "setOptAfterOneDay": {
+    "message": "After 1 day"
+  },
+  "setOptAfterThreeDays": {
+    "message": "After 3 days"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard is being retired"

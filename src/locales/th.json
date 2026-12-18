@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "เธรด"
   },
-  "threadSettled": {
-    "message": "เก็บพักแล้ว ($1)"
-  },
-  "threadKindChat": {
-    "message": "แชท"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "รูทีน"
-  },
-  "threadKindCode": {
-    "message": "โค้ด"
-  },
   "threadKindProject": {
     "message": "โปรเจกต์"
-  },
-  "threadKindOther": {
-    "message": "เธรด"
   },
   "threadStatusWorking": {
     "message": "กำลังทำงาน"
@@ -426,10 +408,7 @@
     "message": "มุมมองเธรด"
   },
   "setThreadSidebarDesc": {
-    "message": "แชทล่าสุดของคุณจะเริ่มจากการแสดงเป็นการ์ด ส่วนที่เหลือจะถูกเก็บพักไว้ เธรดจะเปลี่ยนเป็นการ์ดเมื่อมีความเคลื่อนไหวใหม่จนกว่าคุณจะเก็บพัก ใช้ได้ใน Code ด้วย"
-  },
-  "threadNavLabel": {
-    "message": "โปรเจกต์และเครื่องมือ"
+    "message": "เธรดที่ปักหมุดจะอยู่ด้านบน เธรดที่มีความเคลื่อนไหวจะแสดงเป็นการ์ด และที่เหลือจะถูกเก็บพักไว้ใต้วันที่ของมัน ใช้ได้ใน Code ด้วย"
   },
   "threadStatusPinned": {
     "message": "ปักหมุดแล้ว"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "เก็บพัก"
+  },
+  "threadGroupToday": {
+    "message": "วันนี้"
+  },
+  "threadGroupYesterday": {
+    "message": "เมื่อวาน"
+  },
+  "threadGroupWeek": {
+    "message": "7 วันที่ผ่านมา"
+  },
+  "threadGroupMonth": {
+    "message": "30 วันที่ผ่านมา"
+  },
+  "threadGroupOlder": {
+    "message": "เก่ากว่านั้น"
+  },
+  "threadShowAll": {
+    "message": "แสดงทั้งหมด ($1)"
+  },
+  "threadShowLess": {
+    "message": "แสดงน้อยลง"
+  },
+  "threadSettledToast": {
+    "message": "เก็บพักแล้ว"
+  },
+  "threadUndo": {
+    "message": "เลิกทำ"
+  },
+  "setThreadAutoSettle": {
+    "message": "เก็บพักอัตโนมัติ"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "เธรดที่เปิดอยู่แต่ไม่มีความเคลื่อนไหวจะถูกเก็บพักเองเมื่อครบเวลานี้ ความเคลื่อนไหวใหม่จะเปิดเธรดนั้นอีกครั้ง"
+  },
+  "setOptAfterOneDay": {
+    "message": "หลัง 1 วัน"
+  },
+  "setOptAfterThreeDays": {
+    "message": "หลัง 3 วัน"
   },
   "clipRetiringTitle": {
     "message": "กำลังจะยกเลิกการใช้งานคลิปบอร์ดคำสั่ง (Prompt Clipboard)"

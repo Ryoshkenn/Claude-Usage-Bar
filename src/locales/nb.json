@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Tråder"
   },
-  "threadSettled": {
-    "message": "Lagret ($1)"
-  },
-  "threadKindChat": {
-    "message": "Samtale"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutine"
-  },
-  "threadKindCode": {
-    "message": "Kode"
-  },
   "threadKindProject": {
     "message": "Prosjekt"
-  },
-  "threadKindOther": {
-    "message": "Tråd"
   },
   "threadStatusWorking": {
     "message": "Jobber"
@@ -426,10 +408,7 @@
     "message": "Trådvisning"
   },
   "setThreadSidebarDesc": {
-    "message": "De nyeste samtalene dine vises som kort, og resten som lagret. En tråd blir til et kort ved ny aktivitet, helt til du legger den bort. Fungerer i Code også."
-  },
-  "threadNavLabel": {
-    "message": "Prosjekter og verktøy"
+    "message": "Festede tråder blir liggende øverst, tråder med aktivitet vises som kort, og resten legges bort under datoen sin. Fungerer også i Code."
   },
   "threadStatusPinned": {
     "message": "Festet"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Legg bort"
+  },
+  "threadGroupToday": {
+    "message": "I dag"
+  },
+  "threadGroupYesterday": {
+    "message": "I går"
+  },
+  "threadGroupWeek": {
+    "message": "Siste 7 dager"
+  },
+  "threadGroupMonth": {
+    "message": "Siste 30 dager"
+  },
+  "threadGroupOlder": {
+    "message": "Eldre"
+  },
+  "threadShowAll": {
+    "message": "Vis alle ($1)"
+  },
+  "threadShowLess": {
+    "message": "Vis færre"
+  },
+  "threadSettledToast": {
+    "message": "Lagt bort"
+  },
+  "threadUndo": {
+    "message": "Angre"
+  },
+  "setThreadAutoSettle": {
+    "message": "Legg bort automatisk"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "En åpen tråd uten aktivitet legges bort av seg selv etter så lang tid. Ny aktivitet åpner den igjen."
+  },
+  "setOptAfterOneDay": {
+    "message": "Etter 1 dag"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Etter 3 dager"
   },
   "clipRetiringTitle": {
     "message": "Prompt-utklippstavlen fases ut"

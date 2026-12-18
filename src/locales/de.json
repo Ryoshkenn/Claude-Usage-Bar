@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Unterhaltungen"
   },
-  "threadSettled": {
-    "message": "Erledigt ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Projekt"
-  },
-  "threadKindOther": {
-    "message": "Unterhaltung"
   },
   "threadStatusWorking": {
     "message": "Läuft"
@@ -426,10 +408,7 @@
     "message": "Unterhaltungsansicht"
   },
   "setThreadSidebarDesc": {
-    "message": "Deine neuesten Chats beginnen als Karten, der Rest unter „Erledigt“. Bei neuer Aktivität wird eine Unterhaltung zur Karte, bis du sie erledigst. Funktioniert auch in Code."
-  },
-  "threadNavLabel": {
-    "message": "Projekte & Tools"
+    "message": "Angeheftete Unterhaltungen bleiben oben, Unterhaltungen mit Aktivität erscheinen als Karten, und der Rest wird unter seinem Datum erledigt. Funktioniert auch in Code."
   },
   "threadStatusPinned": {
     "message": "Angeheftet"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Erledigen"
+  },
+  "threadGroupToday": {
+    "message": "Heute"
+  },
+  "threadGroupYesterday": {
+    "message": "Gestern"
+  },
+  "threadGroupWeek": {
+    "message": "Letzte 7 Tage"
+  },
+  "threadGroupMonth": {
+    "message": "Letzte 30 Tage"
+  },
+  "threadGroupOlder": {
+    "message": "Älter"
+  },
+  "threadShowAll": {
+    "message": "Alle anzeigen ($1)"
+  },
+  "threadShowLess": {
+    "message": "Weniger anzeigen"
+  },
+  "threadSettledToast": {
+    "message": "Erledigt"
+  },
+  "threadUndo": {
+    "message": "Rückgängig"
+  },
+  "setThreadAutoSettle": {
+    "message": "Automatisch erledigen"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Eine offene Unterhaltung ohne Aktivität wird nach dieser Zeit von selbst erledigt. Neue Aktivität öffnet sie wieder."
+  },
+  "setOptAfterOneDay": {
+    "message": "Nach 1 Tag"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Nach 3 Tagen"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard wird eingestellt"

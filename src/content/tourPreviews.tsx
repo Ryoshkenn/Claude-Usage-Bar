@@ -61,17 +61,17 @@ const Check = () => (
   </svg>
 );
 
-const ChatChip = () => (
-  <span className="cub-tour-thread-chip">
-    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v6a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V15h0.5" />
-    </svg>
-  </span>
+const Caret = () => (
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="6 9 12 15 18 9" />
+  </svg>
 );
 
 // Claude's sidebar beside the thread view, playing the same thread through
-// both: in Claude's list it's one more row; in the thread view it's a card
-// that shows it working, then done, and is settled out of the way.
+// both: in Claude's list it's one more row; in the thread view it's a card that
+// shows it working, then done, and is settled under its date (with Undo on
+// offer). Around it sit a pinned row, a quiet open thread as a slim row, and a
+// folded date group.
 export const ThreadViewPreview = () => {
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [workingFor, setWorkingFor] = useState(1);
@@ -103,7 +103,7 @@ export const ThreadViewPreview = () => {
   ];
   const showFresh = phase !== "idle";
   const freshCard = phase === "started" || phase === "working" || phase === "done";
-  const settledCount = others.length - 1 + (phase === "settled" ? 1 : 0);
+  const todayCount = 2 + (phase === "settled" ? 1 : 0);
   const steps: [ThreadPhase, string][] = [
     ["started", t("tourThreadStepStart", "Started")],
     ["working", t("threadStatusWorking", "Working")],
@@ -131,13 +131,17 @@ export const ThreadViewPreview = () => {
         <div className="cub-tour-thread-col cub-tour-thread-col--ours">
           <div className="cub-tour-thread-heading">{t("tourThreadOurs", "Thread view")}</div>
           <div className="cub-tour-thread-list">
+            <div className="cub-tour-thread-section">{t("threadStatusPinned", "Pinned")}</div>
+            <div className="cub-tour-thread-slim">
+              <span className="cub-tour-thread-title">{others[3]}</span>
+              <span className="cub-tour-thread-age">{t("threadAgoDays", "$1d", 2)}</span>
+            </div>
+            <div className="cub-tour-thread-divider" />
             <div
               className={`cub-tour-thread-card${freshCard ? " cub-tour-thread-card--in" : " cub-tour-thread-card--out"}`}
               data-state={phase}
             >
               <span className="cub-tour-thread-meta">
-                <ChatChip />
-                <span>{t("threadKindChat", "Chat")}</span>
                 <span className="cub-tour-thread-when" data-state={phase === "done" ? "done" : "working"}>
                   {phase === "done" ? <Check /> : <Spinner />}
                   {phase === "done"
@@ -153,18 +157,22 @@ export const ThreadViewPreview = () => {
                 </span>
               )}
             </div>
-            <div className="cub-tour-thread-card cub-tour-thread-card--in">
-              <span className="cub-tour-thread-meta">
-                <ChatChip />
-                <span>{t("threadKindChat", "Chat")}</span>
-                <span className="cub-tour-thread-when">{t("threadAgoMinutes", "$1m", 12)}</span>
-              </span>
+            <div className="cub-tour-thread-slim">
               <span className="cub-tour-thread-title">{others[0]}</span>
+              <span className="cub-tour-thread-age">{t("threadAgoMinutes", "$1m", 12)}</span>
             </div>
-            <div className={`cub-tour-thread-settled${phase === "settled" ? " cub-tour-thread-settled--bump" : ""}`}>
-              <span>{t("threadSettled", "Settled ($1)", settledCount)}</span>
+            <div className={`cub-tour-thread-group${phase === "settled" ? " cub-tour-thread-group--bump" : ""}`}>
+              <span>{t("threadGroupToday", "Today")}</span>
+              <span className="cub-tour-thread-count">{todayCount}</span>
               <span className="cub-tour-thread-rule" />
+              <Caret />
             </div>
+            {phase === "settled" && (
+              <div className="cub-tour-thread-toast">
+                <span>{t("threadSettledToast", "Settled")}</span>
+                <span className="cub-tour-thread-undo">{t("threadUndo", "Undo")}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

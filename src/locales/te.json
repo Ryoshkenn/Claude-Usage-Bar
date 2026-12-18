@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "థ్రెడ్‌లు"
   },
-  "threadSettled": {
-    "message": "సర్దుబాటు చేసినవి ($1)"
-  },
-  "threadKindChat": {
-    "message": "చాట్"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "రొటీన్"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "ప్రాజెక్ట్"
-  },
-  "threadKindOther": {
-    "message": "థ్రెడ్"
   },
   "threadStatusWorking": {
     "message": "పనిచేస్తోంది"
@@ -426,10 +408,7 @@
     "message": "థ్రెడ్ వ్యూ"
   },
   "setThreadSidebarDesc": {
-    "message": "మీ తాజా చాట్‌లు కార్డ్‌లుగా, మిగిలినవి సర్దుబాటు చేసినవిగా మొదలవుతాయి. థ్రెడ్‌లో కొత్త యాక్టివిటీ ఉన్నప్పుడు, మీరు సర్దుబాటు చేసే వరకు అది కార్డ్‌గా కనిపిస్తుంది. ఇది Codeలో కూడా పనిచేస్తుంది."
-  },
-  "threadNavLabel": {
-    "message": "ప్రాజెక్ట్‌లు & టూల్స్"
+    "message": "పిన్ చేసిన థ్రెడ్‌లు పైనే ఉంటాయి, ఏదైనా జరుగుతున్న థ్రెడ్‌లు కార్డ్‌లుగా కనిపిస్తాయి, మిగతావి వాటి తేదీ కింద సర్దుబాటు అవుతాయి. Code లో కూడా పనిచేస్తుంది."
   },
   "threadStatusPinned": {
     "message": "పిన్ చేసినవి"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "సర్దుబాటు చేయి"
+  },
+  "threadGroupToday": {
+    "message": "ఈరోజు"
+  },
+  "threadGroupYesterday": {
+    "message": "నిన్న"
+  },
+  "threadGroupWeek": {
+    "message": "గత 7 రోజులు"
+  },
+  "threadGroupMonth": {
+    "message": "గత 30 రోజులు"
+  },
+  "threadGroupOlder": {
+    "message": "పాతవి"
+  },
+  "threadShowAll": {
+    "message": "అన్నీ చూపించు ($1)"
+  },
+  "threadShowLess": {
+    "message": "తక్కువ చూపించు"
+  },
+  "threadSettledToast": {
+    "message": "సర్దుబాటు చేయబడింది"
+  },
+  "threadUndo": {
+    "message": "రద్దు చేయి"
+  },
+  "setThreadAutoSettle": {
+    "message": "ఆటోమేటిక్‌గా సర్దుబాటు"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "ఏ కార్యకలాపం లేని తెరిచిన థ్రెడ్ ఇంత సమయం తర్వాత తనంతట తానే సర్దుబాటు అవుతుంది. ఏ కొత్త కార్యకలాపమైనా దాన్ని మళ్లీ తెరుస్తుంది."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 రోజు తర్వాత"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 రోజుల తర్వాత"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard నిలిపివేయబడుతోంది"

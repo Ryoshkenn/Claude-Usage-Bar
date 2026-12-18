@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Mijadala"
   },
-  "threadSettled": {
-    "message": "Iliyotulia ($1)"
-  },
-  "threadKindChat": {
-    "message": "Gumzo"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Ratiba"
-  },
-  "threadKindCode": {
-    "message": "Msimbo"
-  },
   "threadKindProject": {
     "message": "Mradi"
-  },
-  "threadKindOther": {
-    "message": "Mjadala"
   },
   "threadStatusWorking": {
     "message": "Inafanya kazi"
@@ -426,10 +408,7 @@
     "message": "Mwonekano wa mijadala"
   },
   "setThreadSidebarDesc": {
-    "message": "Gumzo zako za hivi punde huanza kama kadi na zilizosalia kama zilizotulia. Mjadala huwa kadi unapokuwa na shughuli mpya, hadi uutulize. Inafanya kazi kwenye Code pia."
-  },
-  "threadNavLabel": {
-    "message": "Miradi na zana"
+    "message": "Mijadala iliyobandikwa hubaki juu, mijadala yenye shughuli huonyeshwa kama kadi, na mingine hutulia chini ya tarehe zake. Inafanya kazi katika Code pia."
   },
   "threadStatusPinned": {
     "message": "Imebandikwa"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Tuliza"
+  },
+  "threadGroupToday": {
+    "message": "Leo"
+  },
+  "threadGroupYesterday": {
+    "message": "Jana"
+  },
+  "threadGroupWeek": {
+    "message": "Siku 7 zilizopita"
+  },
+  "threadGroupMonth": {
+    "message": "Siku 30 zilizopita"
+  },
+  "threadGroupOlder": {
+    "message": "Za zamani"
+  },
+  "threadShowAll": {
+    "message": "Onyesha zote ($1)"
+  },
+  "threadShowLess": {
+    "message": "Onyesha chache"
+  },
+  "threadSettledToast": {
+    "message": "Imetulia"
+  },
+  "threadUndo": {
+    "message": "Tendua"
+  },
+  "setThreadAutoSettle": {
+    "message": "Tuliza kiotomatiki"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Mjadala ulio wazi usio na shughuli yoyote hutulia wenyewe baada ya muda huu. Shughuli yoyote mpya huufungua tena."
+  },
+  "setOptAfterOneDay": {
+    "message": "Baada ya siku 1"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Baada ya siku 3"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard inaondolewa"

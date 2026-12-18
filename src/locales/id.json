@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Utas"
   },
-  "threadSettled": {
-    "message": "Tersimpan ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutin"
-  },
-  "threadKindCode": {
-    "message": "Kode"
-  },
   "threadKindProject": {
     "message": "Proyek"
-  },
-  "threadKindOther": {
-    "message": "Utas"
   },
   "threadStatusWorking": {
     "message": "Memproses"
@@ -426,10 +408,7 @@
     "message": "Tampilan utas"
   },
   "setThreadSidebarDesc": {
-    "message": "Obrolan terbaru ditampilkan sebagai kartu dan sisanya tersimpan. Utas menjadi kartu saat ada aktivitas baru hingga Anda menyimpannya. Berfungsi di Code juga."
-  },
-  "threadNavLabel": {
-    "message": "Proyek & alat"
+    "message": "Utas yang disematkan tetap di atas, utas yang sedang ada aktivitas tampil sebagai kartu, dan sisanya tersimpan di bawah tanggalnya. Juga berfungsi di Code."
   },
   "threadStatusPinned": {
     "message": "Disematkan"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Simpan"
+  },
+  "threadGroupToday": {
+    "message": "Hari ini"
+  },
+  "threadGroupYesterday": {
+    "message": "Kemarin"
+  },
+  "threadGroupWeek": {
+    "message": "7 hari terakhir"
+  },
+  "threadGroupMonth": {
+    "message": "30 hari terakhir"
+  },
+  "threadGroupOlder": {
+    "message": "Lebih lama"
+  },
+  "threadShowAll": {
+    "message": "Tampilkan semua ($1)"
+  },
+  "threadShowLess": {
+    "message": "Tampilkan lebih sedikit"
+  },
+  "threadSettledToast": {
+    "message": "Tersimpan"
+  },
+  "threadUndo": {
+    "message": "Urungkan"
+  },
+  "setThreadAutoSettle": {
+    "message": "Simpan otomatis"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Utas terbuka yang tidak ada aktivitas akan tersimpan sendiri setelah selama ini. Aktivitas baru apa pun membukanya lagi."
+  },
+  "setOptAfterOneDay": {
+    "message": "Setelah 1 hari"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Setelah 3 hari"
   },
   "clipRetiringTitle": {
     "message": "Papan Klip Prompt akan dihentikan"

@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Conversazioni"
   },
-  "threadSettled": {
-    "message": "Concluse ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Codice"
-  },
   "threadKindProject": {
     "message": "Progetto"
-  },
-  "threadKindOther": {
-    "message": "Conversazione"
   },
   "threadStatusWorking": {
     "message": "In corso"
@@ -426,10 +408,7 @@
     "message": "Vista conversazioni"
   },
   "setThreadSidebarDesc": {
-    "message": "Le tue ultime chat iniziano come schede e le altre come concluse. Una conversazione diventa una scheda quando ha nuova attività, finché non la concludi. Funziona anche in Code."
-  },
-  "threadNavLabel": {
-    "message": "Progetti e strumenti"
+    "message": "Le conversazioni fissate restano in alto, quelle con qualcosa in corso appaiono come schede e le altre vengono concluse sotto la loro data. Funziona anche in Code."
   },
   "threadStatusPinned": {
     "message": "Fissata"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Concludi"
+  },
+  "threadGroupToday": {
+    "message": "Oggi"
+  },
+  "threadGroupYesterday": {
+    "message": "Ieri"
+  },
+  "threadGroupWeek": {
+    "message": "Ultimi 7 giorni"
+  },
+  "threadGroupMonth": {
+    "message": "Ultimi 30 giorni"
+  },
+  "threadGroupOlder": {
+    "message": "Meno recenti"
+  },
+  "threadShowAll": {
+    "message": "Mostra tutte ($1)"
+  },
+  "threadShowLess": {
+    "message": "Mostra meno"
+  },
+  "threadSettledToast": {
+    "message": "Conclusa"
+  },
+  "threadUndo": {
+    "message": "Annulla"
+  },
+  "setThreadAutoSettle": {
+    "message": "Concludi automaticamente"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Una conversazione aperta senza attività si conclude da sola dopo questo tempo. Qualsiasi nuova attività la riapre."
+  },
+  "setOptAfterOneDay": {
+    "message": "Dopo 1 giorno"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Dopo 3 giorni"
   },
   "clipRetiringTitle": {
     "message": "Gli Appunti dei prompt verranno ritirati"

@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Gesprekken"
   },
-  "threadSettled": {
-    "message": "Afgehandeld ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Project"
-  },
-  "threadKindOther": {
-    "message": "Gesprek"
   },
   "threadStatusWorking": {
     "message": "Bezig"
@@ -426,10 +408,7 @@
     "message": "Gespreksweergave"
   },
   "setThreadSidebarDesc": {
-    "message": "Je nieuwste chats beginnen als kaarten en de rest als afgehandeld. Een gesprek wordt een kaart bij nieuwe activiteit, totdat je het afhandelt. Werkt ook in Code."
-  },
-  "threadNavLabel": {
-    "message": "Projecten & tools"
+    "message": "Vastgezette gesprekken blijven bovenaan, gesprekken waarin iets gebeurt verschijnen als kaarten en de rest wordt afgehandeld onder hun datum. Werkt ook in Code."
   },
   "threadStatusPinned": {
     "message": "Vastgezet"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Afhandelen"
+  },
+  "threadGroupToday": {
+    "message": "Vandaag"
+  },
+  "threadGroupYesterday": {
+    "message": "Gisteren"
+  },
+  "threadGroupWeek": {
+    "message": "Afgelopen 7 dagen"
+  },
+  "threadGroupMonth": {
+    "message": "Afgelopen 30 dagen"
+  },
+  "threadGroupOlder": {
+    "message": "Ouder"
+  },
+  "threadShowAll": {
+    "message": "Alles tonen ($1)"
+  },
+  "threadShowLess": {
+    "message": "Minder tonen"
+  },
+  "threadSettledToast": {
+    "message": "Afgehandeld"
+  },
+  "threadUndo": {
+    "message": "Ongedaan maken"
+  },
+  "setThreadAutoSettle": {
+    "message": "Automatisch afhandelen"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Een open gesprek zonder activiteit wordt na deze tijd vanzelf afgehandeld. Nieuwe activiteit opent het weer."
+  },
+  "setOptAfterOneDay": {
+    "message": "Na 1 dag"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Na 3 dagen"
   },
   "clipRetiringTitle": {
     "message": "Prompt-klembord wordt stopgezet"

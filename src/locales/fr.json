@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Conversations"
   },
-  "threadSettled": {
-    "message": "Terminées ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Projet"
-  },
-  "threadKindOther": {
-    "message": "Conversation"
   },
   "threadStatusWorking": {
     "message": "En cours"
@@ -426,10 +408,7 @@
     "message": "Vue des conversations"
   },
   "setThreadSidebarDesc": {
-    "message": "Vos conversations récentes s'affichent sous forme de cartes et les autres sont classées dans Terminées. Une conversation redevient une carte lorsqu'elle a une nouvelle activité, jusqu'à ce que vous la terminiez. Fonctionne aussi dans Code."
-  },
-  "threadNavLabel": {
-    "message": "Projets et outils"
+    "message": "Les conversations épinglées restent en haut, celles où il se passe quelque chose s'affichent en cartes, et les autres sont classées sous leur date. Fonctionne aussi dans Code."
   },
   "threadStatusPinned": {
     "message": "Épinglée"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Terminer"
+  },
+  "threadGroupToday": {
+    "message": "Aujourd'hui"
+  },
+  "threadGroupYesterday": {
+    "message": "Hier"
+  },
+  "threadGroupWeek": {
+    "message": "7 derniers jours"
+  },
+  "threadGroupMonth": {
+    "message": "30 derniers jours"
+  },
+  "threadGroupOlder": {
+    "message": "Plus anciennes"
+  },
+  "threadShowAll": {
+    "message": "Tout afficher ($1)"
+  },
+  "threadShowLess": {
+    "message": "Afficher moins"
+  },
+  "threadSettledToast": {
+    "message": "Terminée"
+  },
+  "threadUndo": {
+    "message": "Annuler"
+  },
+  "setThreadAutoSettle": {
+    "message": "Terminer automatiquement"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Une conversation ouverte sans activité se termine d'elle-même après ce délai. Toute nouvelle activité la rouvre."
+  },
+  "setOptAfterOneDay": {
+    "message": "Après 1 jour"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Après 3 jours"
   },
   "clipRetiringTitle": {
     "message": "Le Presse-papiers de prompts va être retiré"

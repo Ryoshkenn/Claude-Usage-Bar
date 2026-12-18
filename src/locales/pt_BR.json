@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Conversas"
   },
-  "threadSettled": {
-    "message": "Concluídas ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rotina"
-  },
-  "threadKindCode": {
-    "message": "Código"
-  },
   "threadKindProject": {
     "message": "Projeto"
-  },
-  "threadKindOther": {
-    "message": "Conversa"
   },
   "threadStatusWorking": {
     "message": "Em andamento"
@@ -426,10 +408,7 @@
     "message": "Visão de conversas"
   },
   "setThreadSidebarDesc": {
-    "message": "Suas conversas mais recentes começam como cartões e o restante como concluídas. Uma conversa vira cartão quando tem nova atividade, até você concluí-la. Funciona no Code também."
-  },
-  "threadNavLabel": {
-    "message": "Projetos e ferramentas"
+    "message": "As conversas fixadas ficam no topo, as que têm algo acontecendo aparecem como cartões e o resto é concluído sob a sua data. Também funciona no Code."
   },
   "threadStatusPinned": {
     "message": "Fixada"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Concluir"
+  },
+  "threadGroupToday": {
+    "message": "Hoje"
+  },
+  "threadGroupYesterday": {
+    "message": "Ontem"
+  },
+  "threadGroupWeek": {
+    "message": "Últimos 7 dias"
+  },
+  "threadGroupMonth": {
+    "message": "Últimos 30 dias"
+  },
+  "threadGroupOlder": {
+    "message": "Mais antigas"
+  },
+  "threadShowAll": {
+    "message": "Mostrar todas ($1)"
+  },
+  "threadShowLess": {
+    "message": "Mostrar menos"
+  },
+  "threadSettledToast": {
+    "message": "Concluída"
+  },
+  "threadUndo": {
+    "message": "Desfazer"
+  },
+  "setThreadAutoSettle": {
+    "message": "Concluir automaticamente"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Uma conversa aberta sem atividade é concluída sozinha depois desse tempo. Qualquer atividade nova a abre de novo."
+  },
+  "setOptAfterOneDay": {
+    "message": "Após 1 dia"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Após 3 dias"
   },
   "clipRetiringTitle": {
     "message": "A Área de Transferência de Prompts será descontinuada"

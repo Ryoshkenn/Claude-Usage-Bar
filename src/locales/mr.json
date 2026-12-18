@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "थ्रेड्स"
   },
-  "threadSettled": {
-    "message": "निपटलेले ($1)"
-  },
-  "threadKindChat": {
-    "message": "चॅट"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "रुटीन"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "प्रोजेक्ट"
-  },
-  "threadKindOther": {
-    "message": "थ्रेड"
   },
   "threadStatusWorking": {
     "message": "काम सुरू आहे"
@@ -426,10 +408,7 @@
     "message": "थ्रेड व्ह्यू"
   },
   "setThreadSidebarDesc": {
-    "message": "तुमचे अलीकडील चॅट कार्ड म्हणून सुरू होतात आणि बाकीचे निपटलेले असतात. नवीन हालचाल झाल्यास थ्रेड कार्ड बनतो, जोपर्यंत तुम्ही तो निपटवत नाही. हे Code मध्येही चालते."
-  },
-  "threadNavLabel": {
-    "message": "प्रोजेक्ट्स आणि टूल्स"
+    "message": "पिन केलेले थ्रेड वर राहतात, ज्या थ्रेडमध्ये काही चालू आहे ते कार्ड म्हणून दिसतात, आणि बाकीचे त्यांच्या तारखेखाली निपटतात. Code मध्येही चालते."
   },
   "threadStatusPinned": {
     "message": "पिन केलेले"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "निपटवा"
+  },
+  "threadGroupToday": {
+    "message": "आज"
+  },
+  "threadGroupYesterday": {
+    "message": "काल"
+  },
+  "threadGroupWeek": {
+    "message": "मागील 7 दिवस"
+  },
+  "threadGroupMonth": {
+    "message": "मागील 30 दिवस"
+  },
+  "threadGroupOlder": {
+    "message": "जुने"
+  },
+  "threadShowAll": {
+    "message": "सर्व दाखवा ($1)"
+  },
+  "threadShowLess": {
+    "message": "कमी दाखवा"
+  },
+  "threadSettledToast": {
+    "message": "निपटले"
+  },
+  "threadUndo": {
+    "message": "पूर्ववत करा"
+  },
+  "setThreadAutoSettle": {
+    "message": "आपोआप निपटवा"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "काहीही हालचाल नसलेला उघडा थ्रेड इतक्या वेळानंतर आपोआप निपटतो. कोणतीही नवीन हालचाल झाल्यास तो पुन्हा उघडतो."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 दिवसानंतर"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 दिवसांनंतर"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard बंद केले जात आहे"

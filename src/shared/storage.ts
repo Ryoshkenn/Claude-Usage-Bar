@@ -92,6 +92,7 @@ export const DEFAULT_SETTINGS: Settings = {
   resetBannerScope: "claude",
   threadSidebar: false,
   threadSidebarSort: "edited",
+  threadAutoSettle: "1d",
   // Beta features are always off until turned on under Settings → Beta.
   betaLearnedPace: false,
   betaCompactButton: false,

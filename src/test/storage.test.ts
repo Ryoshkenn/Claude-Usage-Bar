@@ -98,6 +98,7 @@ describe("storage helpers", () => {
       resetBannerScope: "claude",
       threadSidebar: false,
       threadSidebarSort: "edited",
+      threadAutoSettle: "1d",
       betaLearnedPace: false,
       betaCompactButton: false,
     });
@@ -223,6 +224,7 @@ describe("storage helpers", () => {
       resetBannerScope: "claude",
       threadSidebar: false,
       threadSidebarSort: "edited",
+      threadAutoSettle: "1d",
       betaLearnedPace: false,
       betaCompactButton: false,
     });

@@ -10,6 +10,7 @@ import type {
   PaceSurplusFormat,
   ResetBannerScope,
   Settings,
+  ThreadAutoSettle,
   ThreadSort,
   WeeklyEstimateDisplay,
   WeeklyUsageMetrics,
@@ -752,6 +753,12 @@ const threadSortOptions = (): { value: ThreadSort; label: string }[] => [
   { value: "created", label: t("threadSortCreated", "Newest created") },
 ];
 
+const threadAutoSettleOptions = (): { value: ThreadAutoSettle; label: string }[] => [
+  { value: "off", label: t("setOptOff", "Off") },
+  { value: "1d", label: t("setOptAfterOneDay", "After 1 day") },
+  { value: "3d", label: t("setOptAfterThreeDays", "After 3 days") },
+];
+
 const weeklyDisplayOptions = (): { value: WeeklyEstimateDisplay; label: string }[] => [
   { value: "active_hours", label: t("setOptActiveHours", "Active hours") },
   { value: "calendar_time", label: t("setOptDaysTime", "Days / time") },
@@ -1031,7 +1038,7 @@ const SettingsPage = () => {
             label={t("setThreadSidebar", "Thread view")}
             description={t(
               "setThreadSidebarDesc",
-              "Your latest chats start as cards and the rest as settled. A thread becomes a card when it has new activity, until you settle it. Works in Code too.",
+              "Pinned threads stay on top, threads with something going on show as cards, and the rest settle under their date. Works in Code too.",
             )}
           >
             <Switch
@@ -1052,6 +1059,23 @@ const SettingsPage = () => {
                   value={settings.threadSidebarSort ?? "edited"}
                   options={threadSortOptions()}
                   onChange={(v) => update({ threadSidebarSort: v as ThreadSort })}
+                />
+              </Row>
+            </NestItem>
+            <NestItem>
+              <Row
+                labelId={id("thread-auto-settle")}
+                label={t("setThreadAutoSettle", "Auto-settle")}
+                description={t(
+                  "setThreadAutoSettleDesc",
+                  "An open thread with nothing going on settles by itself after this long. Any new activity opens it again.",
+                )}
+              >
+                <CdsSelect
+                  labelId={id("thread-auto-settle")}
+                  value={settings.threadAutoSettle ?? "1d"}
+                  options={threadAutoSettleOptions()}
+                  onChange={(v) => update({ threadAutoSettle: v as ThreadAutoSettle })}
                 />
               </Row>
             </NestItem>

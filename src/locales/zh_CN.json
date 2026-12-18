@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "对话"
   },
-  "threadSettled": {
-    "message": "已完成 ($1)"
-  },
-  "threadKindChat": {
-    "message": "聊天"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "例行任务"
-  },
-  "threadKindCode": {
-    "message": "代码"
-  },
   "threadKindProject": {
     "message": "项目"
-  },
-  "threadKindOther": {
-    "message": "对话"
   },
   "threadStatusWorking": {
     "message": "进行中"
@@ -426,10 +408,7 @@
     "message": "对话视图"
   },
   "setThreadSidebarDesc": {
-    "message": "最近的对话会以卡片形式展示，其余归入“已完成”。有新动态时对话会变为卡片，直到你将它标为完成。同样适用于 Code。"
-  },
-  "threadNavLabel": {
-    "message": "项目和工具"
+    "message": "置顶的对话留在最上方，有动静的对话显示为卡片，其余的按日期归入已完成。在 Code 中同样适用。"
   },
   "threadStatusPinned": {
     "message": "已置顶"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "标为完成"
+  },
+  "threadGroupToday": {
+    "message": "今天"
+  },
+  "threadGroupYesterday": {
+    "message": "昨天"
+  },
+  "threadGroupWeek": {
+    "message": "过去 7 天"
+  },
+  "threadGroupMonth": {
+    "message": "过去 30 天"
+  },
+  "threadGroupOlder": {
+    "message": "更早"
+  },
+  "threadShowAll": {
+    "message": "全部显示 ($1)"
+  },
+  "threadShowLess": {
+    "message": "收起"
+  },
+  "threadSettledToast": {
+    "message": "已标为完成"
+  },
+  "threadUndo": {
+    "message": "撤销"
+  },
+  "setThreadAutoSettle": {
+    "message": "自动标为完成"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "没有动静的已打开对话会在这段时间后自动标为完成。有任何新动静都会再次打开。"
+  },
+  "setOptAfterOneDay": {
+    "message": "1 天后"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 天后"
   },
   "clipRetiringTitle": {
     "message": "提示词剪贴板即将停用"

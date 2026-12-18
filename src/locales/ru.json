@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Ветки"
   },
-  "threadSettled": {
-    "message": "Отложенные ($1)"
-  },
-  "threadKindChat": {
-    "message": "Чат"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Рутина"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Проект"
-  },
-  "threadKindOther": {
-    "message": "Ветка"
   },
   "threadStatusWorking": {
     "message": "В работе"
@@ -426,10 +408,7 @@
     "message": "Карточки веток"
   },
   "setThreadSidebarDesc": {
-    "message": "Последние чаты отображаются как карточки, а остальные — в «Отложенных». При новой активности ветка снова становится карточкой, пока вы её не отложите. Работает и в Code."
-  },
-  "threadNavLabel": {
-    "message": "Проекты и инструменты"
+    "message": "Закреплённые ветки остаются наверху, ветки, в которых что-то происходит, показываются карточками, а остальные откладываются под своей датой. Работает и в Code."
   },
   "threadStatusPinned": {
     "message": "Закреплено"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Отложить"
+  },
+  "threadGroupToday": {
+    "message": "Сегодня"
+  },
+  "threadGroupYesterday": {
+    "message": "Вчера"
+  },
+  "threadGroupWeek": {
+    "message": "Последние 7 дней"
+  },
+  "threadGroupMonth": {
+    "message": "Последние 30 дней"
+  },
+  "threadGroupOlder": {
+    "message": "Ранее"
+  },
+  "threadShowAll": {
+    "message": "Показать все ($1)"
+  },
+  "threadShowLess": {
+    "message": "Свернуть"
+  },
+  "threadSettledToast": {
+    "message": "Отложено"
+  },
+  "threadUndo": {
+    "message": "Отменить"
+  },
+  "setThreadAutoSettle": {
+    "message": "Откладывать автоматически"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Открытая ветка без активности откладывается сама по истечении этого времени. Любая новая активность снова её открывает."
+  },
+  "setOptAfterOneDay": {
+    "message": "Через 1 день"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Через 3 дня"
   },
   "clipRetiringTitle": {
     "message": "Буфер обмена промптов закрывается"

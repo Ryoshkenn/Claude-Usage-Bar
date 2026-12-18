@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "থ্রেড"
   },
-  "threadSettled": {
-    "message": "গুছিয়ে রাখা ($1)"
-  },
-  "threadKindChat": {
-    "message": "চ্যাট"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "রুটিন"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "প্রজেক্ট"
-  },
-  "threadKindOther": {
-    "message": "থ্রেড"
   },
   "threadStatusWorking": {
     "message": "কাজ চলছে"
@@ -426,10 +408,7 @@
     "message": "থ্রেড ভিউ"
   },
   "setThreadSidebarDesc": {
-    "message": "আপনার সাম্প্রতিক চ্যাটগুলো কার্ড হিসেবে এবং বাকিগুলো গুছিয়ে রাখা অবস্থায় শুরু হয়। কোনো থ্রেডে নতুন কার্যকলাপ হলে সেটি আবার কার্ড হয়ে ওঠে, যতক্ষণ না আপনি তা গুছিয়ে রাখেন। এটি Code-এও কাজ করে।"
-  },
-  "threadNavLabel": {
-    "message": "প্রজেক্ট ও টুল"
+    "message": "পিন করা থ্রেড উপরে থাকে, যেসব থ্রেডে কিছু চলছে সেগুলো কার্ড হিসেবে দেখায়, আর বাকিগুলো তারিখ অনুযায়ী গুছিয়ে রাখা হয়। Code-এও কাজ করে।"
   },
   "threadStatusPinned": {
     "message": "পিন করা"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "গুছিয়ে রাখুন"
+  },
+  "threadGroupToday": {
+    "message": "আজ"
+  },
+  "threadGroupYesterday": {
+    "message": "গতকাল"
+  },
+  "threadGroupWeek": {
+    "message": "গত ৭ দিন"
+  },
+  "threadGroupMonth": {
+    "message": "গত ৩০ দিন"
+  },
+  "threadGroupOlder": {
+    "message": "পুরোনো"
+  },
+  "threadShowAll": {
+    "message": "সব দেখুন ($1)"
+  },
+  "threadShowLess": {
+    "message": "কম দেখুন"
+  },
+  "threadSettledToast": {
+    "message": "গুছিয়ে রাখা হয়েছে"
+  },
+  "threadUndo": {
+    "message": "পূর্বাবস্থায় ফেরান"
+  },
+  "setThreadAutoSettle": {
+    "message": "নিজে থেকে গুছিয়ে রাখা"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "কোনো কাজ না থাকা খোলা থ্রেড এতক্ষণ পরে নিজে থেকেই গুছিয়ে রাখা হয়। নতুন কোনো কার্যকলাপ হলে সেটি আবার খোলে।"
+  },
+  "setOptAfterOneDay": {
+    "message": "১ দিন পরে"
+  },
+  "setOptAfterThreeDays": {
+    "message": "৩ দিন পরে"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard বন্ধ করা হচ্ছে"

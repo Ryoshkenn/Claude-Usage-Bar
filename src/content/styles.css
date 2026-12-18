@@ -1461,6 +1461,7 @@ body.cub-tour-bar-open .cub-usage-tooltip {
 }
 
 .cub-tour-thread-list {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -1495,10 +1496,46 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   display: flex;
   flex: none;
   flex-direction: column;
-  gap: 4px;
-  max-height: 64px;
-  padding: 8px 10px;
+  gap: 3px;
+  max-height: 56px;
+  padding: 7px 10px;
   border-radius: 9px;
+}
+
+/* The thread view's slim rows: a pinned thread, and a quiet open one. */
+.cub-tour-thread-slim {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+}
+
+.cub-tour-thread-slim .cub-tour-thread-title {
+  flex: 1;
+  min-width: 0;
+  color: rgb(195 194 184);
+}
+
+.cub-tour-thread-age {
+  flex: none;
+  font-size: 11px;
+  color: var(--cub-tour-muted);
+}
+
+.cub-tour-thread-section {
+  margin: 0 10px 1px;
+  font-size: 10.5px;
+  color: var(--cub-tour-muted);
+}
+
+.cub-tour-thread-divider {
+  flex: none;
+  height: 1px;
+  margin: 4px 10px;
+  background: var(--cub-tour-line);
 }
 
 .cub-tour-thread-row--out,
@@ -1523,18 +1560,6 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   font-size: 11.5px;
   line-height: 16px;
   color: var(--cub-tour-muted);
-}
-
-.cub-tour-thread-chip {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  color: rgb(108 160 232);
-  background: rgb(108 160 232 / 16%);
 }
 
 .cub-tour-thread-when {
@@ -1594,14 +1619,20 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   100% { opacity: 1; transform: none; }
 }
 
-.cub-tour-thread-settled {
+/* A folded date group under the open threads. */
+.cub-tour-thread-group {
   display: flex;
+  flex: none;
   align-items: center;
-  gap: 8px;
-  margin-top: auto;
-  padding: 6px 4px 0;
-  font-size: 12px;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 10px;
+  font-size: 11px;
   color: var(--cub-tour-muted);
+}
+
+.cub-tour-thread-count {
+  opacity: 0.75;
 }
 
 .cub-tour-thread-rule {
@@ -1611,8 +1642,39 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   opacity: 0.25;
 }
 
-.cub-tour-thread-settled--bump span:first-child {
+.cub-tour-thread-group--bump .cub-tour-thread-count {
   animation: cub-tour-bump 700ms ease;
+}
+
+/* "Settled · Undo", for a moment after Settle. */
+.cub-tour-thread-toast {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 4px 3px 10px;
+  border: 1px solid var(--cub-tour-line);
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: rgb(195 194 184);
+  background: rgb(44 44 43);
+  translate: -50% 0;
+  animation: cub-tour-toast-in 200ms ease;
+}
+
+.cub-tour-thread-undo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--cub-tour-text);
+  background: rgb(255 255 255 / 9%);
+}
+
+@keyframes cub-tour-toast-in {
+  from { opacity: 0; translate: -50% 4px; }
 }
 
 @keyframes cub-tour-bump {
@@ -1721,8 +1783,18 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   background: rgb(0 0 0 / 8%);
 }
 
-.cub-tour-light .cub-tour-thread-row {
+.cub-tour-light .cub-tour-thread-row,
+.cub-tour-light .cub-tour-thread-slim .cub-tour-thread-title {
   color: rgb(80 78 72);
+}
+
+.cub-tour-light .cub-tour-thread-toast {
+  color: rgb(80 78 72);
+  background: rgb(255 255 255);
+}
+
+.cub-tour-light .cub-tour-thread-undo {
+  background: rgb(0 0 0 / 6%);
 }
 
 .cub-tour-light .cub-tour-thread-card--in[data-state="started"],

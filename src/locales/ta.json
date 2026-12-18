@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "உரையாடல் தொடர்கள்"
   },
-  "threadSettled": {
-    "message": "ஒதுக்கப்பட்டவை ($1)"
-  },
-  "threadKindChat": {
-    "message": "உரையாடல்"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "வழக்கம்"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "திட்டம்"
-  },
-  "threadKindOther": {
-    "message": "தொடர்"
   },
   "threadStatusWorking": {
     "message": "செயல்படுகிறது"
@@ -426,10 +408,7 @@
     "message": "தொடர் காட்சி"
   },
   "setThreadSidebarDesc": {
-    "message": "உங்கள் சமீபத்திய அரட்டைகள் அட்டைகளாகவும், மற்றவை ஒதுக்கப்பட்டவையாகவும் தொடங்கும். ஒரு தொடரில் புதிய செயல்பாடு இருக்கும்போது, அதை நீங்கள் ஒதுக்கும் வரை அது அட்டையாக மாறும். Code-இலும் செயல்படும்."
-  },
-  "threadNavLabel": {
-    "message": "திட்டங்கள் & கருவிகள்"
+    "message": "பின் செய்த தொடர்கள் மேலே இருக்கும், ஏதாவது நடக்கும் தொடர்கள் அட்டைகளாகத் தெரியும், மற்றவை அவற்றின் தேதியின் கீழ் ஒதுக்கப்படும். Code-இலும் வேலை செய்யும்."
   },
   "threadStatusPinned": {
     "message": "பின் செய்யப்பட்டது"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "ஒதுக்கு"
+  },
+  "threadGroupToday": {
+    "message": "இன்று"
+  },
+  "threadGroupYesterday": {
+    "message": "நேற்று"
+  },
+  "threadGroupWeek": {
+    "message": "கடந்த 7 நாட்கள்"
+  },
+  "threadGroupMonth": {
+    "message": "கடந்த 30 நாட்கள்"
+  },
+  "threadGroupOlder": {
+    "message": "பழையவை"
+  },
+  "threadShowAll": {
+    "message": "அனைத்தையும் காட்டு ($1)"
+  },
+  "threadShowLess": {
+    "message": "குறைவாகக் காட்டு"
+  },
+  "threadSettledToast": {
+    "message": "ஒதுக்கப்பட்டது"
+  },
+  "threadUndo": {
+    "message": "செயல்தவிர்"
+  },
+  "setThreadAutoSettle": {
+    "message": "தானாக ஒதுக்கு"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "எந்தச் செயல்பாடும் இல்லாத திறந்த தொடர் இவ்வளவு நேரத்திற்குப் பிறகு தானாக ஒதுக்கப்படும். புதிய செயல்பாடு எதுவும் அதை மீண்டும் திறக்கும்."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 நாளுக்குப் பிறகு"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 நாட்களுக்குப் பிறகு"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard நிறுத்தப்படுகிறது"

@@ -6,18 +6,21 @@ import {
   formatThreadAgo,
   handleThreadTimesMessage,
   initThreadSidebar,
-  NAV_TOGGLE_ID,
+  PINNED_LIMIT,
+  PINNED_MORE_ID,
   placeThreadRows,
   readRowStatus,
   resetThreadSidebarForTests,
-  SETTLED_TOGGLE_ID,
   syncThreadSidebar,
   syncThreadSidebarTheme,
+  threadDateGroup,
   threadDisplayOrder,
-  threadKindOf,
   threadWhenText,
+  TOAST_ID,
   TOP_ACTIONS_ID,
   TOP_ROW_ID,
+  UNDO_TOAST_MS,
+  type ThreadGroup,
   type ThreadRowInfo,
 } from "../content/threadSidebar";
 
@@ -29,10 +32,19 @@ interface RowSpec {
   icon?: boolean;
 }
 
+interface ProjectSpec {
+  id: string;
+  name: string;
+  expanded?: boolean;
+  threads?: RowSpec[];
+}
+
 interface SidebarSpec {
   groups: { label: [string, string]; rows: RowSpec[] }[];
   pinned?: RowSpec[];
   pinnedProjects?: boolean;
+  // Projects in Claude's Projects section; an expanded one lists its chats.
+  projects?: ProjectSpec[];
   pinnedCollapsed?: boolean;
   scheduledDot?: boolean;
   claudeSearchBar?: boolean;
@@ -74,6 +86,39 @@ const rowHtml = ({ key, status, unreadMark, current, icon }: RowSpec): string =>
     </div>`;
 };
 
+// A project row as claude.ai draws it (Nov 2026): the project's own row, then,
+// while expanded, its chats as list items keyed data-select-row-key and a
+// "View all" item.
+const projectThreadHtml = ({ key, status, current }: RowSpec): string => `
+  <li data-select-row-key="${key}" data-multiselect-row="">
+    <div><div id="base-${idOf(key)}">
+      <div data-row="" class="group hit-row">
+        <a href="/chat/${idOf(key)}" data-row-main-button=""${current ? ' aria-current="page"' : ""}>
+          <span data-row-label="iconless"><span><span>Title ${idOf(key)}</span></span></span>
+        </a>
+        ${status ? `<span data-row-decoration=""><span class="status-dot" data-kind="${status}"></span></span>` : ""}
+        <div><button type="button" aria-label="More options for ${idOf(key)}"></button></div>
+      </div>
+    </div></div>
+  </li>`;
+
+const projectHtml = ({ id, name, expanded, threads = [] }: ProjectSpec): string => `
+  <div data-row-key="project:${id}" data-jump-hint-row="" class="relative df-drag-shiftable">
+    <div data-group-list="${id}" data-group-label="${name}">
+      <div id="base-project-${id}"><div class="relative"><div data-row="">
+        <a href="/project/${id}" data-row-main-button="" aria-label="${name}">
+          <span class="df-leading-slot"><span role="button" data-container-icon="" aria-expanded="${expanded ? "true" : "false"}"></span></span>
+          <span data-row-label="">${name}</span>
+        </a>
+      </div></div></div>
+      ${
+        expanded
+          ? `<div style="opacity: 1; height: auto;"><div><ul data-select-domain="accordion:project:${id}">${threads.map(projectThreadHtml).join("")}<li><button type="button" data-row="" data-row-main-button="">View all</button></li></ul></div></div>`
+          : ""
+      }
+    </div>
+  </div>`;
+
 const labelHtml = (key: string, name: string): string => `
   <div data-row-key="${key}" class="df-drag-shiftable">
     <div data-sidebar-group-label="">
@@ -82,7 +127,7 @@ const labelHtml = (key: string, name: string): string => `
     </div>
   </div>`;
 
-const pinnedHtml = ({ pinned = [], pinnedProjects, pinnedCollapsed }: SidebarSpec): string => `
+const pinnedHtml = ({ pinned = [], pinnedProjects, projects, pinnedCollapsed }: SidebarSpec): string => `
   <div data-testid="sidebar-pinned" data-pinned-list="" class="flex flex-col gap-px">
     <div><div data-sidebar-group-label="">
       <button type="button" data-group-toggle="" aria-expanded="${pinnedCollapsed ? "false" : "true"}"><span data-group-name="">Pinned</span></button>
@@ -91,7 +136,9 @@ const pinnedHtml = ({ pinned = [], pinnedProjects, pinnedCollapsed }: SidebarSpe
       ${
         pinnedProjects
           ? `<div data-row-key="section:home-projects"><div data-testid="sidebar-projects">${rowHtml({ key: "project:p1", icon: true })}${rowHtml({ key: "project:p2", icon: true })}</div></div>`
-          : ""
+          : projects
+            ? `<div data-row-key="section:home-projects"><div data-testid="sidebar-projects">${projects.map(projectHtml).join("")}</div></div>`
+            : ""
       }
     </div>
     <div class="flex flex-col">${pinned.map(rowHtml).join("")}</div>
@@ -129,7 +176,7 @@ const mountSidebar = (spec: SidebarSpec) => {
           <div class="dframe-recents-by-mode" data-mode="${spec.codeMode ? "code" : "cowork"}" style="display: contents">
             <div data-kind="cowork" style="${spec.codeMode ? "display: none !important;" : "display: contents"}">
               <div data-first-paint-hold="released" style="display: contents">
-                ${spec.pinned || spec.pinnedProjects ? pinnedHtml(spec) : ""}
+                ${spec.pinned || spec.pinnedProjects || spec.projects ? pinnedHtml(spec) : ""}
                 <div data-testid="sidebar-recents" data-recents-list="" class="df-recents-anchor">
                   <div class="group/section relative isolate flex flex-col gap-px">
                     ${groupsHtml(spec.groups)}
@@ -163,15 +210,28 @@ const mountSidebar = (spec: SidebarSpec) => {
 };
 
 const read = (rows: RowSpec[]): SidebarSpec => ({ groups: [{ label: ["label:unread-read", "Read"], rows }] });
-const rowEl = (key: string): HTMLElement => document.querySelector<HTMLElement>(`[data-row-key="${key}"]`)!;
+const rowEl = (key: string): HTMLElement =>
+  document.querySelector<HTMLElement>(`[data-row-key="${key}"], li[data-select-row-key="${key}"]`)!;
 const placementOf = (key: string): string | null => rowEl(key).getAttribute("data-cub-thread");
 const orderOf = (key: string): number => Number(rowEl(key).style.order);
-const kindTextOf = (key: string): string | null | undefined => rowEl(key).querySelector(".cub-thread-kind")?.textContent;
+const projectOf = (key: string): string | null | undefined => rowEl(key).querySelector(".cub-thread-project")?.textContent;
 const whenOf = (key: string): string | null | undefined => rowEl(key).querySelector(".cub-thread-when")?.textContent;
 const isCard = (key: string): boolean => rowEl(key).querySelector("[data-row]")!.hasAttribute("data-cub-thread-card");
-const settledToggle = (): HTMLButtonElement | null =>
-  document.getElementById(SETTLED_TOGGLE_ID) as HTMLButtonElement | null;
-const navToggle = (): HTMLButtonElement | null => document.getElementById(NAV_TOGGLE_ID) as HTMLButtonElement | null;
+const isSlim = (key: string): boolean => rowEl(key).querySelector("[data-row]")!.hasAttribute("data-cub-thread-slim");
+const isFolded = (key: string): boolean => rowEl(key).hasAttribute("data-cub-thread-fold");
+const groupHeader = (group: ThreadGroup): HTMLButtonElement | null =>
+  document.getElementById(`cub-thread-group-${group}`) as HTMLButtonElement | null;
+const headerText = (group: ThreadGroup): string | null | undefined => groupHeader(group)?.textContent;
+const groupHeaders = (): string[] =>
+  [...document.querySelectorAll<HTMLElement>(".cub-thread-group")].map((header) => header.dataset.group ?? "");
+const settleButton = (key: string): HTMLButtonElement => rowEl(key).querySelector<HTMLButtonElement>(".cub-thread-settle")!;
+const toast = (): HTMLElement | null => document.getElementById(TOAST_ID);
+const pinnedMore = (): HTMLButtonElement | null => document.getElementById(PINNED_MORE_ID) as HTMLButtonElement | null;
+// Local noon, so a test's "today" and "yesterday" don't depend on the time zone.
+const NOON = new Date(2026, 9, 21, 12, 0, 0).getTime();
+const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
+const uuid = (n: number): string => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
 const flushObservers = async (): Promise<void> => {
   await Promise.resolve();
   await Promise.resolve();
@@ -239,9 +299,9 @@ describe("placeThreadRows", () => {
     expect(placeThreadRows(rows)).toEqual(["label", "open", "label-hidden", "settled"]);
   });
 
-  it("keeps pinned threads as cards, live with the rest when they have a status, and hides pinned projects", () => {
+  it("keeps pinned threads in the Pinned section, live or not", () => {
     const rows = [row({ hidden: true }), row({ pinned: true }), row({ pinned: true, status: "working" }), row({ open: true }), row()];
-    expect(placeThreadRows(rows)).toEqual(["hidden", "pinned", "live", "open", "settled"]);
+    expect(placeThreadRows(rows)).toEqual(["hidden", "pinned", "pinned", "open", "settled"]);
   });
 });
 
@@ -263,6 +323,24 @@ describe("threadDisplayOrder", () => {
   it("keeps a row without a timestamp beside the row Claude put above it", () => {
     const entries = [{ updatedAt: 100 }, {}, { updatedAt: 500 }];
     expect(threadDisplayOrder(entries, "edited")).toEqual([2, 0, 1]);
+  });
+});
+
+describe("threadDateGroup", () => {
+  it("files a time under Today, Yesterday, the previous 7 or 30 days, or Older, by local day", () => {
+    const midnight = new Date(2026, 9, 21).getTime();
+    expect(threadDateGroup(NOON - HOUR, NOON)).toBe("today");
+    expect(threadDateGroup(midnight, NOON)).toBe("today");
+    expect(threadDateGroup(midnight - 1, NOON)).toBe("yesterday");
+    expect(threadDateGroup(midnight - DAY, NOON)).toBe("yesterday");
+    expect(threadDateGroup(midnight - DAY - 1, NOON)).toBe("week");
+    expect(threadDateGroup(midnight - 7 * DAY, NOON)).toBe("week");
+    expect(threadDateGroup(midnight - 8 * DAY, NOON)).toBe("month");
+    expect(threadDateGroup(midnight - 30 * DAY, NOON)).toBe("month");
+    expect(threadDateGroup(midnight - 31 * DAY, NOON)).toBe("older");
+    // Not known yet: Older.
+    expect(threadDateGroup(undefined, NOON)).toBe("older");
+    expect(threadDateGroup(NOON + HOUR, NOON)).toBe("today");
   });
 });
 
@@ -288,14 +366,6 @@ describe("row status and labels", () => {
     expect(readRowStatus(rowEl("chat:a"))).toBe("awaiting");
   });
 
-  it("names kinds from the row key", () => {
-    expect(threadKindOf("chat:1")).toBe("chat");
-    expect(threadKindOf("cowork:cse_1")).toBe("cowork");
-    expect(threadKindOf("scheduled-task:trig_1")).toBe("routine");
-    expect(threadKindOf("code:session_1")).toBe("code");
-    expect(threadKindOf("mystery:1")).toBe("other");
-  });
-
   it("formats ages and live states like T3", () => {
     expect(formatThreadAgo(31_000)).toBe("31s");
     expect(formatThreadAgo(12 * 60_000)).toBe("12m");
@@ -319,29 +389,36 @@ describe("thread sidebar DOM", () => {
     expect(column.hasAttribute("data-cub-threads")).toBe(false);
   });
 
-  it("starts with everything settled under the Settled bar", () => {
+  it("starts with everything settled under a date header", () => {
     const { column, recents } = mountSidebar(read(ten));
     syncThreadSidebar({ threadSidebar: true });
 
     expect(column.getAttribute("data-cub-threads")).toBe("on");
-    expect(column.getAttribute("data-cub-threads-settled")).toBe("closed");
     expect(recents.hasAttribute("data-cub-thread-flat")).toBe(true);
     expect(placementOf("label:unread-read")).toBe("label");
     expect(ten.every(({ key }) => placementOf(key) === "settled")).toBe(true);
-    expect(ten.some(({ key }) => isCard(key))).toBe(false);
-    expect(orderOf("chat:c0")).toBeGreaterThan(4_000_000);
-    expect(orderOf("chat:c0")).toBeLessThan(orderOf("chat:c1"));
+    expect(ten.some(({ key }) => isCard(key) || isSlim(key))).toBe(false);
     expect(rowEl("chat:c0").querySelector(".cub-thread-meta")).toBeNull();
     expect(document.querySelector("[data-group-name]")!.getAttribute("data-cub-thread-label")).toBe("Threads");
 
-    expect(settledToggle()?.parentElement).toBe(recents);
-    expect(settledToggle()?.textContent).toBe("Settled (10)");
-    settledToggle()!.click();
-    expect(column.getAttribute("data-cub-threads-settled")).toBe("open");
-    expect(settledToggle()!.getAttribute("aria-expanded")).toBe("true");
+    // No times known yet: all under Older, which as the newest group starts open.
+    expect(groupHeaders()).toEqual(["older"]);
+    const header = groupHeader("older")!;
+    expect(header.parentElement).toBe(recents);
+    expect(header.querySelector(".cub-thread-group-label")!.textContent).toBe("Older");
+    expect(header.querySelector(".cub-thread-group-count")!.textContent).toBe("10");
+    expect(header.getAttribute("aria-expanded")).toBe("true");
+    expect(Number(header.style.order)).toBeLessThan(orderOf("chat:c0"));
+    expect(orderOf("chat:c0")).toBeGreaterThan(orderOf("label:unread-read"));
+    expect(orderOf("chat:c0")).toBeLessThan(orderOf("chat:c1"));
+    expect(ten.some(({ key }) => isFolded(key))).toBe(false);
+
+    header.click();
+    expect(header.getAttribute("aria-expanded")).toBe("false");
+    expect(ten.every(({ key }) => isFolded(key))).toBe(true);
   });
 
-  it("opens a thread as a card once it has activity, and keeps it there", async () => {
+  it("opens a thread as a card while it's live, then keeps it as a slim row", async () => {
     mountSidebar(read(ten));
     syncThreadSidebar({ threadSidebar: true });
 
@@ -351,34 +428,40 @@ describe("thread sidebar DOM", () => {
     );
     await flushObservers();
     expect(placementOf("chat:c3")).toBe("live");
-    expect(kindTextOf("chat:c3")).toBe("Chat");
-    expect(rowEl("chat:c3").querySelector('.cub-thread-chip[data-kind="chat"]')).not.toBeNull();
+    expect(isCard("chat:c3")).toBe(true);
+    expect(whenOf("chat:c3")).toMatch(/^Working/);
+    expect(rowEl("chat:c3").querySelector('.cub-thread-meta[data-density="card"]')).not.toBeNull();
+    // No kind chip any more.
+    expect(rowEl("chat:c3").querySelector(".cub-thread-chip, .cub-thread-kind")).toBeNull();
 
-    // Seen finished, it stays a card rather than settling again.
+    // Seen finished, it stays open, as a quiet slim row rather than a card.
     history.replaceState(null, "", "/chat/c3");
     stopWorking("chat:c3");
     await flushObservers();
     history.replaceState(null, "", "/new");
     applyThreadSidebar();
     expect(placementOf("chat:c3")).toBe("open");
-    expect(isCard("chat:c3")).toBe(true);
-    expect(orderOf("chat:c3")).toBeLessThan(6_000_000);
-    expect(settledToggle()?.textContent).toBe("Settled (9)");
+    expect(isCard("chat:c3")).toBe(false);
+    expect(isSlim("chat:c3")).toBe(true);
+    expect(orderOf("chat:c3")).toBeLessThan(Number(groupHeader("older")!.style.order));
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("9");
   });
 
   it("opens every thread that changed after it started, with no cap", () => {
-    const uuid = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, "0")}`;
     const keys = Array.from({ length: 20 }, (_, n) => `chat:${uuid(n)}`);
     mountSidebar(read(keys.map((key) => ({ key }))));
     syncThreadSidebar({ threadSidebar: true });
     const later = Date.now() + 60_000;
     postTimes(keys.map((key, n) => ({ id: key.slice(5), updatedAt: later - n * 1_000 })));
 
-    expect(keys.every((key) => placementOf(key) === "open" && isCard(key))).toBe(true);
-    expect(settledToggle()).toBeNull();
+    expect(keys.every((key) => placementOf(key) === "open" && isSlim(key))).toBe(true);
+    expect(groupHeaders()).toEqual([]);
+    // A quiet row shows its age on the right.
+    expect(whenOf(keys[0])).toMatch(/^\d+(s|m)$/);
+    expect(rowEl(keys[0]).querySelector('.cub-thread-meta[data-density="slim"]')).not.toBeNull();
   });
 
-  it("puts a working thread on top with its status, separated from the open cards", async () => {
+  it("puts a working card on top, then the quiet rows under a divider", async () => {
     history.replaceState(null, "", "/chat/b");
     mountSidebar(read([{ key: "chat:a", status: "running" }, { key: "chat:b", status: "running" }, ...ten]));
     syncThreadSidebar({ threadSidebar: true });
@@ -389,27 +472,81 @@ describe("thread sidebar DOM", () => {
 
     expect(placementOf("chat:a")).toBe("live");
     expect(placementOf("chat:b")).toBe("open");
+    expect(isCard("chat:a")).toBe(true);
+    expect(isSlim("chat:b")).toBe(true);
     expect(orderOf("chat:a")).toBeLessThan(orderOf("chat:b"));
-    expect(whenOf("chat:a")).toMatch(/^Working/);
     expect(rowEl("chat:a").querySelector('.cub-thread-when[data-state="working"]')).not.toBeNull();
     expect(rowEl("chat:b").hasAttribute("data-cub-thread-first")).toBe(true);
-    expect(settledToggle()?.textContent).toBe("Settled (10)");
+    expect(rowEl("chat:a").hasAttribute("data-cub-thread-first")).toBe(false);
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("10");
   });
 
-  it("keeps the thread you're on in sight while Settled is folded", () => {
-    history.replaceState(null, "", "/chat/c6");
-    mountSidebar(read(ten));
+  it("groups settled threads by the time the current sort uses, and remembers which groups are open", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOON });
+    const midnight = new Date(2026, 9, 21).getTime();
+    mountSidebar(read([0, 1, 2, 3].map((n) => ({ key: `chat:${uuid(n)}` }))));
+    postTimes([
+      { id: uuid(0), createdAt: NOON - 40 * DAY, updatedAt: NOON - 2 * HOUR },
+      { id: uuid(1), createdAt: NOON - 3 * HOUR, updatedAt: NOON - 2 * HOUR },
+      { id: uuid(2), createdAt: NOON - 20 * DAY, updatedAt: midnight - 2 * HOUR },
+      // uuid(3): nothing known.
+    ]);
+    syncThreadSidebar({ threadSidebar: true, threadSidebarSort: "edited" });
+
+    expect(groupHeaders()).toEqual(["today", "yesterday", "older"]);
+    expect([0, 1, 2, 3].map((n) => placementOf(`chat:${uuid(n)}`))).toEqual(["settled", "settled", "settled", "settled"]);
+    // Today, the newest, is open; the rest start closed.
+    expect(isFolded(`chat:${uuid(0)}`)).toBe(false);
+    expect(isFolded(`chat:${uuid(1)}`)).toBe(false);
+    expect(isFolded(`chat:${uuid(2)}`)).toBe(true);
+    expect(isFolded(`chat:${uuid(3)}`)).toBe(true);
+    expect(groupHeader("today")!.querySelector(".cub-thread-group-count")!.textContent).toBe("2");
+    expect(orderOf(`chat:${uuid(0)}`)).toBeLessThan(Number(groupHeader("yesterday")!.style.order));
+    expect(Number(groupHeader("yesterday")!.style.order)).toBeLessThan(orderOf(`chat:${uuid(2)}`));
+    expect(orderOf(`chat:${uuid(2)}`)).toBeLessThan(Number(groupHeader("older")!.style.order));
+
+    groupHeader("older")!.click();
+    expect(isFolded(`chat:${uuid(3)}`)).toBe(false);
+
+    // By creation instead: uuid(0) was made 40 days ago, uuid(2) 20.
+    syncThreadSidebar({ threadSidebar: true, threadSidebarSort: "created" });
+    expect(groupHeaders()).toEqual(["today", "month", "older"]);
+    expect(groupHeader("today")!.querySelector(".cub-thread-group-count")!.textContent).toBe("1");
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("2");
+    // Opened by hand, Older stays open.
+    expect(groupHeader("older")!.getAttribute("aria-expanded")).toBe("true");
+    expect(isFolded(`chat:${uuid(0)}`)).toBe(false);
+    expect(isFolded(`chat:${uuid(2)}`)).toBe(true);
+    vi.useRealTimers();
+  });
+
+  it("keeps the thread you're on in sight while its date group is folded", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOON });
+    const keys = Array.from({ length: 10 }, (_, n) => `chat:${uuid(n)}`);
+    mountSidebar(read(keys.map((key) => ({ key }))));
+    postTimes(keys.map((key, n) => ({ id: key.slice(5), updatedAt: n < 5 ? NOON - HOUR - n : NOON - 40 * DAY - n })));
+    history.replaceState(null, "", `/chat/${uuid(7)}`);
     syncThreadSidebar({ threadSidebar: true });
-    expect(placementOf("chat:c6")).toBe("open");
-    expect(rowEl("chat:c6").querySelector("[data-row]")!.hasAttribute("data-cub-thread-current")).toBe(true);
 
-    // Opened, Settled shows it where it is instead.
-    settledToggle()!.click();
-    expect(placementOf("chat:c6")).toBe("settled");
+    expect(groupHeader("older")!.getAttribute("aria-expanded")).toBe("false");
+    expect(placementOf(keys[7])).toBe("open");
+    expect(isSlim(keys[7])).toBe(true);
+    expect(rowEl(keys[7]).querySelector("[data-row]")!.hasAttribute("data-cub-thread-current")).toBe(true);
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("4");
+
+    // Opened, its group shows it where it is instead.
+    groupHeader("older")!.click();
+    expect(placementOf(keys[7])).toBe("settled");
+    expect(isFolded(keys[7])).toBe(false);
+    vi.useRealTimers();
   });
 
-  it("brings the settled rows into view when opened over a long list", () => {
-    const { column } = mountSidebar(read(ten));
+  it("brings a group's rows into view when it's opened over a long list", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOON });
+    const midnight = new Date(2026, 9, 21).getTime();
+    const keys = Array.from({ length: 10 }, (_, n) => `chat:${uuid(n)}`);
+    const { column } = mountSidebar(read(keys.map((key) => ({ key }))));
+    postTimes(keys.map((key, n) => ({ id: key.slice(5), updatedAt: n < 4 ? NOON - HOUR - n : midnight - HOUR - n })));
     column.style.overflowY = "auto";
     Object.defineProperty(column, "scrollHeight", { value: 2_000 });
     Object.defineProperty(column, "clientHeight", { value: 600 });
@@ -418,23 +555,24 @@ describe("thread sidebar DOM", () => {
     column.scrollBy = scrollBy as unknown as HTMLElement["scrollBy"];
     syncThreadSidebar({ threadSidebar: true });
 
-    rowEl("chat:c0").getBoundingClientRect = () => new DOMRect(0, 900, 300, 32);
-    settledToggle()!.click();
+    rowEl(keys[4]).getBoundingClientRect = () => new DOMRect(0, 900, 300, 32);
+    groupHeader("yesterday")!.click();
     expect(scrollBy).toHaveBeenCalledWith(expect.objectContaining({ top: 900 - 100 - 2 }));
 
     // Already in view: nothing to do.
-    settledToggle()!.click();
-    rowEl("chat:c0").getBoundingClientRect = () => new DOMRect(0, 300, 300, 32);
-    settledToggle()!.click();
+    groupHeader("yesterday")!.click();
+    rowEl(keys[4]).getBoundingClientRect = () => new DOMRect(0, 300, 300, 32);
+    groupHeader("yesterday")!.click();
     expect(scrollBy).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 
-  it("paints the Settled bar in the sidebar's own colour", () => {
+  it("paints the date headers in the sidebar's own colour", () => {
     const { column } = mountSidebar(read(ten.slice(0, 3)));
     document.querySelector("aside")!.style.backgroundColor = "rgb(31, 30, 29)";
     column.style.backgroundColor = "rgba(255, 255, 255, 0.05)";
     syncThreadSidebar({ threadSidebar: true });
-    expect(settledToggle()!.style.getPropertyValue("--cub-thread-bar-bg")).toBe(
+    expect(groupHeader("older")!.style.getPropertyValue("--cub-thread-bar-bg")).toBe(
       "linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)), rgb(31, 30, 29)",
     );
   });
@@ -452,7 +590,77 @@ describe("thread sidebar DOM", () => {
     expect(placementOf("label:unread-read")).toBe("label-hidden");
   });
 
-  it("puts pinned threads after the live ones, drops pinned projects and Claude's Pinned heading", () => {
+  it("lists the chats inside expanded projects as threads, with the project's name on their cards", () => {
+    mountSidebar({
+      ...read(ten.slice(0, 4)),
+      pinned: [{ key: "chat:p1", icon: true }],
+      projects: [
+        { id: "pa", name: "Math IA", expanded: true, threads: [{ key: "chat:pa1", status: "running" }, { key: "chat:pa2" }] },
+        // Pinned on its own too: it shows once, as the pinned row.
+        { id: "pb", name: "Essays", expanded: true, threads: [{ key: "chat:p1" }] },
+        { id: "pc", name: "Closed", expanded: false },
+      ],
+    });
+    const before = document.body.innerHTML;
+    syncThreadSidebar({ threadSidebar: true });
+
+    // Working: a live card, under the Pinned section, labelled with its project.
+    expect(placementOf("chat:pa1")).toBe("live");
+    expect(isCard("chat:pa1")).toBe(true);
+    expect(projectOf("chat:pa1")).toBe("Math IA");
+    expect(whenOf("chat:pa1")).toMatch(/^Working/);
+    expect(rowEl("chat:pa1").querySelector(".cub-thread-settle")).not.toBeNull();
+    const pinnedRow = document.querySelector<HTMLElement>('[data-row-key="chat:p1"]')!;
+    expect(orderOf("chat:pa1")).toBeGreaterThan(Number(pinnedRow.style.order));
+    // Quiet: settled like any other thread.
+    expect(placementOf("chat:pa2")).toBe("settled");
+    expect(orderOf("chat:pa2")).toBeGreaterThan(7_000_000);
+
+    // The project's own row stays, in the Pinned section, with its chats
+    // flattened out of it; "View all" is hidden.
+    const holder = rowEl("project:pa");
+    expect(holder.hasAttribute("data-cub-thread-flat")).toBe(true);
+    expect(holder.querySelector("ul")!.hasAttribute("data-cub-thread-flat")).toBe(true);
+    const head = document.getElementById("base-project-pa")!;
+    expect(head.getAttribute("data-cub-thread")).toBe("pinned");
+    expect(head.hasAttribute("data-cub-thread-off")).toBe(false);
+    expect(Number(head.style.order)).toBeLessThan(orderOf("label:unread-read"));
+    const viewAll = holder.querySelector("ul > li:not([data-select-row-key])")!;
+    expect(viewAll.hasAttribute("data-cub-thread-off")).toBe(true);
+    expect(rowEl("chat:pa1").hasAttribute("data-cub-thread-off")).toBe(false);
+    // A collapsed project shows as its row alone.
+    expect(rowEl("project:pc").hasAttribute("data-cub-thread-off")).toBe(false);
+    expect(rowEl("project:pc").querySelector("[data-group-list]")!.getAttribute("data-cub-thread")).toBe("pinned");
+    // The duplicate of the pinned chat stays out of sight.
+    const duplicate = rowEl("project:pb").querySelector<HTMLElement>('li[data-select-row-key="chat:p1"]')!;
+    expect(duplicate.getAttribute("data-cub-thread")).toBe("hidden");
+    expect(rowEl("project:pb").querySelector("ul")!.hasAttribute("data-cub-thread-flat")).toBe(false);
+    expect(document.getElementById("base-project-pb")!.getAttribute("data-cub-thread")).toBe("pinned");
+    expect(pinnedRow.getAttribute("data-cub-thread")).toBe("pinned");
+
+    // Collapsing a project moves its row's tags with it.
+    rowEl("project:pa").querySelector("[data-group-list] > div:last-child")!.remove();
+    applyThreadSidebar();
+    expect(head.hasAttribute("data-cub-thread")).toBe(false);
+    expect(head.style.order).toBe("");
+    expect(rowEl("project:pa").querySelector("[data-group-list]")!.getAttribute("data-cub-thread")).toBe("pinned");
+
+    // Turning off restores Claude's DOM.
+    mountSidebar({
+      ...read(ten.slice(0, 4)),
+      pinned: [{ key: "chat:p1", icon: true }],
+      projects: [
+        { id: "pa", name: "Math IA", expanded: true, threads: [{ key: "chat:pa1", status: "running" }, { key: "chat:pa2" }] },
+        { id: "pb", name: "Essays", expanded: true, threads: [{ key: "chat:p1" }] },
+        { id: "pc", name: "Closed", expanded: false },
+      ],
+    });
+    applyThreadSidebar();
+    syncThreadSidebar({ threadSidebar: false });
+    expect(document.body.innerHTML).toBe(before);
+  });
+
+  it("gathers pinned threads and projects in their own section above the threads", () => {
     mountSidebar({
       ...read([{ key: "chat:w", status: "running" }, ...ten.slice(0, 5)]),
       pinned: [{ key: "chat:p1", icon: true }, { key: "cowork:cse_p2", icon: true, status: "awaiting" }],
@@ -460,26 +668,70 @@ describe("thread sidebar DOM", () => {
     });
     syncThreadSidebar({ threadSidebar: true });
 
-    expect(placementOf("chat:p1")).toBe("pinned");
-    // Pinned and waiting on you: up with the other live threads.
-    expect(placementOf("cowork:cse_p2")).toBe("live");
-    expect(rowEl("chat:p1").querySelector(".cub-thread-pin")).not.toBeNull();
-    expect(rowEl("cowork:cse_p2").querySelector(".cub-thread-pin")).not.toBeNull();
-    expect(rowEl("cowork:cse_p2").querySelector(".cub-thread-settle")).toBeNull();
+    const label = orderOf("label:unread-read");
+    // Pinned and waiting on you: still in the Pinned section, leading it.
+    expect(placementOf("cowork:cse_p2")).toBe("pinned");
+    expect(rowEl("cowork:cse_p2").getAttribute("data-cub-thread-status")).toBe("awaiting");
     expect(whenOf("cowork:cse_p2")).toMatch(/^Waiting/);
-    expect(orderOf("cowork:cse_p2")).toBeLessThan(orderOf("chat:w"));
-    expect(orderOf("chat:w")).toBeLessThan(orderOf("chat:p1"));
+    expect(isSlim("cowork:cse_p2")).toBe(true);
+    expect(isCard("cowork:cse_p2")).toBe(false);
+    expect(placementOf("chat:p1")).toBe("pinned");
+    expect(isSlim("chat:p1")).toBe(true);
+    // Pinned rows can't be settled.
+    expect(rowEl("chat:p1").querySelector(".cub-thread-settle")).toBeNull();
+    expect(rowEl("cowork:cse_p2").querySelector(".cub-thread-settle")).toBeNull();
+
+    // Projects show as Claude's own rows, in Claude's order before the threads.
+    const projectHead = (key: string) => rowEl(key).firstElementChild as HTMLElement;
+    expect(projectHead("project:p1").getAttribute("data-cub-thread")).toBe("pinned");
+    expect(projectHead("project:p2").getAttribute("data-cub-thread")).toBe("pinned");
+    expect(rowEl("project:p1").hasAttribute("data-cub-thread-flat")).toBe(true);
     expect(placementOf("section:home-projects")).toBe("hidden");
-    expect(rowEl("project:p1").hasAttribute("data-cub-thread")).toBe(false);
-    const pinnedLabel = document.querySelector('[data-testid="sidebar-pinned"] [data-sidebar-group-label]')!;
-    expect(pinnedLabel.hasAttribute("data-cub-thread-hidden")).toBe(true);
+    expect(rowEl("section:home-projects").hasAttribute("data-cub-thread-flat")).toBe(true);
+    const pinnedOrder = ["cowork:cse_p2", "project:p1", "project:p2", "chat:p1"].map((key) =>
+      key.startsWith("project:") ? Number(projectHead(key).style.order) : orderOf(key),
+    );
+    expect([...pinnedOrder].sort((a, b) => a - b)).toEqual(pinnedOrder);
+    expect(Math.max(...pinnedOrder)).toBeLessThan(label);
+
+    // The live thread is a card under the Threads heading.
     expect(placementOf("chat:w")).toBe("live");
-    expect(rowEl("chat:p1").hasAttribute("data-cub-thread-first")).toBe(true);
-    expect(rowEl("cowork:cse_p2").hasAttribute("data-cub-thread-first")).toBe(false);
+    expect(orderOf("chat:w")).toBeGreaterThan(label);
     expect(placementOf("chat:c0")).toBe("settled");
+    // Exactly the limit: nothing to show more of.
+    expect(pinnedMore()).toBeNull();
+    // Claude's Pinned heading stays as the section's heading.
+    const pinnedLabel = document.querySelector('[data-testid="sidebar-pinned"] [data-sidebar-group-label]')!;
+    expect(pinnedLabel.hasAttribute("data-cub-thread-hidden")).toBe(false);
   });
 
-  it("orders cards by what needs you: waiting, then done, then working, then the rest", async () => {
+  it("shows at most four pinned items, live ones first, until Show all", () => {
+    const keys = Array.from({ length: 6 }, (_, n) => `chat:pk${n}`);
+    mountSidebar({
+      ...read(ten.slice(0, 2)),
+      pinned: keys.map((key, n) => (n === 4 ? { key, status: "awaiting" } : { key })),
+    });
+    syncThreadSidebar({ threadSidebar: true });
+
+    expect(PINNED_LIMIT).toBe(4);
+    const byOrder = () => [...keys].sort((a, b) => orderOf(a) - orderOf(b));
+    expect(byOrder()).toEqual(["chat:pk4", "chat:pk0", "chat:pk1", "chat:pk2", "chat:pk3", "chat:pk5"]);
+    expect(keys.filter(isFolded)).toEqual(["chat:pk3", "chat:pk5"]);
+    const more = pinnedMore()!;
+    expect(more.parentElement).toBe(document.querySelector('[data-testid="sidebar-pinned"]'));
+    expect(more.textContent).toBe("Show all (6)");
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+
+    more.click();
+    expect(keys.filter(isFolded)).toEqual([]);
+    expect(pinnedMore()!.textContent).toBe("Show less");
+    expect(pinnedMore()!.getAttribute("aria-expanded")).toBe("true");
+
+    pinnedMore()!.click();
+    expect(keys.filter(isFolded)).toEqual(["chat:pk3", "chat:pk5"]);
+  });
+
+  it("orders cards by what needs you: waiting, then done, then working", async () => {
     mountSidebar({
       ...read([
         { key: "chat:work", status: "running" },
@@ -497,31 +749,36 @@ describe("thread sidebar DOM", () => {
     history.replaceState(null, "", "/new");
     applyThreadSidebar();
 
-    const cards = ["chat:work", "chat:ready", "chat:ask", "chat:new", "chat:broke", "chat:idle", "chat:pin"];
-    const byOrder = [...cards].sort((a, b) => orderOf(a) - orderOf(b));
-    expect(byOrder.slice(0, 2).sort()).toEqual(["chat:ask", "chat:broke"]);
-    expect(byOrder.slice(2, 4).sort()).toEqual(["chat:new", "chat:ready"]);
-    expect(byOrder.slice(4)).toEqual(["chat:work", "chat:pin", "chat:idle"]);
+    const rows = ["chat:pin", "chat:work", "chat:ready", "chat:ask", "chat:new", "chat:broke", "chat:idle"];
+    const byOrder = [...rows].sort((a, b) => orderOf(a) - orderOf(b));
+    expect(byOrder[0]).toBe("chat:pin");
+    expect(byOrder.slice(1, 3).sort()).toEqual(["chat:ask", "chat:broke"]);
+    expect(byOrder.slice(3, 5).sort()).toEqual(["chat:new", "chat:ready"]);
+    expect(byOrder.slice(5)).toEqual(["chat:work", "chat:idle"]);
+    expect(["chat:work", "chat:ready", "chat:ask", "chat:new", "chat:broke"].every(isCard)).toBe(true);
     expect(orderOf("chat:idle")).toBeLessThan(orderOf("chat:c0"));
   });
 
-  it("keeps a collapsed Pinned heading so the group can still be opened", () => {
+  it("keeps Claude's Pinned heading, collapsed or not", () => {
     mountSidebar({ ...read(ten.slice(0, 3)), pinnedCollapsed: true, pinned: [] });
     syncThreadSidebar({ threadSidebar: true });
     const pinnedLabel = document.querySelector('[data-testid="sidebar-pinned"] [data-sidebar-group-label]')!;
     expect(pinnedLabel.hasAttribute("data-cub-thread-hidden")).toBe(false);
   });
 
-  it("folds Claude's nav rows under one toggle and mirrors their status dot", () => {
+  it("shows Claude's nav rows as a strip of icons, with tooltips and their status dot", () => {
     const { nav } = mountSidebar({ ...read(ten.slice(0, 3)), scheduledDot: true });
     syncThreadSidebar({ threadSidebar: true });
 
-    expect(nav.getAttribute("data-cub-thread-nav")).toBe("closed");
-    expect(nav.firstElementChild).toBe(navToggle());
-    expect(navToggle()!.textContent).toBe("Projects & tools");
-    expect(navToggle()!.hasAttribute("data-dot")).toBe(true);
-    navToggle()!.click();
-    expect(nav.getAttribute("data-cub-thread-nav")).toBe("open");
+    expect(nav.getAttribute("data-cub-thread-nav")).toBe("strip");
+    const items = [...nav.querySelectorAll<HTMLElement>("[data-row]")];
+    expect(items.map((item) => item.getAttribute("data-cub-thread-tip"))).toEqual(["Projects", "Scheduled"]);
+    // Labels stay in the DOM, so the links keep their names.
+    expect(items[0].querySelector("a")!.textContent).toBe("Projects");
+    expect(nav.querySelector(".status-dot")).not.toBeNull();
+    // Nothing of ours inside: no fold toggle any more.
+    expect(nav.querySelector("button")).toBeNull();
+    expect(nav.children).toHaveLength(3);
   });
 
   it("adds a search / sort / new-chat row in place of Claude's New row", () => {
@@ -628,20 +885,67 @@ describe("thread sidebar DOM", () => {
     mountSidebar({ ...read([{ key: "chat:w", status: "running" }, ...ten.slice(0, 4)]), pinned: [{ key: "chat:p1" }] });
     syncThreadSidebar({ threadSidebar: true });
     expect(rowEl("chat:p1").querySelector(".cub-thread-settle")).toBeNull();
-    expect(settledToggle()?.textContent).toBe("Settled (4)");
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("4");
 
     const settle = rowEl("chat:w").querySelector<HTMLButtonElement>("[data-row] > .cub-thread-settle")!;
     expect(settle.textContent).toBe("Settle");
     settle.click();
     expect(placementOf("chat:w")).toBe("settled");
-    expect(settledToggle()?.textContent).toBe("Settled (5)");
+    // Filed under the day it last did something.
+    expect(groupHeader("today")!.querySelector(".cub-thread-group-count")!.textContent).toBe("1");
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("4");
     expect(rowEl("chat:w").querySelector(".cub-thread-settle")).toBeNull();
+    expect(toast()!.textContent).toBe("SettledUndo");
+    expect(toast()!.getAttribute("role")).toBe("status");
+    expect(toast()!.parentElement).toBe(document.querySelector('[data-testid="sidebar-recents"]'));
 
     // Finishing while you're elsewhere is new activity: it comes back, done.
     stopWorking("chat:w");
     await flushObservers();
     expect(placementOf("chat:w")).toBe("live");
     expect(rowEl("chat:w").getAttribute("data-cub-thread-status")).toBe("done");
+  });
+
+  it("puts a settled thread back with Undo, done mark and all", async () => {
+    mountSidebar(read([{ key: "chat:w", status: "running" }, { key: "chat:q", status: "running" }, ...ten.slice(0, 3)]));
+    syncThreadSidebar({ threadSidebar: true });
+    stopWorking("chat:w");
+    stopWorking("chat:q");
+    await flushObservers();
+    expect(whenOf("chat:w")).toMatch(/^Done/);
+
+    settleButton("chat:w").click();
+    expect(placementOf("chat:w")).toBe("settled");
+    expect(rowEl("chat:w").hasAttribute("data-cub-thread-status")).toBe(false);
+
+    toast()!.querySelector<HTMLButtonElement>(".cub-thread-toast-undo")!.click();
+    expect(toast()).toBeNull();
+    expect(placementOf("chat:w")).toBe("live");
+    expect(isCard("chat:w")).toBe(true);
+    expect(whenOf("chat:w")).toMatch(/^Done/);
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("3");
+
+    // One toast at a time: a second settle replaces the first one's, and Undo
+    // only brings back the last.
+    settleButton("chat:w").click();
+    settleButton("chat:q").click();
+    expect(document.querySelectorAll(`#${TOAST_ID}`)).toHaveLength(1);
+    toast()!.querySelector<HTMLButtonElement>(".cub-thread-toast-undo")!.click();
+    expect(placementOf("chat:q")).toBe("live");
+    expect(placementOf("chat:w")).toBe("settled");
+  });
+
+  it("lets the Undo toast go after a few seconds", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    mountSidebar(read([{ key: "chat:w", status: "running" }, ...ten.slice(0, 3)]));
+    syncThreadSidebar({ threadSidebar: true });
+    settleButton("chat:w").click();
+    vi.advanceTimersByTime(UNDO_TOAST_MS - 100);
+    expect(toast()).not.toBeNull();
+    vi.advanceTimersByTime(200);
+    expect(toast()).toBeNull();
+    expect(placementOf("chat:w")).toBe("settled");
+    vi.useRealTimers();
   });
 
   it("brings back a task settled while running once it waits on you", async () => {
@@ -662,15 +966,16 @@ describe("thread sidebar DOM", () => {
     history.replaceState(null, "", "/chat/c0");
     mountSidebar(read(ten.slice(0, 4)));
     syncThreadSidebar({ threadSidebar: true });
+    groupHeader("older")!.click();
+    expect(placementOf("chat:c0")).toBe("open");
     rowEl("chat:c0").querySelector<HTMLButtonElement>(".cub-thread-settle")!.click();
     expect(placementOf("chat:c0")).toBe("settled");
   });
 
   it("re-sorts by created or edited times from Claude's own list responses", () => {
-    const uuid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
     mountSidebar(read([0, 1, 2, 3].map((n) => ({ key: `chat:${uuid(n)}` }))));
     syncThreadSidebar({ threadSidebar: true, threadSidebarSort: "created" });
-    // Changed after the view started, so all four are open cards.
+    // Changed after the view started, so all four are open.
     const at = Date.now() + 60_000;
     postTimes([
       { id: uuid(0), createdAt: at - 4_000_000, updatedAt: at - 1_000 },
@@ -699,7 +1004,7 @@ describe("thread sidebar DOM", () => {
     expect(orderOf("chat:c0")).toBeLessThan(orderOf("chat:c1"));
   });
 
-  it("marks a watched thread done when it stops working unseen, until it's opened", async () => {
+  it("marks a watched thread done when it stops working unseen, then a quiet row once it's opened", async () => {
     mountSidebar(read([{ key: "chat:w", status: "running" }, ...ten.slice(0, 3)]));
     syncThreadSidebar({ threadSidebar: true });
     expect(whenOf("chat:w")).toMatch(/^Working/);
@@ -707,14 +1012,22 @@ describe("thread sidebar DOM", () => {
     stopWorking("chat:w");
     await flushObservers();
     expect(placementOf("chat:w")).toBe("live");
+    expect(isCard("chat:w")).toBe(true);
     expect(rowEl("chat:w").getAttribute("data-cub-thread-status")).toBe("done");
     expect(whenOf("chat:w")).toMatch(/^Done/);
 
-    // Opening it in a visible tab clears the mark.
+    // Opening it in a visible tab clears the mark, and the card goes slim.
     history.replaceState(null, "", "/chat/w");
     applyThreadSidebar();
     expect(rowEl("chat:w").hasAttribute("data-cub-thread-status")).toBe(false);
     expect(placementOf("chat:w")).toBe("open");
+    expect(isCard("chat:w")).toBe(false);
+    expect(isSlim("chat:w")).toBe(true);
+    history.replaceState(null, "", "/new");
+    applyThreadSidebar();
+    expect(placementOf("chat:w")).toBe("open");
+    expect(isSlim("chat:w")).toBe(true);
+    expect(rowEl("chat:w").querySelector(".cub-thread-when")?.getAttribute("data-state")).not.toBe("done");
   });
 
   it("doesn't mark done a thread you were watching finish", async () => {
@@ -733,8 +1046,11 @@ describe("thread sidebar DOM", () => {
         { label: ["label:unread-unread", "Unread"], rows: [{ key: "chat:u1" }] },
         { label: ["label:unread-read", "Read"], rows: [...ten, { key: "chat:w", status: "awaiting" }] },
       ],
-      pinned: [{ key: "chat:p1", icon: true }],
-      pinnedProjects: true,
+      pinned: [{ key: "chat:p1", icon: true }, { key: "chat:p2" }, { key: "chat:p3" }, { key: "chat:p4", status: "running" }],
+      projects: [
+        { id: "pa", name: "Math IA", expanded: true, threads: [{ key: "chat:pa1", status: "running" }, { key: "chat:pa2" }] },
+        { id: "pc", name: "Closed", expanded: false },
+      ],
       scheduledDot: true,
     });
     history.replaceState(null, "", "/chat/c9");
@@ -742,13 +1058,18 @@ describe("thread sidebar DOM", () => {
 
     syncThreadSidebar({ threadSidebar: true });
     postTimes([{ id: "c4", updatedAt: NOW }]);
-    settledToggle()!.click();
-    navToggle()!.click();
+    document.querySelector<HTMLButtonElement>(".cub-thread-group")!.click();
+    pinnedMore()!.click();
+    settleButton("chat:w").click();
+    expect(toast()).not.toBeNull();
     syncThreadSidebarTheme(true);
+    expect(document.querySelector("[data-cub-thread-tip]")).not.toBeNull();
+    expect(document.querySelector("[data-cub-thread-fold], [data-cub-thread-slim], [data-cub-thread-card]")).not.toBeNull();
     expect(document.body.innerHTML).not.toBe(before);
 
     syncThreadSidebar({ threadSidebar: false });
     expect(document.body.innerHTML).toBe(before);
+    expect(toast()).toBeNull();
 
     rowEl("chat:c0").insertAdjacentHTML("beforebegin", rowHtml({ key: "chat:later" }));
     await flushObservers();
@@ -773,9 +1094,8 @@ describe("thread sidebar DOM", () => {
     syncThreadSidebar({ threadSidebar: false });
     syncThreadSidebar({ threadSidebar: true });
     expect(document.body.innerHTML).toBe(styled);
-    for (const id of [SETTLED_TOGGLE_ID, NAV_TOGGLE_ID, TOP_ROW_ID]) {
-      expect(document.querySelectorAll(`#${id}`)).toHaveLength(1);
-    }
+    expect(document.querySelectorAll(`#${TOP_ROW_ID}`)).toHaveLength(1);
+    expect(document.querySelectorAll(".cub-thread-group")).toHaveLength(1);
   });
 
   it("follows Claude's DOM: status changes and new rows apply before paint", async () => {
@@ -837,13 +1157,13 @@ describe("thread sidebar DOM", () => {
 
     expect(column.getAttribute("data-cub-threads")).toBe("on");
     expect(placementOf(codeSessions[0].key)).toBe("live");
-    expect(kindTextOf(codeSessions[0].key)).toBe("Code");
+    expect(isCard(codeSessions[0].key)).toBe(true);
     expect(placementOf(codeSessions[1].key)).toBe("settled");
     // Only the first date heading stays, as "Threads".
     expect(placementOf("label:code-day-1")).toBe("label");
     expect(placementOf("label:code-day-2")).toBe("label-hidden");
-    expect(settledToggle()?.parentElement?.id).toBe("code-recents");
-    expect(settledToggle()?.textContent).toBe("Settled (5)");
+    expect(groupHeader("older")?.parentElement?.id).toBe("code-recents");
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("5");
     // The hidden chat list and its pinned rows are left alone.
     expect(chatRecents.outerHTML).toBe(chatBefore);
     expect(rowEl("chat:p1").hasAttribute("data-cub-thread")).toBe(false);
@@ -871,7 +1191,8 @@ describe("thread sidebar DOM", () => {
     byMode.setAttribute("data-mode", "code");
     await flushObservers();
     expect(placementOf(codeSessions[0].key)).toBe("live");
-    expect(settledToggle()?.parentElement?.id).toBe("code-recents");
+    expect(groupHeader("older")?.parentElement?.id).toBe("code-recents");
+    expect(document.querySelectorAll(".cub-thread-group")).toHaveLength(1);
 
     syncThreadSidebar({ threadSidebar: false });
     byMode.setAttribute("data-mode", "cowork");
@@ -1272,6 +1593,69 @@ describe("shared state", () => {
     await settle();
     expect(placementOf("chat:c0")).toBe("settled");
     expect(placementOf("chat:w")).toBe("live");
+  });
+
+  it("settles an open thread that's been quiet past the auto-settle setting, without writing it", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOON });
+    const key = (n: number) => `chat:${uuid(n)}`;
+    const since = NOON - 10 * DAY;
+    const open = {
+      [key(0)]: NOON - 2 * DAY,
+      [key(1)]: NOON - 2 * HOUR,
+      [key(2)]: NOON - 4 * DAY,
+      [key(3)]: NOON - 4 * DAY,
+      [key(4)]: NOON - 4 * DAY,
+    };
+    local[STORAGE_KEYS.threadPlaces] = { since, open, settled: {}, seeded: ["chat"] };
+    mountSidebar(read([0, 1, 2, 3, 4, 5].map((n) => (n === 3 ? { key: key(n), status: "running" } : { key: key(n) }))));
+    // uuid(4) changed in Claude's list an hour ago.
+    postTimes([{ id: uuid(4), updatedAt: NOON - HOUR }]);
+    const places = () => [0, 1, 2, 3, 4].map((n) => placementOf(key(n)));
+
+    // Default: a day.
+    syncThreadSidebar({ threadSidebar: true });
+    await settle();
+    expect(places()).toEqual(["settled", "open", "settled", "live", "open"]);
+    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("3");
+
+    syncThreadSidebar({ threadSidebar: true, threadAutoSettle: "3d" });
+    expect(places()).toEqual(["open", "open", "settled", "live", "open"]);
+
+    syncThreadSidebar({ threadSidebar: true, threadAutoSettle: "off" });
+    expect(places()).toEqual(["open", "open", "open", "live", "open"]);
+
+    // The thread you're on never settles this way.
+    syncThreadSidebar({ threadSidebar: true, threadAutoSettle: "1d" });
+    history.replaceState(null, "", `/chat/${uuid(2)}`);
+    groupHeader("older")!.click();
+    expect(placementOf(key(2))).toBe("open");
+
+    // New activity opens it again, and nothing was written: it was placement only.
+    postTimes([{ id: uuid(0), updatedAt: NOON - 10 * 60_000 }]);
+    expect(placementOf(key(0))).toBe("open");
+    await settle();
+    expect((local[STORAGE_KEYS.threadPlaces] as { open: Record<string, number> }).open).toEqual(open);
+    vi.useRealTimers();
+  });
+
+  it("undoes a settle through the shared places, newer than the settle", async () => {
+    const since = Date.now() - 60 * 60_000;
+    local[STORAGE_KEYS.threadPlaces] = { since, open: { "chat:c4": since + 1_000 }, settled: {}, seeded: ["chat"] };
+    mountSidebar(read(ten.slice(0, 6)));
+    syncThreadSidebar({ threadSidebar: true });
+    await settle();
+
+    settleButton("chat:c4").click();
+    await settle();
+    const settledAt = (local[STORAGE_KEYS.threadPlaces] as { settled: Record<string, number> }).settled["chat:c4"];
+    expect(typeof settledAt).toBe("number");
+
+    toast()!.querySelector<HTMLButtonElement>(".cub-thread-toast-undo")!.click();
+    expect(placementOf("chat:c4")).toBe("open");
+    await settle();
+    const stored = local[STORAGE_KEYS.threadPlaces] as { open: Record<string, number>; settled: Record<string, number> };
+    expect(stored.settled).toEqual({});
+    expect(stored.open["chat:c4"]).toBeGreaterThan(settledAt);
   });
 
   it("opens threads that changed since, even on another device while the tab was shut", async () => {

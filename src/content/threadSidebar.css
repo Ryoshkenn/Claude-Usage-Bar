@@ -15,6 +15,8 @@
   --cub-thread-menu-border: rgb(255 255 255 / 9%);
   --cub-thread-menu-shadow: 0 12px 32px rgb(0 0 0 / 40%);
   --cub-thread-settle-bg: rgb(52 51 49);
+  --cub-thread-tip-bg: rgb(250 249 245);
+  --cub-thread-tip-text: rgb(28 28 27);
 }
 
 [data-cub-threads-theme="light"] {
@@ -24,6 +26,8 @@
   --cub-thread-menu-border: rgb(0 0 0 / 9%);
   --cub-thread-menu-shadow: 0 12px 32px rgb(0 0 0 / 14%);
   --cub-thread-settle-bg: rgb(246 243 238);
+  --cub-thread-tip-bg: rgb(38 38 36);
+  --cub-thread-tip-text: rgb(250 249 245);
 }
 
 /* The sidebar's scroll column: pinned and recent rows both become its flex
@@ -41,33 +45,23 @@
 }
 
 [data-cub-thread="label"] {
-  margin-top: 4px;
+  margin-top: 6px;
 }
 
 [data-cub-thread="label-hidden"],
 [data-cub-thread="hidden"],
-[data-cub-thread-hidden] {
+[data-cub-thread-hidden],
+[data-cub-thread-off],
+[data-cub-thread-fold] {
   display: none !important;
 }
 
-/* Between the open band (5000000+) and the settled band (7000000+), and locked to
-   the bottom of the scroll column: pushed down there while the cards are few,
-   stuck there while they're many and scroll under it. Open, it also sticks to
-   the top as its rows scroll under it, so it can always be folded again. */
-#cub-thread-settled-toggle {
-  order: 6000000;
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  margin-top: auto;
-}
-
-[data-cub-threads-settled="open"] #cub-thread-settled-toggle {
-  top: 0;
-}
-
-[data-cub-threads-settled="closed"] [data-cub-thread="settled"] {
-  display: none !important;
+/* A project's chats, lifted out of it: Claude indents them under the project
+   row and they're list items. (The project row itself is "hidden" but also
+   flat while it holds them, and the flat rule above wins.) */
+[data-cub-thread][data-select-row-key] {
+  --df-row-indent: 0px;
+  list-style: none;
 }
 
 /* Group label: Claude's says "Read" / "Unread", which no longer describes the
@@ -81,7 +75,7 @@
   font-size: var(--df-group-font, 12px);
 }
 
-/* ── Cards ──────────────────────────────────────────────────────────────── */
+/* ── Cards: threads with a live status ──────────────────────────────────── */
 
 [data-cub-thread-card] {
   position: relative;
@@ -100,7 +94,7 @@
   background: var(--cub-thread-current) !important;
 }
 
-/* Claude's row link is a fixed-height single line; a card is two: the meta
+/* Claude's row link is a fixed-height single line; a card is two: the status
    line, then the title. */
 [data-cub-thread-card] > [data-row-main-button] {
   height: auto !important;
@@ -110,8 +104,7 @@
   padding: 10px 12px 11px !important;
 }
 
-/* Pinned rows carry a leading kind icon that recents don't; the chip on the
-   meta line replaces it. */
+/* Pinned rows carry a leading kind icon that recents don't; a card has none. */
 [data-cub-thread-card] > [data-row-main-button] > .df-leading-slot {
   display: none !important;
 }
@@ -132,65 +125,28 @@
 }
 
 .cub-thread-meta {
-  order: -1;
   display: flex;
-  flex: 0 0 100%;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
-  height: 18px;
   font-size: 12.5px;
   line-height: 18px;
   color: var(--cds-text-muted, color-mix(in srgb, currentColor 55%, transparent));
 }
 
-.cub-thread-chip {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
+/* A card's status line, above the title. */
+.cub-thread-meta[data-density="card"] {
+  order: -1;
+  flex: 0 0 100%;
   height: 18px;
-  border-radius: 5px;
-  color: var(--cub-chip);
-  background: color-mix(in srgb, var(--cub-chip) 18%, transparent);
 }
 
-.cub-thread-chip[data-kind="chat"] {
-  --cub-chip: rgb(108 160 232);
-}
-
-.cub-thread-chip[data-kind="cowork"] {
-  --cub-chip: rgb(217 128 92);
-}
-
-.cub-thread-chip[data-kind="routine"] {
-  --cub-chip: rgb(106 182 128);
-}
-
-.cub-thread-chip[data-kind="code"] {
-  --cub-chip: rgb(164 132 224);
-}
-
-.cub-thread-chip[data-kind="project"] {
-  --cub-chip: rgb(204 172 88);
-}
-
-.cub-thread-chip[data-kind="other"] {
-  --cub-chip: rgb(150 148 140);
-}
-
-.cub-thread-kind {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.cub-thread-pin {
-  display: inline-flex;
+/* A slim row's status or age, at the end of the line. */
+.cub-thread-meta[data-density="slim"] {
   flex: none;
-  opacity: 0.8;
+  margin-inline-start: auto;
+  padding-inline-start: 8px;
+  font-size: 12px;
 }
 
 .cub-thread-when {
@@ -198,10 +154,17 @@
   flex: none;
   align-items: center;
   gap: 5px;
-  margin-inline-start: auto;
-  padding-inline-start: 6px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
+}
+
+/* The project a project chat belongs to, on the right of its status line. */
+.cub-thread-project {
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .cub-thread-when[data-state="working"] {
@@ -234,21 +197,24 @@
   }
 }
 
-/* Claude's hover actions (the ⋮ menu) take the right end of the meta line on
-   hover, where T3 shows its row actions, so the status steps aside for them. */
+/* Claude's hover actions (the ⋮ menu) take the right end of a card's status
+   line on hover, where T3 shows its row actions, so the project name steps
+   aside for them. */
 [data-cub-thread-card] > div:not([data-row-main-button]) {
   top: 7px !important;
   transform: none !important;
   translate: none !important;
 }
 
-[data-cub-thread-card]:hover .cub-thread-when,
-[data-cub-thread-card]:focus-within .cub-thread-when {
+[data-cub-thread-card]:hover .cub-thread-project,
+[data-cub-thread-card]:focus-within .cub-thread-project,
+[data-cub-thread-slim]:hover .cub-thread-meta,
+[data-cub-thread-slim]:focus-within .cub-thread-meta {
   visibility: hidden;
 }
 
 /* Claude's trailing decoration (document / routine icons) moves to the title
-   line; its status dot is redundant next to the meta line's status. */
+   line; its status dot is redundant next to our status. */
 [data-cub-thread-card] > [data-row-decoration] {
   top: auto !important;
   bottom: 12px;
@@ -256,12 +222,18 @@
   translate: none !important;
 }
 
-[data-cub-thread-card] [data-row-decoration] .status-dot {
+[data-cub-thread-card] [data-row-decoration] .status-dot,
+[data-cub-thread="pinned"][data-cub-thread-status] [data-cub-thread-slim] [data-row-decoration] .status-dot {
   display: none !important;
 }
 
-/* Divider above the first card of each section after the first (live →
-   pinned → open). */
+/* ── Slim rows: quiet open threads, and pinned ones ─────────────────────── */
+
+[data-cub-thread-slim] {
+  position: relative;
+}
+
+/* Divider between the cards and the quiet rows under them. */
 [data-cub-thread-first]::before {
   content: "";
   display: block;
@@ -293,8 +265,15 @@
   transition: opacity 120ms ease;
 }
 
+[data-cub-thread-slim] > .cub-thread-settle {
+  top: 50%;
+  translate: 0 -50%;
+}
+
 [data-cub-thread-card]:hover > .cub-thread-settle,
-[data-cub-thread-card]:focus-within > .cub-thread-settle {
+[data-cub-thread-card]:focus-within > .cub-thread-settle,
+[data-cub-thread-slim]:hover > .cub-thread-settle,
+[data-cub-thread-slim]:focus-within > .cub-thread-settle {
   opacity: 1;
   pointer-events: auto;
 }
@@ -440,145 +419,233 @@
   visibility: visible;
 }
 
-/* ── Toggles ────────────────────────────────────────────────────────────── */
+/* ── Nav strip: Claude's nav rows as one row of icons ───────────────────── */
+
+[data-cub-thread-nav] {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+
+[data-cub-thread-nav] > [data-nav-end-spacer] {
+  display: none !important;
+}
+
+[data-cub-thread-tip] {
+  position: relative;
+  flex: none !important;
+  width: auto !important;
+}
+
+[data-cub-thread-tip] > [data-row-main-button] {
+  justify-content: center;
+  width: 34px !important;
+  min-width: 0 !important;
+  height: var(--df-row-h, 32px) !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden;
+}
+
+/* The label still names the link for screen readers. */
+[data-cub-thread-tip] [data-row-label] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Claude's "has updates" dot, on the icon's corner. */
+[data-cub-thread-tip] > [data-row-decoration] {
+  position: absolute !important;
+  top: 4px !important;
+  right: 4px !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  translate: none !important;
+  pointer-events: none;
+}
+
+/* The label, back as a tooltip under the icon. */
+[data-cub-thread-tip]::after {
+  content: attr(data-cub-thread-tip);
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  z-index: 60;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--cub-thread-tip-bg);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  color: var(--cub-thread-tip-text);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% 0;
+  transition: opacity 120ms ease 250ms;
+}
+
+/* Kept inside the column at either end. */
+[data-cub-thread-tip]:nth-child(1 of [data-cub-thread-tip])::after {
+  left: 0;
+  translate: none;
+}
+
+[data-cub-thread-tip]:nth-last-child(-n + 2 of [data-cub-thread-tip])::after {
+  left: auto;
+  right: 0;
+  translate: none;
+}
+
+[data-cub-thread-tip]:hover::after,
+[data-cub-thread-tip]:focus-within::after {
+  opacity: 1;
+}
+
+/* ── Our toggles: date headers and "Show all" ───────────────────────────── */
 
 .cub-thread-caret {
   flex: none;
   transition: transform 150ms ease;
 }
 
-#cub-thread-settled-toggle[aria-expanded="true"] .cub-thread-caret,
-#cub-thread-nav-toggle[aria-expanded="true"] .cub-thread-caret {
+.cub-thread-group[aria-expanded="true"] .cub-thread-caret,
+#cub-thread-pinned-more[aria-expanded="true"] .cub-thread-caret {
   transform: rotate(180deg);
 }
 
-#cub-thread-settled-toggle,
-#cub-thread-nav-toggle {
+.cub-thread-group,
+#cub-thread-pinned-more {
   display: flex;
   align-items: center;
   width: 100%;
   border: 0;
-  border-radius: var(--df-radius-pill, 8px);
   background: transparent;
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
 
-#cub-thread-settled-toggle:focus-visible,
-#cub-thread-nav-toggle:focus-visible,
+.cub-thread-group:focus-visible,
+#cub-thread-pinned-more:focus-visible,
 .cub-thread-search:focus-visible,
 .cub-thread-icon-btn:focus-visible,
-.cub-thread-settle:focus-visible {
+.cub-thread-settle:focus-visible,
+.cub-thread-toast-undo:focus-visible {
   outline: 2px solid var(--cds-fill-accent, rgb(204 124 94));
   outline-offset: -2px;
 }
 
-#cub-thread-nav-toggle:hover {
-  background: var(--cub-thread-hover, color-mix(in srgb, currentColor 8%, transparent));
-}
-
-/* Settled (N) ───────── ⌄ — opaque, in the sidebar's own colour (read by
-   threadSidebar.ts), since rows pass under it. */
-#cub-thread-settled-toggle {
-  gap: 10px;
+/* Today  4 ───────── ⌄ — opaque, in the sidebar's own colour (read by
+   threadSidebar.ts), since rows pass under it while it sticks to the top. */
+.cub-thread-group {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  gap: 8px;
+  margin-top: 6px;
   padding: 8px 12px;
-  border-radius: 0;
   background: var(--cub-thread-bar-bg, var(--cub-thread-menu-bg));
   font-size: var(--df-group-font, 12px);
   line-height: 16px;
   color: var(--cds-text-muted, color-mix(in srgb, currentColor 55%, transparent));
 }
 
-/* Rows fade out as they slide under it. Resting, it lies over the free space
-   or a card's bottom padding, where there's nothing to fade. */
-#cub-thread-settled-toggle::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 100%;
-  height: 12px;
-  background: inherit;
-  -webkit-mask-image: linear-gradient(transparent, #000);
-  mask-image: linear-gradient(transparent, #000);
-  pointer-events: none;
-}
-
-#cub-thread-settled-toggle:hover {
+.cub-thread-group:hover {
   color: var(--cds-text-secondary, currentColor);
 }
 
-#cub-thread-settled-toggle:hover .cub-thread-settled-rule {
-  background: color-mix(in srgb, currentColor 34%, transparent);
-}
-
-.cub-thread-settled-label {
+.cub-thread-group-label {
   flex: none;
   white-space: nowrap;
 }
 
-.cub-thread-settled-rule {
+.cub-thread-group-count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.cub-thread-group-rule {
   flex: 1;
   height: 1px;
   background: color-mix(in srgb, currentColor 22%, transparent);
 }
 
-/* Claude's nav rows (Projects, Artifacts, Scheduled, …) folded under one row
-   that matches their own height and icon column. */
-[data-cub-thread-nav] {
-  display: flex !important;
-  flex-direction: column;
+.cub-thread-group:hover .cub-thread-group-rule {
+  background: color-mix(in srgb, currentColor 34%, transparent);
 }
 
-[data-cub-thread-nav="closed"] > :not(#cub-thread-nav-toggle) {
-  display: none !important;
-}
-
-#cub-thread-nav-toggle {
-  order: -1;
-  flex: none;
-  gap: var(--df-row-gap, 8px);
-  height: var(--df-row-h, 32px);
+/* Show all (N) under the pinned items, before the Threads heading. */
+#cub-thread-pinned-more {
+  order: 1900000;
+  gap: 6px;
+  height: 28px;
   padding: 0 var(--df-row-px, 8px);
-  font-size: var(--df-row-font, 14px);
+  border-radius: var(--df-radius-pill, 8px);
+  font-size: 12.5px;
+  color: var(--cds-text-muted, color-mix(in srgb, currentColor 55%, transparent));
+}
+
+#cub-thread-pinned-more:hover {
+  background: var(--cub-thread-hover);
   color: var(--cds-text-secondary, currentColor);
 }
 
-[data-cub-thread-nav="closed"] > #cub-thread-nav-toggle {
-  margin-bottom: 8px;
-}
+/* ── Undo toast, stuck to the bottom of the list ────────────────────────── */
 
-#cub-thread-nav-toggle:hover {
-  color: var(--cds-text-primary, currentColor);
-}
-
-.cub-thread-nav-icon {
+#cub-thread-toast {
+  position: sticky;
+  bottom: 10px;
+  z-index: 6;
+  order: 99000000;
   display: flex;
-  flex: none;
   align-items: center;
-  justify-content: center;
-  width: var(--df-leading-slot, 28px);
+  align-self: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid var(--cub-thread-menu-border);
+  border-radius: 999px;
+  background: var(--cub-thread-menu-bg);
+  box-shadow: var(--cub-thread-menu-shadow);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--cds-text-secondary, currentColor);
+  animation: cub-thread-toast-in 160ms ease;
 }
 
-.cub-thread-nav-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.cub-thread-toast-undo {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font: inherit;
+  font-weight: 500;
+  color: var(--cds-text-primary, currentColor);
+  cursor: pointer;
 }
 
-.cub-thread-nav-dot {
-  display: none;
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cds-fill-accent, rgb(204 124 94));
+.cub-thread-toast-undo:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-/* Only while folded: open, the row Claude dotted shows its own. */
-#cub-thread-nav-toggle[aria-expanded="false"][data-dot] .cub-thread-nav-dot {
-  display: block;
+@keyframes cub-thread-toast-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -586,11 +653,13 @@
   [data-cub-thread-card] [data-row-label],
   .cub-thread-caret,
   .cub-thread-settle,
-  .cub-thread-search {
+  .cub-thread-search,
+  [data-cub-thread-tip]::after {
     transition: none;
   }
 
-  .cub-thread-when[data-state="working"] svg {
+  .cub-thread-when[data-state="working"] svg,
+  #cub-thread-toast {
     animation: none;
   }
 }

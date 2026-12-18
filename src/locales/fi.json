@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Ketjut"
   },
-  "threadSettled": {
-    "message": "Kuitatut ($1)"
-  },
-  "threadKindChat": {
-    "message": "Keskustelu"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutiini"
-  },
-  "threadKindCode": {
-    "message": "Koodi"
-  },
   "threadKindProject": {
     "message": "Projekti"
-  },
-  "threadKindOther": {
-    "message": "Ketju"
   },
   "threadStatusWorking": {
     "message": "Työstää"
@@ -426,10 +408,7 @@
     "message": "Ketjunäkymä"
   },
   "setThreadSidebarDesc": {
-    "message": "Uusimmat keskustelusi näkyvät aluksi kortteina ja loput kuitattuina. Ketju muuttuu kortiksi, kun siinä tapahtuu uutta, kunnes kuittaat sen. Toimii myös Codessa."
-  },
-  "threadNavLabel": {
-    "message": "Projektit ja työkalut"
+    "message": "Kiinnitetyt ketjut pysyvät ylhäällä, ketjut, joissa tapahtuu jotain, näkyvät kortteina, ja loput kuitataan päivämääränsä alle. Toimii myös Codessa."
   },
   "threadStatusPinned": {
     "message": "Kiinnitetty"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Kuittaa"
+  },
+  "threadGroupToday": {
+    "message": "Tänään"
+  },
+  "threadGroupYesterday": {
+    "message": "Eilen"
+  },
+  "threadGroupWeek": {
+    "message": "Edelliset 7 päivää"
+  },
+  "threadGroupMonth": {
+    "message": "Edelliset 30 päivää"
+  },
+  "threadGroupOlder": {
+    "message": "Vanhemmat"
+  },
+  "threadShowAll": {
+    "message": "Näytä kaikki ($1)"
+  },
+  "threadShowLess": {
+    "message": "Näytä vähemmän"
+  },
+  "threadSettledToast": {
+    "message": "Kuitattu"
+  },
+  "threadUndo": {
+    "message": "Kumoa"
+  },
+  "setThreadAutoSettle": {
+    "message": "Automaattinen kuittaus"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Avoin ketju, jossa ei tapahdu mitään, kuitataan itsestään näin pitkän ajan jälkeen. Uusi toiminta avaa sen uudelleen."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 päivän jälkeen"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 päivän jälkeen"
   },
   "clipRetiringTitle": {
     "message": "Kehoteleikepöytä poistuu käytöstä"

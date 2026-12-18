@@ -11,8 +11,18 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Learned pace marker: the weekly marker follows the hours you usually use Claude instead of a straight line, once a week of learning is in.
   - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat.
 
+### Fixed
+- The thread view now lists chats that belong to a project. Claude keeps them out of its recents and shows them only under their project, so they never appeared before. They show for projects that are expanded in Claude's sidebar, labelled with the project's name.
+
 ### Changed
 - The thread view switch moved from Sidebar to Beta. The tour and the one-time card still offer it.
+- The thread view has a new layout:
+  - Pinned threads and pinned projects get their own section at the top. It shows four at a time, with Show all for the rest, and anything pinned that's waiting on you or has news comes first. Pinned projects are back, and expanding one still brings its chats into the list.
+  - Only threads with something going on (waiting on you, finished, working, unread, or an error) are full cards. Other open threads are slim one-line rows with their age, and a finished thread turns into one once you've opened it. Cards no longer show a Chat / Code label; a chat from a project shows the project's name instead.
+  - Settled threads are grouped under Today, Yesterday, Previous 7 days, Previous 30 days and Older instead of one Settled list. Each group folds on its own, and the newest one starts open.
+  - Settling a thread shows a short "Settled · Undo" message at the bottom of the sidebar.
+  - Projects, Artifacts, Scheduled and the other links sit in one row of icons, each with its name on hover, instead of folding under "Projects & tools".
+  - Open threads with nothing going on settle by themselves after a day. Change it to three days or off under Beta → Thread view → Auto-settle.
 
 ## [1.7.0] - 2026-10-31
 

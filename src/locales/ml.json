@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "ത്രെഡുകൾ"
   },
-  "threadSettled": {
-    "message": "ഒതുക്കിയവ ($1)"
-  },
-  "threadKindChat": {
-    "message": "ചാറ്റ്"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "റൊട്ടീൻ"
-  },
-  "threadKindCode": {
-    "message": "കോഡ്"
-  },
   "threadKindProject": {
     "message": "പ്രോജക്റ്റ്"
-  },
-  "threadKindOther": {
-    "message": "ത്രെഡ്"
   },
   "threadStatusWorking": {
     "message": "പ്രവർത്തിക്കുന്നു"
@@ -426,10 +408,7 @@
     "message": "ത്രെഡ് വ്യൂ"
   },
   "setThreadSidebarDesc": {
-    "message": "നിങ്ങളുടെ പുതിയ ചാറ്റുകൾ കാർഡുകളായും ബാക്കിയുള്ളവ ഒതുക്കിയവയായും തുടങ്ങുന്നു. ഒരു ത്രെഡിൽ പുതിയ ആക്റ്റിവിറ്റി ഉണ്ടാകുമ്പോൾ നിങ്ങൾ അത് ഒതുക്കുന്നതുവരെ അതൊരു കാർഡായി മാറുന്നു. Code-ലും പ്രവർത്തിക്കും."
-  },
-  "threadNavLabel": {
-    "message": "പ്രോജക്റ്റുകളും ടൂളുകളും"
+    "message": "പിൻ ചെയ്ത ത്രെഡുകൾ മുകളിൽ തുടരും, എന്തെങ്കിലും നടക്കുന്ന ത്രെഡുകൾ കാർഡുകളായി കാണിക്കും, ബാക്കിയുള്ളവ അവയുടെ തീയതിക്ക് കീഴിൽ ഒതുങ്ങും. Code-ലും പ്രവർത്തിക്കുന്നു."
   },
   "threadStatusPinned": {
     "message": "പിൻ ചെയ്തവ"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "ഒതുക്കുക"
+  },
+  "threadGroupToday": {
+    "message": "ഇന്ന്"
+  },
+  "threadGroupYesterday": {
+    "message": "ഇന്നലെ"
+  },
+  "threadGroupWeek": {
+    "message": "കഴിഞ്ഞ 7 ദിവസം"
+  },
+  "threadGroupMonth": {
+    "message": "കഴിഞ്ഞ 30 ദിവസം"
+  },
+  "threadGroupOlder": {
+    "message": "പഴയവ"
+  },
+  "threadShowAll": {
+    "message": "എല്ലാം കാണിക്കുക ($1)"
+  },
+  "threadShowLess": {
+    "message": "കുറച്ച് കാണിക്കുക"
+  },
+  "threadSettledToast": {
+    "message": "ഒതുക്കി"
+  },
+  "threadUndo": {
+    "message": "പഴയപടിയാക്കുക"
+  },
+  "setThreadAutoSettle": {
+    "message": "സ്വയം ഒതുക്കുക"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "ഒന്നും നടക്കാത്ത തുറന്ന ത്രെഡ് ഇത്രയും സമയത്തിന് ശേഷം സ്വയം ഒതുങ്ങും. പുതിയ ഏത് പ്രവർത്തനവും അതിനെ വീണ്ടും തുറക്കും."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 ദിവസത്തിന് ശേഷം"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 ദിവസത്തിന് ശേഷം"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard നിർത്തലാക്കുന്നു"

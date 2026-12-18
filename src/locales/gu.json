@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "થ્રેડ્સ"
   },
-  "threadSettled": {
-    "message": "થાળે પડેલા ($1)"
-  },
-  "threadKindChat": {
-    "message": "ચેટ"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "રૂટિન"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "પ્રોજેક્ટ"
-  },
-  "threadKindOther": {
-    "message": "થ્રેડ"
   },
   "threadStatusWorking": {
     "message": "કાર્યરત"
@@ -426,10 +408,7 @@
     "message": "થ્રેડ વ્યૂ"
   },
   "setThreadSidebarDesc": {
-    "message": "તમારી તાજેતરની ચેટ્સ કાર્ડ તરીકે અને બાકીની થાળે પડેલા તરીકે શરૂ થાય છે. જ્યારે કોઈ થ્રેડમાં નવી પ્રવૃત્તિ થાય ત્યારે તે કાર્ડ બને છે, જ્યાં સુધી તમે તેને થાળે પાડો નહીં. Code માં પણ કામ કરે છે."
-  },
-  "threadNavLabel": {
-    "message": "પ્રોજેક્ટ્સ અને ટૂલ્સ"
+    "message": "પિન કરેલા થ્રેડ ઉપર રહે છે, જેમાં કંઈક ચાલી રહ્યું હોય તે થ્રેડ કાર્ડ તરીકે દેખાય છે, અને બાકીના તેમની તારીખ હેઠળ થાળે પડે છે. Code માં પણ કામ કરે છે."
   },
   "threadStatusPinned": {
     "message": "પિન કરેલ"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "થાળે પાડો"
+  },
+  "threadGroupToday": {
+    "message": "આજે"
+  },
+  "threadGroupYesterday": {
+    "message": "ગઈકાલે"
+  },
+  "threadGroupWeek": {
+    "message": "છેલ્લા 7 દિવસ"
+  },
+  "threadGroupMonth": {
+    "message": "છેલ્લા 30 દિવસ"
+  },
+  "threadGroupOlder": {
+    "message": "જૂના"
+  },
+  "threadShowAll": {
+    "message": "બધા બતાવો ($1)"
+  },
+  "threadShowLess": {
+    "message": "ઓછા બતાવો"
+  },
+  "threadSettledToast": {
+    "message": "થાળે પડ્યો"
+  },
+  "threadUndo": {
+    "message": "પૂર્વવત્ કરો"
+  },
+  "setThreadAutoSettle": {
+    "message": "આપમેળે થાળે પાડો"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "કોઈ પ્રવૃત્તિ વિનાનો ખુલ્લો થ્રેડ આટલા સમય પછી આપમેળે થાળે પડે છે. કોઈ પણ નવી પ્રવૃત્તિ તેને ફરી ખોલે છે."
+  },
+  "setOptAfterOneDay": {
+    "message": "1 દિવસ પછી"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 દિવસ પછી"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard બંધ કરવામાં આવી રહ્યું છે"

@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "對話串"
   },
-  "threadSettled": {
-    "message": "已完成 ($1)"
-  },
-  "threadKindChat": {
-    "message": "對話"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "例行任務"
-  },
-  "threadKindCode": {
-    "message": "程式碼"
-  },
   "threadKindProject": {
     "message": "專案"
-  },
-  "threadKindOther": {
-    "message": "對話串"
   },
   "threadStatusWorking": {
     "message": "執行中"
@@ -426,10 +408,7 @@
     "message": "對話串檢視"
   },
   "setThreadSidebarDesc": {
-    "message": "最近的對話會以卡片顯示，其餘則收合為已完成。當對話串有新動態時會變成卡片，直到你將其標為完成。在 Code 中也適用。"
-  },
-  "threadNavLabel": {
-    "message": "專案與工具"
+    "message": "釘選的對話串會留在最上方，有動靜的對話串以卡片顯示，其餘則依日期歸入已完成。在 Code 中也適用。"
   },
   "threadStatusPinned": {
     "message": "已釘選"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "標為完成"
+  },
+  "threadGroupToday": {
+    "message": "今天"
+  },
+  "threadGroupYesterday": {
+    "message": "昨天"
+  },
+  "threadGroupWeek": {
+    "message": "過去 7 天"
+  },
+  "threadGroupMonth": {
+    "message": "過去 30 天"
+  },
+  "threadGroupOlder": {
+    "message": "更早"
+  },
+  "threadShowAll": {
+    "message": "全部顯示 ($1)"
+  },
+  "threadShowLess": {
+    "message": "收合"
+  },
+  "threadSettledToast": {
+    "message": "已標為完成"
+  },
+  "threadUndo": {
+    "message": "復原"
+  },
+  "setThreadAutoSettle": {
+    "message": "自動標為完成"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "沒有動靜的已開啟對話串會在這段時間後自動標為完成。有任何新動靜都會再次開啟。"
+  },
+  "setOptAfterOneDay": {
+    "message": "1 天後"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 天後"
   },
   "clipRetiringTitle": {
     "message": "提示詞剪貼簿即將停用"

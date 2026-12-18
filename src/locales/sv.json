@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Trådar"
   },
-  "threadSettled": {
-    "message": "Undanlagda ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chatt"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Rutin"
-  },
-  "threadKindCode": {
-    "message": "Kod"
-  },
   "threadKindProject": {
     "message": "Projekt"
-  },
-  "threadKindOther": {
-    "message": "Tråd"
   },
   "threadStatusWorking": {
     "message": "Arbetar"
@@ -426,10 +408,7 @@
     "message": "Trådvy"
   },
   "setThreadSidebarDesc": {
-    "message": "Dina senaste chattar visas först som kort och resten som undanlagda. En tråd blir ett kort vid ny aktivitet, tills du lägger undan den. Fungerar även i Code."
-  },
-  "threadNavLabel": {
-    "message": "Projekt & verktyg"
+    "message": "Fästa trådar ligger kvar överst, trådar där något händer visas som kort och resten läggs undan under sitt datum. Fungerar även i Code."
   },
   "threadStatusPinned": {
     "message": "Fäst"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Lägg undan"
+  },
+  "threadGroupToday": {
+    "message": "Idag"
+  },
+  "threadGroupYesterday": {
+    "message": "Igår"
+  },
+  "threadGroupWeek": {
+    "message": "Senaste 7 dagarna"
+  },
+  "threadGroupMonth": {
+    "message": "Senaste 30 dagarna"
+  },
+  "threadGroupOlder": {
+    "message": "Äldre"
+  },
+  "threadShowAll": {
+    "message": "Visa alla ($1)"
+  },
+  "threadShowLess": {
+    "message": "Visa färre"
+  },
+  "threadSettledToast": {
+    "message": "Undanlagd"
+  },
+  "threadUndo": {
+    "message": "Ångra"
+  },
+  "setThreadAutoSettle": {
+    "message": "Lägg undan automatiskt"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "En öppen tråd utan aktivitet läggs undan av sig själv efter så lång tid. Ny aktivitet öppnar den igen."
+  },
+  "setOptAfterOneDay": {
+    "message": "Efter 1 dag"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Efter 3 dagar"
   },
   "clipRetiringTitle": {
     "message": "Prompt-urklipp fasas ut"

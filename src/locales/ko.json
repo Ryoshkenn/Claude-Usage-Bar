@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "스레드"
   },
-  "threadSettled": {
-    "message": "완료됨 ($1)"
-  },
-  "threadKindChat": {
-    "message": "채팅"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "루틴"
-  },
-  "threadKindCode": {
-    "message": "코드"
-  },
   "threadKindProject": {
     "message": "프로젝트"
-  },
-  "threadKindOther": {
-    "message": "스레드"
   },
   "threadStatusWorking": {
     "message": "작업 중"
@@ -426,10 +408,7 @@
     "message": "스레드 보기"
   },
   "setThreadSidebarDesc": {
-    "message": "최근 대화는 카드로, 나머지는 완료됨 그룹으로 시작합니다. 스레드에 새 활동이 생기면 카드로 바뀌며, 완료로 처리할 때까지 유지됩니다. Code에서도 작동합니다."
-  },
-  "threadNavLabel": {
-    "message": "프로젝트 및 도구"
+    "message": "고정한 스레드는 맨 위에 남고, 진행 중인 일이 있는 스레드는 카드로 표시되며, 나머지는 날짜별로 완료 처리됩니다. Code에서도 작동합니다."
   },
   "threadStatusPinned": {
     "message": "고정됨"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "완료"
+  },
+  "threadGroupToday": {
+    "message": "오늘"
+  },
+  "threadGroupYesterday": {
+    "message": "어제"
+  },
+  "threadGroupWeek": {
+    "message": "지난 7일"
+  },
+  "threadGroupMonth": {
+    "message": "지난 30일"
+  },
+  "threadGroupOlder": {
+    "message": "이전"
+  },
+  "threadShowAll": {
+    "message": "모두 보기 ($1)"
+  },
+  "threadShowLess": {
+    "message": "간단히 보기"
+  },
+  "threadSettledToast": {
+    "message": "완료됨"
+  },
+  "threadUndo": {
+    "message": "실행 취소"
+  },
+  "setThreadAutoSettle": {
+    "message": "자동 완료"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "아무 활동이 없는 열린 스레드는 이 기간이 지나면 자동으로 완료됩니다. 새 활동이 생기면 다시 열립니다."
+  },
+  "setOptAfterOneDay": {
+    "message": "1일 후"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3일 후"
   },
   "clipRetiringTitle": {
     "message": "프롬프트 클립보드 지원이 종료됩니다"

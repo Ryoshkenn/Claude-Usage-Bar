@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Luồng chat"
   },
-  "threadSettled": {
-    "message": "Đã xếp gọn ($1)"
-  },
-  "threadKindChat": {
-    "message": "Trò chuyện"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Tác vụ định kỳ"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Dự án"
-  },
-  "threadKindOther": {
-    "message": "Luồng"
   },
   "threadStatusWorking": {
     "message": "Đang xử lý"
@@ -426,10 +408,7 @@
     "message": "Chế độ xem luồng"
   },
   "setThreadSidebarDesc": {
-    "message": "Các cuộc trò chuyện gần nhất sẽ hiển thị dưới dạng thẻ, còn lại được xếp gọn. Một luồng sẽ chuyển thành thẻ khi có hoạt động mới cho đến khi bạn xếp gọn. Hoạt động cả trong Code."
-  },
-  "threadNavLabel": {
-    "message": "Dự án & công cụ"
+    "message": "Luồng đã ghim nằm trên cùng, luồng đang có hoạt động hiển thị dạng thẻ, còn lại được xếp gọn theo ngày. Cũng dùng được trong Code."
   },
   "threadStatusPinned": {
     "message": "Đã ghim"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Xếp gọn"
+  },
+  "threadGroupToday": {
+    "message": "Hôm nay"
+  },
+  "threadGroupYesterday": {
+    "message": "Hôm qua"
+  },
+  "threadGroupWeek": {
+    "message": "7 ngày qua"
+  },
+  "threadGroupMonth": {
+    "message": "30 ngày qua"
+  },
+  "threadGroupOlder": {
+    "message": "Cũ hơn"
+  },
+  "threadShowAll": {
+    "message": "Hiện tất cả ($1)"
+  },
+  "threadShowLess": {
+    "message": "Thu gọn"
+  },
+  "threadSettledToast": {
+    "message": "Đã xếp gọn"
+  },
+  "threadUndo": {
+    "message": "Hoàn tác"
+  },
+  "setThreadAutoSettle": {
+    "message": "Tự xếp gọn"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Luồng đang mở mà không có hoạt động sẽ tự xếp gọn sau khoảng thời gian này. Mọi hoạt động mới sẽ mở lại luồng."
+  },
+  "setOptAfterOneDay": {
+    "message": "Sau 1 ngày"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Sau 3 ngày"
   },
   "clipRetiringTitle": {
     "message": "Bảng nhớ tạm câu lệnh sắp ngừng hoạt động"

@@ -57,11 +57,15 @@ export interface Settings {
   // banners any normal site and requires the optional all-sites host permission.
   // Covers both the 5-hour and weekly windows.
   resetBannerScope: ResetBannerScope;
-  // T3-style thread list in Claude's sidebar: threads with activity as cards,
-  // the rest folded under "Settled". Off by default — purely additive.
+  // T3-style thread list in Claude's sidebar: live threads as cards, quiet open
+  // ones as slim rows, the rest settled under date headers. Off by default —
+  // purely additive.
   threadSidebar: boolean;
   // Thread order: by last activity (a reply moves a thread up) or by creation.
   threadSidebarSort: ThreadSort;
+  // How long an open thread with nothing going on stays open before it's shown
+  // with the settled ones again.
+  threadAutoSettle: ThreadAutoSettle;
   // Beta (Settings → Beta). Beta features stay off until turned on there.
   // The weekly pace marker follows the learned week instead of a straight line.
   betaLearnedPace: boolean;
@@ -71,6 +75,8 @@ export interface Settings {
 }
 
 export type ThreadSort = "edited" | "created";
+
+export type ThreadAutoSettle = "off" | "1d" | "3d";
 
 export type ResetBannerScope = "off" | "claude" | "everywhere";
 

@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "थ्रेड"
   },
-  "threadSettled": {
-    "message": "निपटाए गए ($1)"
-  },
-  "threadKindChat": {
-    "message": "चैट"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "रूटीन"
-  },
-  "threadKindCode": {
-    "message": "कोड"
-  },
   "threadKindProject": {
     "message": "प्रोजेक्ट"
-  },
-  "threadKindOther": {
-    "message": "थ्रेड"
   },
   "threadStatusWorking": {
     "message": "चल रहा है"
@@ -426,10 +408,7 @@
     "message": "थ्रेड व्यू"
   },
   "setThreadSidebarDesc": {
-    "message": "आपकी नवीनतम चैट कार्ड के रूप में शुरू होती हैं और बाकी निपटाए गए के रूप में। नई गतिविधि होने पर कोई थ्रेड तब तक कार्ड बन जाता है, जब तक आप उसे निपटा नहीं देते। यह Code में भी काम करता है।"
-  },
-  "threadNavLabel": {
-    "message": "प्रोजेक्ट और टूल"
+    "message": "पिन किए गए थ्रेड ऊपर रहते हैं, जिन थ्रेड में कुछ चल रहा है वे कार्ड की तरह दिखते हैं, और बाकी अपनी तारीख के नीचे निपटा दिए जाते हैं। Code में भी काम करता है।"
   },
   "threadStatusPinned": {
     "message": "पिन किया गया"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "निपटाएँ"
+  },
+  "threadGroupToday": {
+    "message": "आज"
+  },
+  "threadGroupYesterday": {
+    "message": "कल"
+  },
+  "threadGroupWeek": {
+    "message": "पिछले 7 दिन"
+  },
+  "threadGroupMonth": {
+    "message": "पिछले 30 दिन"
+  },
+  "threadGroupOlder": {
+    "message": "पुराने"
+  },
+  "threadShowAll": {
+    "message": "सभी दिखाएँ ($1)"
+  },
+  "threadShowLess": {
+    "message": "कम दिखाएँ"
+  },
+  "threadSettledToast": {
+    "message": "निपटाया गया"
+  },
+  "threadUndo": {
+    "message": "पूर्ववत करें"
+  },
+  "setThreadAutoSettle": {
+    "message": "अपने-आप निपटाएँ"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "जिस खुले थ्रेड में कुछ नहीं हो रहा, वह इतने समय बाद अपने-आप निपट जाता है। कोई भी नई गतिविधि उसे फिर से खोल देती है।"
+  },
+  "setOptAfterOneDay": {
+    "message": "1 दिन बाद"
+  },
+  "setOptAfterThreeDays": {
+    "message": "3 दिन बाद"
   },
   "clipRetiringTitle": {
     "message": "Prompt Clipboard बंद किया जा रहा है"

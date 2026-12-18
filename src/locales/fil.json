@@ -386,26 +386,8 @@
   "threadsLabel": {
     "message": "Mga Thread"
   },
-  "threadSettled": {
-    "message": "Naitabi ($1)"
-  },
-  "threadKindChat": {
-    "message": "Chat"
-  },
-  "threadKindCowork": {
-    "message": "Cowork"
-  },
-  "threadKindRoutine": {
-    "message": "Routine"
-  },
-  "threadKindCode": {
-    "message": "Code"
-  },
   "threadKindProject": {
     "message": "Proyekto"
-  },
-  "threadKindOther": {
-    "message": "Thread"
   },
   "threadStatusWorking": {
     "message": "Gumagawa"
@@ -426,10 +408,7 @@
     "message": "View ng thread"
   },
   "setThreadSidebarDesc": {
-    "message": "Nagsisimula bilang mga card ang pinakabago mong mga chat at naitabi naman ang iba. Nagiging card ang isang thread kapag may bagong aktibidad, hanggang sa itabi mo ito. Gumagana rin sa Code."
-  },
-  "threadNavLabel": {
-    "message": "Mga proyekto at tool"
+    "message": "Nananatili sa itaas ang mga naka-pin na thread, lumalabas bilang card ang mga thread na may nangyayari, at naitatabi ang iba sa ilalim ng kanilang petsa. Gumagana rin sa Code."
   },
   "threadStatusPinned": {
     "message": "Naka-pin"
@@ -484,6 +463,45 @@
   },
   "threadSettle": {
     "message": "Itabi"
+  },
+  "threadGroupToday": {
+    "message": "Ngayon"
+  },
+  "threadGroupYesterday": {
+    "message": "Kahapon"
+  },
+  "threadGroupWeek": {
+    "message": "Nakaraang 7 araw"
+  },
+  "threadGroupMonth": {
+    "message": "Nakaraang 30 araw"
+  },
+  "threadGroupOlder": {
+    "message": "Mas luma"
+  },
+  "threadShowAll": {
+    "message": "Ipakita lahat ($1)"
+  },
+  "threadShowLess": {
+    "message": "Ipakita nang mas kaunti"
+  },
+  "threadSettledToast": {
+    "message": "Naitabi"
+  },
+  "threadUndo": {
+    "message": "I-undo"
+  },
+  "setThreadAutoSettle": {
+    "message": "Kusang itabi"
+  },
+  "setThreadAutoSettleDesc": {
+    "message": "Kusang naitatabi ang bukas na thread na walang nangyayari pagkalipas ng ganitong katagal. Bubuksan itong muli ng anumang bagong aktibidad."
+  },
+  "setOptAfterOneDay": {
+    "message": "Pagkalipas ng 1 araw"
+  },
+  "setOptAfterThreeDays": {
+    "message": "Pagkalipas ng 3 araw"
   },
   "clipRetiringTitle": {
     "message": "Ireretiro na ang Prompt Clipboard"
