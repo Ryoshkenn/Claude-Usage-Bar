@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "Di dalam obrolan, penanda di tepi kanan ini mewakili pesan Anda, dan yang menyala terang menunjukkan posisi Anda saat ini. Klik penanda mana saja untuk melompat ke sana."
   },
-  "tourCacheTitle": {
-    "message": "Timer cache"
-  },
-  "tourCacheBody": {
-    "message": "Setelah Claude membalas, cache prompt tetap aktif selama beberapa menit, sehingga pesan lanjutan memakai lebih sedikit kuota. Timer cache menghitung mundur waktunya di header obrolan."
-  },
-  "tourCacheAsk": {
-    "message": "Tampilkan timer cache?"
-  },
-  "tourUseIt": {
-    "message": "Gunakan"
-  },
   "tourThreadTitle": {
     "message": "Tampilan utas"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Saat chat melewati 250K token dan cache-nya kedaluwarsa, tombol Ringkas menyusun permintaan ringkasan serah terima untuk memulai chat baru."
   },
+  "setSecLegacy": {
+    "message": "Fitur lama"
+  },
+  "setLegacyClipboard": {
+    "message": "Papan Klip Prompt"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Menyimpan prompt yang dapat Anda tempel ke kolom tulis dari tombol ⌘ di samping bilah penggunaan."
+  },
   "compactButton": {
     "message": "Ringkas"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Ringkas percakapan ini menjadi serah terima singkat yang bisa saya tempel ke chat baru: tujuan, keputusan penting, keadaan saat ini, pertanyaan terbuka, dan kode atau fakta apa pun yang masih saya perlukan. Buat singkat."
+  },
+  "compactTitleUpdate": {
+    "message": "Mulailah dengan judul untuk obrolan baru di barisnya sendiri: obrolan ini bernama “$1”, jadi perbarui judul itu sesuai keadaan sekarang."
+  },
+  "compactTitleNew": {
+    "message": "Mulailah dengan judul singkat untuk obrolan baru di barisnya sendiri, berdasarkan keadaan sekarang."
   },
   "compactTooltip": {
     "message": "Cache sudah kedaluwarsa, jadi pesan berikutnya membaca ulang semua $1 token dengan harga penuh. Ini menyusun permintaan ringkasan serah terima untuk dibawa ke chat baru."

@@ -35,7 +35,6 @@ export interface Settings {
   showWheelLabel: boolean;
   contextDisplay: ContextDisplay;
   showPace: boolean;
-  showCacheTimer: boolean;
   // Marks on the right edge of a chat, one per message you sent, to jump between them.
   showMessageRail: boolean;
   paceSurplusFormat: PaceSurplusFormat;
@@ -51,7 +50,6 @@ export interface Settings {
   // The one-time "thread view is here" card for people who had Usage Bar
   // before it; the tour sets it too, since it covers the thread view.
   seenThreadViewIntro: boolean;
-  showClipboard: boolean;
   // Show a banner when a usage window rolls over. "off" disables it entirely,
   // "claude" only banners claude.ai tabs (no extra permission), "everywhere"
   // banners any normal site and requires the optional all-sites host permission.
@@ -72,6 +70,11 @@ export interface Settings {
   // A Compact chip beside the context ring once a chat is past 250K tokens and
   // its prompt cache has expired; it drafts a handoff-summary request.
   betaCompactButton: boolean;
+  // Legacy (Settings → Legacy): features on their way out, off until turned
+  // back on there. The prompt clipboard's ⌘ button beside the bar.
+  legacyPromptClipboard: boolean;
+  // The prompt-cache countdown in the chat header.
+  legacyCacheTimer: boolean;
 }
 
 export type ThreadSort = "edited" | "created";

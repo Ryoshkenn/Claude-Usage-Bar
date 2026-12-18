@@ -6,6 +6,7 @@ import {
   containsUnsafeConversationFields,
   getClaudeLanguage,
   getDailyModelHistory,
+  getPrompts,
   getStorage,
   getUsageHistory,
   isExtensionContextInvalidatedError,
@@ -84,7 +85,6 @@ describe("storage helpers", () => {
       showWheelLabel: false,
       contextDisplay: "ring",
       showPace: true,
-      showCacheTimer: false,
       showMessageRail: true,
       paceSurplusFormat: "percent",
       weeklyMetricsEnabled: true,
@@ -94,13 +94,14 @@ describe("storage helpers", () => {
       weeklyManualStartHour: 9,
       hasSeenTour: false,
       seenThreadViewIntro: false,
-      showClipboard: true,
       resetBannerScope: "claude",
       threadSidebar: false,
       threadSidebarSort: "edited",
       threadAutoSettle: "1d",
       betaLearnedPace: false,
       betaCompactButton: false,
+      legacyPromptClipboard: false,
+      legacyCacheTimer: false,
     });
     expect(state.dailyUsage.messagesUsed).toBe(0);
     expect(state.chatUsage.estimatedTokens).toBe(0);
@@ -115,6 +116,26 @@ describe("storage helpers", () => {
     expect(state.settings.ringTarget).toBe("context");
   });
 
+  it("moves the prompt clipboard to Legacy, off, even for people who had it on", async () => {
+    const saved = [{ id: "a", title: "Review", content: "Review this", createdAt: 1 }];
+    const adapter = createAdapter({ settings: { showClipboard: true }, prompts: saved });
+    const state = await getStorage(adapter);
+    expect(state.settings.legacyPromptClipboard).toBe(false);
+    expect("showClipboard" in state.settings).toBe(false);
+    // Writing settings drops the old field; saved prompts stay for anyone who
+    // turns the clipboard back on.
+    await updateSettings({ showBar: true }, adapter);
+    expect("showClipboard" in (adapter.data.settings as object)).toBe(false);
+    expect(await getPrompts(adapter)).toEqual(saved);
+  });
+
+  it("moves the cache timer to Legacy, off, even for people who had it on", async () => {
+    const adapter = createAdapter({ settings: { showCacheTimer: true } });
+    const state = await getStorage(adapter);
+    expect(state.settings.legacyCacheTimer).toBe(false);
+    expect("showCacheTimer" in state.settings).toBe(false);
+  });
+
   it("normalizes the ring to the context window indicator", async () => {
     const adapter = createAdapter({ settings: { ringTarget: "session", showWheelLabel: true } });
     const state = await getStorage(adapter);
@@ -122,11 +143,10 @@ describe("storage helpers", () => {
     expect(state.settings.showWheelLabel).toBe(false);
   });
 
-  it("honors stored bar, cache-timer and navigator toggles instead of forcing defaults", async () => {
-    const adapter = createAdapter({ settings: { showBar: false, showCacheTimer: true, showMessageRail: false } });
+  it("honors stored bar and navigator toggles instead of forcing defaults", async () => {
+    const adapter = createAdapter({ settings: { showBar: false, showMessageRail: false } });
     const state = await getStorage(adapter);
     expect(state.settings.showBar).toBe(false);
-    expect(state.settings.showCacheTimer).toBe(true);
     expect(state.settings.showMessageRail).toBe(false);
 
     const updated = await updateSettings({ showBar: false }, createAdapter());
@@ -210,7 +230,6 @@ describe("storage helpers", () => {
       showWheelLabel: false,
       contextDisplay: "ring",
       showPace: true,
-      showCacheTimer: false,
       showMessageRail: true,
       paceSurplusFormat: "percent",
       weeklyMetricsEnabled: true,
@@ -220,13 +239,14 @@ describe("storage helpers", () => {
       weeklyManualStartHour: 9,
       hasSeenTour: false,
       seenThreadViewIntro: false,
-      showClipboard: true,
       resetBannerScope: "claude",
       threadSidebar: false,
       threadSidebarSort: "edited",
       threadAutoSettle: "1d",
       betaLearnedPace: false,
       betaCompactButton: false,
+      legacyPromptClipboard: false,
+      legacyCacheTimer: false,
     });
     expect(adapter.data.settings).toEqual(settings);
   });

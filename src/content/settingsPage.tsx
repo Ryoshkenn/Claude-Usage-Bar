@@ -938,17 +938,6 @@ const SettingsPage = () => {
           />
         </Row>
         <Row
-          labelId={id("show-cache-timer")}
-          label={t("setSecCacheTimer", "Cache timer")}
-          description={t("setCacheTimerDesc", "Countdown in the chat header while the prompt cache is warm.")}
-        >
-          <Switch
-            labelledBy={id("show-cache-timer")}
-            checked={settings.showCacheTimer !== false}
-            onChange={(v) => update({ showCacheTimer: v })}
-          />
-        </Row>
-        <Row
           labelId={id("show-message-rail")}
           label={t("setMessageRail", "Message navigator")}
           description={t("setMessageRailDesc", "Marks on the right edge of a chat, one for each message you sent. Click one to jump to it.")}
@@ -1110,6 +1099,41 @@ const SettingsPage = () => {
               labelledBy={id("beta-compact")}
               checked={settings.betaCompactButton === true}
               onChange={(v) => update({ betaCompactButton: v })}
+            />
+          </Row>
+        </MetricGroup>
+      </Section>
+
+      <Section id="cub-section-legacy" title={t("setSecLegacy", "Legacy")}>
+        <MetricGroup>
+          <Row
+            labelId={id("legacy-clipboard")}
+            label={t("setLegacyClipboard", "Prompt Clipboard")}
+            description={`${t(
+              "setLegacyClipboardDesc",
+              "Saves prompts you can paste into the composer from a ⌘ button beside the usage bar.",
+            )} ${t("clipRetiringBody", "It will be removed in a future update.")}`}
+          >
+            <Switch
+              labelledBy={id("legacy-clipboard")}
+              checked={settings.legacyPromptClipboard === true}
+              onChange={(v) => update({ legacyPromptClipboard: v })}
+            />
+          </Row>
+        </MetricGroup>
+        <MetricGroup>
+          <Row
+            labelId={id("legacy-cache-timer")}
+            label={t("setSecCacheTimer", "Cache timer")}
+            description={`${t("setCacheTimerDesc", "Countdown in the chat header while the prompt cache is warm.")} ${t(
+              "clipRetiringBody",
+              "It will be removed in a future update.",
+            )}`}
+          >
+            <Switch
+              labelledBy={id("legacy-cache-timer")}
+              checked={settings.legacyCacheTimer === true}
+              onChange={(v) => update({ legacyCacheTimer: v })}
             />
           </Row>
         </MetricGroup>

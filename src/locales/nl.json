@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "In een chat staan deze streepjes aan de rechterkant voor jouw berichten, en het opgelichte streepje geeft aan waar je bent. Klik op een streepje om ernaartoe te springen."
   },
-  "tourCacheTitle": {
-    "message": "Cachetimer"
-  },
-  "tourCacheBody": {
-    "message": "Nadat Claude antwoordt, blijft je promptcache een paar minuten warm, zodat een vervolgvraag minder van je limiet kost. De cachetimer telt dit af boven in de chat."
-  },
-  "tourCacheAsk": {
-    "message": "Cachetimer tonen?"
-  },
-  "tourUseIt": {
-    "message": "Gebruiken"
-  },
   "tourThreadTitle": {
     "message": "Gespreksweergave"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Zodra een chat boven 250K tokens komt en de cache is verlopen, stelt een Compact-knop een verzoek op voor een overdrachtssamenvatting om een nieuwe chat mee te beginnen."
   },
+  "setSecLegacy": {
+    "message": "Oudere functies"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt-klembord"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Bewaart prompts die je via een ⌘-knop naast de gebruiksbalk in het invoerveld kunt plakken."
+  },
   "compactButton": {
     "message": "Compact"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Vat dit gesprek samen als een compacte overdracht die ik in een nieuwe chat kan plakken: het doel, belangrijke beslissingen, de huidige stand, open vragen en alle code of feiten die ik nog nodig heb. Houd het beknopt."
+  },
+  "compactTitleUpdate": {
+    "message": "Begin met een titel voor de nieuwe chat op een eigen regel: deze chat heet ‘$1’, dus werk die titel bij naar waar het nu staat."
+  },
+  "compactTitleNew": {
+    "message": "Begin met een korte titel voor de nieuwe chat op een eigen regel, op basis van waar het nu staat."
   },
   "compactTooltip": {
     "message": "De cache is verlopen, dus je volgende bericht leest alle $1 tokens opnieuw tegen de volle prijs. Dit stelt een verzoek op voor een overdrachtssamenvatting voor een nieuwe chat."

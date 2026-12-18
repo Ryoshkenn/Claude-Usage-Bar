@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "Trong cuộc trò chuyện, các vạch ở cạnh phải đại diện cho tin nhắn của bạn, và vạch sáng nhất là vị trí hiện tại. Nhấp vào bất kỳ vạch nào để chuyển đến tin nhắn đó."
   },
-  "tourCacheTitle": {
-    "message": "Bộ đếm bộ nhớ đệm"
-  },
-  "tourCacheBody": {
-    "message": "Sau khi Claude phản hồi, bộ nhớ đệm lời nhắc vẫn được giữ trong vài phút, giúp tin nhắn tiếp theo tốn ít hạn mức hơn. Bộ đếm bộ nhớ đệm sẽ đếm ngược thời gian này ngay trên đầu cuộc trò chuyện."
-  },
-  "tourCacheAsk": {
-    "message": "Hiển thị bộ đếm bộ nhớ đệm?"
-  },
-  "tourUseIt": {
-    "message": "Sử dụng"
-  },
   "tourThreadTitle": {
     "message": "Chế độ xem luồng"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Khi một cuộc trò chuyện vượt 250K token và bộ nhớ đệm đã hết hạn, nút Thu gọn sẽ soạn yêu cầu tóm tắt bàn giao để bắt đầu cuộc trò chuyện mới."
   },
+  "setSecLegacy": {
+    "message": "Tính năng cũ"
+  },
+  "setLegacyClipboard": {
+    "message": "Bảng nhớ tạm câu lệnh"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Lưu các câu lệnh để dán vào ô soạn thảo từ nút ⌘ cạnh thanh mức sử dụng."
+  },
   "compactButton": {
     "message": "Thu gọn"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Hãy tóm tắt cuộc trò chuyện này thành một bản bàn giao ngắn gọn để tôi dán vào cuộc trò chuyện mới: mục tiêu, các quyết định chính, tình trạng hiện tại, câu hỏi còn mở và mọi đoạn mã hay dữ kiện tôi vẫn cần. Giữ ngắn gọn."
+  },
+  "compactTitleUpdate": {
+    "message": "Bắt đầu bằng tiêu đề cho cuộc trò chuyện mới trên một dòng riêng: cuộc trò chuyện này tên là “$1”, hãy cập nhật tiêu đề đó theo tình hình hiện tại."
+  },
+  "compactTitleNew": {
+    "message": "Bắt đầu bằng một tiêu đề ngắn cho cuộc trò chuyện mới trên một dòng riêng, dựa trên tình hình hiện tại."
   },
   "compactTooltip": {
     "message": "Bộ nhớ đệm đã hết hạn nên tin nhắn tiếp theo sẽ đọc lại toàn bộ $1 token với giá đầy đủ. Thao tác này soạn yêu cầu tóm tắt bàn giao để mang sang cuộc trò chuyện mới."

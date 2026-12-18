@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "In una chat, questi indicatori sul bordo destro rappresentano i tuoi messaggi, e quello illuminato indica dove ti trovi. Fai clic su un indicatore per raggiungerlo."
   },
-  "tourCacheTitle": {
-    "message": "Timer della cache"
-  },
-  "tourCacheBody": {
-    "message": "Dopo la risposta di Claude, la cache del prompt resta attiva per alcuni minuti, così un messaggio successivo consuma meno del tuo limite. Il timer della cache mostra il conto alla rovescia nell'intestazione della chat."
-  },
-  "tourCacheAsk": {
-    "message": "Mostrare il timer della cache?"
-  },
-  "tourUseIt": {
-    "message": "Usalo"
-  },
   "tourThreadTitle": {
     "message": "Vista conversazioni"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Quando una chat supera i 250K token e la sua cache è scaduta, un pulsante Compatta prepara una richiesta di riepilogo di passaggio per iniziare una nuova chat."
   },
+  "setSecLegacy": {
+    "message": "Funzioni precedenti"
+  },
+  "setLegacyClipboard": {
+    "message": "Appunti dei prompt"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Salva prompt da incollare nel campo di scrittura tramite un pulsante ⌘ accanto alla barra di utilizzo."
+  },
   "compactButton": {
     "message": "Compatta"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Riassumi questa conversazione come un passaggio compatto da incollare in una nuova chat: l'obiettivo, le decisioni chiave, lo stato attuale, le domande aperte e qualsiasi codice o fatto che mi servirà ancora. Sii conciso."
+  },
+  "compactTitleUpdate": {
+    "message": "Inizia con un titolo per la nuova chat su una riga a sé: questa chat si chiama «$1», quindi aggiorna quel titolo in base a come stanno le cose ora."
+  },
+  "compactTitleNew": {
+    "message": "Inizia con un titolo breve per la nuova chat su una riga a sé, in base a come stanno le cose ora."
   },
   "compactTooltip": {
     "message": "La cache è scaduta, quindi il prossimo messaggio rileggerà tutti i $1 token a prezzo pieno. Questo prepara una richiesta di riepilogo di passaggio da portare in una nuova chat."

@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "Sa isang chat, kumakatawan sa mga mensahe mo ang mga markang ito sa kanang gilid, at ang maliwanag ay kung nasaan ka. I-click ang anumang marka para pumunta roon."
   },
-  "tourCacheTitle": {
-    "message": "Timer ng cache"
-  },
-  "tourCacheBody": {
-    "message": "Pagkatapos sumagot ng Claude, nananatiling handa ang prompt cache mo nang ilang minuto, kaya mas kaunti ang bawas sa limitasyon mo kapag nag-follow up ka. Binibilang iyon pababa ng timer ng cache sa header ng chat."
-  },
-  "tourCacheAsk": {
-    "message": "Ipakita ang timer ng cache?"
-  },
-  "tourUseIt": {
-    "message": "Gamitin ito"
-  },
   "tourThreadTitle": {
     "message": "View ng thread"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Kapag lumampas ang chat sa 250K token at nag-expire na ang cache nito, gagawa ang button na I-compact ng kahilingan para sa buod ng pagpapasa upang magsimula ng bagong chat."
   },
+  "setSecLegacy": {
+    "message": "Mga lumang feature"
+  },
+  "setLegacyClipboard": {
+    "message": "Prompt Clipboard"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Nagse-save ng mga prompt na maaari mong i-paste sa composer mula sa ⌘ button sa tabi ng usage bar."
+  },
   "compactButton": {
     "message": "I-compact"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Ibuod ang usapang ito bilang maikling pagpapasa na mai-paste ko sa bagong chat: ang layunin, mahahalagang desisyon, kasalukuyang kalagayan, mga bukas na tanong, at anumang code o impormasyong kakailanganin ko pa. Panatilihing maikli."
+  },
+  "compactTitleUpdate": {
+    "message": "Magsimula sa pamagat para sa bagong chat sa sarili nitong linya: “$1” ang pangalan ng chat na ito, kaya i-update ang pamagat na iyon ayon sa kasalukuyang kalagayan."
+  },
+  "compactTitleNew": {
+    "message": "Magsimula sa maikling pamagat para sa bagong chat sa sarili nitong linya, batay sa kasalukuyang kalagayan."
   },
   "compactTooltip": {
     "message": "Nag-expire na ang cache, kaya babasahin muli ng susunod mong mensahe ang lahat ng $1 token sa buong halaga. Gagawa ito ng kahilingan para sa buod ng pagpapasa na madadala mo sa bagong chat."

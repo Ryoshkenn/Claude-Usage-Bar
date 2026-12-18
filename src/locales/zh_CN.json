@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "在聊天中，右侧边缘的刻度代表你发送的消息，高亮刻度表示当前位置。点击任意刻度即可跳转。"
   },
-  "tourCacheTitle": {
-    "message": "缓存计时器"
-  },
-  "tourCacheBody": {
-    "message": "Claude 回复后，提示词缓存会保持几分钟有效，期间追问消耗的额度更少。聊天顶部的缓存计时器会显示剩余时间。"
-  },
-  "tourCacheAsk": {
-    "message": "显示缓存计时器？"
-  },
-  "tourUseIt": {
-    "message": "启用"
-  },
   "tourThreadTitle": {
     "message": "对话视图"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "当对话超过 250K 个 token 且缓存已过期时，压缩按钮会起草一份交接摘要请求，用来开启新对话。"
   },
+  "setSecLegacy": {
+    "message": "旧版功能"
+  },
+  "setLegacyClipboard": {
+    "message": "提示词剪贴板"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "通过用量条旁的 ⌘ 按钮保存提示词，以便粘贴到输入框。"
+  },
   "compactButton": {
     "message": "压缩"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "请把这段对话总结成一份简洁的交接说明，方便我粘贴到新对话中：目标、关键决定、当前状态、未解决的问题，以及我之后仍需要的代码或事实。请保持简洁。"
+  },
+  "compactTitleUpdate": {
+    "message": "先单独一行写出新对话的标题：这个对话叫“$1”，请根据当前进展更新这个标题。"
+  },
+  "compactTitleNew": {
+    "message": "先单独一行写出新对话的简短标题，依据当前进展。"
   },
   "compactTooltip": {
     "message": "缓存已过期，因此你的下一条消息会以全价重新读取全部 $1 个 token。这会起草一份交接摘要请求，供你带到新对话中。"

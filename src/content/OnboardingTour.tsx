@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react
 import { t } from "../shared/i18n";
 import { updateSettings } from "../shared/storage";
 import { closeSettingsOverlay, isSettingsOverlayOpen, openUsageBarSettings } from "./settingsPage";
-import { CacheTimerPreview, ThreadViewPreview } from "./tourPreviews";
+import { ThreadViewPreview } from "./tourPreviews";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -18,7 +18,6 @@ type StepId =
   | "usageBar"
   | "usageDetails"
   | "messageRail"
-  | "cacheTimer"
   | "threadView"
   | "settings"
   | "pacing"
@@ -27,7 +26,7 @@ type StepId =
 // A step that offers its feature: "No thanks" and a "Use it" button in place
 // of Next, each saving the choice and moving on.
 interface TourChoice {
-  setting: "showCacheTimer" | "threadSidebar";
+  setting: "threadSidebar";
   question: () => string;
   accept: () => string;
 }
@@ -103,23 +102,6 @@ const STEPS: TourStep[] = [
         "In a chat, these marks on the right edge stand for your messages, and the bright one is where you are. Click any mark to jump to it.",
       ),
     postNavDelay: 400,
-  },
-  {
-    id: "cacheTimer",
-    navigateTo: "/new",
-    selector: null,
-    title: () => t("tourCacheTitle", "Cache timer"),
-    body: () =>
-      t(
-        "tourCacheBody",
-        "After Claude replies, your prompt cache stays warm for a few minutes, so a follow-up costs less of your limit. The cache timer counts that down in the chat header.",
-      ),
-    width: 340,
-    choice: {
-      setting: "showCacheTimer",
-      question: () => t("tourCacheAsk", "Show the cache timer?"),
-      accept: () => t("tourUseIt", "Use it"),
-    },
   },
   {
     id: "threadView",
@@ -582,7 +564,6 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
           <div className="cub-tour-step-count">{t("tourStepCount", "$1 of $2", [step + 1, totalSteps])}</div>
           <div className="cub-tour-title">{title}</div>
           <p className="cub-tour-body">{current.body()}</p>
-          {current.id === "cacheTimer" && <CacheTimerPreview />}
           {current.id === "threadView" && <ThreadViewPreview />}
           {current.choice && <p className="cub-tour-question">{current.choice.question()}</p>}
           <div className="cub-tour-buttons">

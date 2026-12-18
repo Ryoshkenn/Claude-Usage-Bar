@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CacheTimer, ContentApp } from "../content/ContentApp";
+import { buildCompactPrompt, CacheTimer, ContentApp, currentChatTitle } from "../content/ContentApp";
 import type { ChatUsage, Settings } from "../shared/types";
 
 const settings: Settings = {
@@ -14,7 +14,6 @@ const settings: Settings = {
   showWheelLabel: false,
   contextDisplay: "text",
   showPace: true,
-  showCacheTimer: true,
   showMessageRail: true,
   paceSurplusFormat: "percent",
   weeklyMetricsEnabled: true,
@@ -24,13 +23,14 @@ const settings: Settings = {
   weeklyManualStartHour: 9,
   hasSeenTour: true,
   seenThreadViewIntro: true,
-  showClipboard: true,
   resetBannerScope: "claude",
   threadSidebar: false,
   threadSidebarSort: "edited",
   threadAutoSettle: "1d",
   betaLearnedPace: false,
   betaCompactButton: false,
+  legacyPromptClipboard: false,
+  legacyCacheTimer: false,
 };
 
 const hoverContext = () => {
@@ -51,6 +51,14 @@ afterEach(() => {
 });
 
 describe("ContentApp", () => {
+  it("leaves the prompt clipboard out unless it's turned back on under Legacy", () => {
+    const { unmount } = render(<ContentApp settings={settings} chatUsage={baseChatUsage} />);
+    expect(screen.queryByRole("button", { name: "Prompt clipboard" })).toBeNull();
+    unmount();
+    render(<ContentApp settings={{ ...settings, legacyPromptClipboard: true }} chatUsage={baseChatUsage} />);
+    expect(screen.getByRole("button", { name: "Prompt clipboard" })).toBeInTheDocument();
+  });
+
   it("opens the breakdown panel on hover even before a breakdown exists", () => {
     render(<ContentApp settings={settings} chatUsage={baseChatUsage} />);
 
@@ -287,6 +295,20 @@ describe("ContentApp", () => {
     expect(compact()).toBeNull();
     rerender(<ContentApp settings={settings} chatUsage={bigChat(Date.now() - 1_000)} />);
     expect(compact()).toBeNull();
+  });
+
+  it("asks Claude to update the chat's title for the new chat", () => {
+    const original = document.title;
+    document.title = "Oaxaca radish festival practice - Claude";
+    expect(currentChatTitle()).toBe("Oaxaca radish festival practice");
+    expect(buildCompactPrompt(currentChatTitle())).toMatch(
+      /Keep it concise\. Begin with a title for the new chat on its own line: this chat is called “Oaxaca radish festival practice”, so update that title/,
+    );
+    // No chat name (a new chat's tab just says Claude): ask for a fresh title.
+    document.title = "Claude";
+    expect(currentChatTitle()).toBeNull();
+    expect(buildCompactPrompt(null)).toMatch(/Begin with a short title for the new chat/);
+    document.title = original;
   });
 
   it("shows Compact when the cache lapses while the chat is open", () => {

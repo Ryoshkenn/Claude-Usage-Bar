@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "대화 오른쪽 끝의 눈금은 내가 보낸 메시지를 나타내며, 밝은 눈금이 현재 위치입니다. 눈금을 클릭해 해당 메시지로 바로 이동하세요."
   },
-  "tourCacheTitle": {
-    "message": "캐시 타이머"
-  },
-  "tourCacheBody": {
-    "message": "Claude가 답변한 뒤 몇 분 동안 프롬프트 캐시가 유지되어, 이어서 질문할 때 한도가 덜 소모됩니다. 캐시 타이머는 대화 상단에서 남은 시간을 보여줍니다."
-  },
-  "tourCacheAsk": {
-    "message": "캐시 타이머를 표시할까요?"
-  },
-  "tourUseIt": {
-    "message": "사용하기"
-  },
   "tourThreadTitle": {
     "message": "스레드 보기"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "채팅이 250K 토큰을 넘고 캐시가 만료되면, 압축 버튼이 새 채팅을 시작할 인계 요약 요청을 작성합니다."
   },
+  "setSecLegacy": {
+    "message": "레거시"
+  },
+  "setLegacyClipboard": {
+    "message": "프롬프트 클립보드"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "사용량 바 옆의 ⌘ 버튼으로 입력창에 붙여 넣을 프롬프트를 저장합니다."
+  },
   "compactButton": {
     "message": "압축"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "이 대화를 새 채팅에 붙여넣을 수 있는 간결한 인계 요약으로 정리해 줘: 목표, 주요 결정, 현재 상태, 남은 질문, 그리고 앞으로도 필요한 코드나 사실. 간결하게."
+  },
+  "compactTitleUpdate": {
+    "message": "새 채팅의 제목을 첫 줄에 따로 적어 주세요. 이 채팅의 이름은 “$1”이니, 지금 상황에 맞게 그 제목을 업데이트해 주세요."
+  },
+  "compactTitleNew": {
+    "message": "지금 상황에 맞는 새 채팅의 짧은 제목을 첫 줄에 따로 적어 주세요."
   },
   "compactTooltip": {
     "message": "캐시가 만료되어 다음 메시지는 $1 토큰 전체를 정가로 다시 읽습니다. 새 채팅으로 가져갈 인계 요약 요청을 작성합니다."

@@ -539,18 +539,6 @@
   "tourRailBody": {
     "message": "En un chat, estas marcas en el borde derecho representan tus mensajes, y la más brillante indica dónde estás. Haz clic en cualquier marca para ir a ese mensaje."
   },
-  "tourCacheTitle": {
-    "message": "Temporizador de caché"
-  },
-  "tourCacheBody": {
-    "message": "Después de que Claude responde, la caché de tu mensaje se mantiene activa unos minutos, por lo que continuar la conversación consume menos de tu límite. El temporizador de caché muestra esa cuenta regresiva en el encabezado del chat."
-  },
-  "tourCacheAsk": {
-    "message": "¿Mostrar el temporizador de caché?"
-  },
-  "tourUseIt": {
-    "message": "Usarlo"
-  },
   "tourThreadTitle": {
     "message": "Vista de conversaciones"
   },
@@ -659,6 +647,15 @@
   "setBetaCompactDesc": {
     "message": "Cuando un chat supera los 250K tokens y su caché ha caducado, un botón Compactar redacta una petición de resumen de traspaso para empezar un chat nuevo."
   },
+  "setSecLegacy": {
+    "message": "Funciones anteriores"
+  },
+  "setLegacyClipboard": {
+    "message": "Portapapeles de prompts"
+  },
+  "setLegacyClipboardDesc": {
+    "message": "Guarda prompts que puedes pegar en el editor desde un botón ⌘ junto a la barra de uso."
+  },
   "compactButton": {
     "message": "Compactar"
   },
@@ -667,6 +664,12 @@
   },
   "compactPrompt": {
     "message": "Resume esta conversación como un traspaso compacto que pueda pegar en un chat nuevo: el objetivo, las decisiones clave, el estado actual, las preguntas abiertas y cualquier código o dato que aún necesite. Sé conciso."
+  },
+  "compactTitleUpdate": {
+    "message": "Empieza con un título para el chat nuevo en su propia línea: este chat se llama «$1», así que actualiza ese título según cómo están las cosas ahora."
+  },
+  "compactTitleNew": {
+    "message": "Empieza con un título breve para el chat nuevo en su propia línea, según cómo están las cosas ahora."
   },
   "compactTooltip": {
     "message": "La caché ha caducado, así que tu próximo mensaje vuelve a leer los $1 tokens a precio completo. Esto redacta una petición de resumen de traspaso para llevar a un chat nuevo."

@@ -405,7 +405,7 @@ const removeCacheTimer = () => {
 };
 
 const renderCacheTimer = () => {
-  if (storageState && storageState.settings.showCacheTimer === false) {
+  if (storageState?.settings.legacyCacheTimer !== true) {
     removeCacheTimer();
     return;
   }
@@ -787,7 +787,7 @@ const render = () => {
         barMetric: "session" as const,
         // No conversation on /design, so context can't be estimated — hide the wheel.
         showWheel: false,
-        showClipboard: false,
+        legacyPromptClipboard: false,
         ringTarget: "hidden" as const,
       }
     : isTourRunning()
