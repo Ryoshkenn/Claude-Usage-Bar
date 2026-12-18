@@ -198,6 +198,16 @@ export interface WeeklyUsageMetrics {
   activeSlotBuckets: Record<string, number>;
   averageActiveHoursPerDay: number;
   confidence: WeeklyUsageConfidence;
+  // Learner v2 (all optional so older stored metrics still parse; they get
+  // rebuilt from history on the next sample). Numbers only, like everything else.
+  modelVersion?: 2;
+  // Weekly % actually consumed per local "day:hour" slot, spread over the time
+  // it was used in and decayed with a few weeks' half-life.
+  slotUsage?: Record<string, number>;
+  // The time slotUsage was last decayed to.
+  slotUsageAt?: number;
+  // Last observed weekly % of recently completed windows, oldest first.
+  weekTotals?: number[];
 }
 
 export interface WeeklyProjectionOptions {

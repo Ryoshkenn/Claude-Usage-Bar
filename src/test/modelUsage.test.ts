@@ -19,6 +19,7 @@ import {
   SEGMENT_COST_SMOOTHING,
   shrinkTowardPrior,
 } from "../shared/modelUsage";
+import { computeSessionProjection } from "../shared/usageProjection";
 
 const RESET_AT = Date.now() + 3 * 60 * 60_000;
 
@@ -184,6 +185,14 @@ describe("learnOpusEquivCostPerMessage", () => {
     const cost = learnOpusEquivCostPerMessage(history, RESET_AT);
     expect(cost).not.toBeNull();
     expect(cost as number).toBeCloseTo(2, 5);
+  });
+
+  it("counts messages that didn't tick the whole percent, instead of pricing each at 1%", () => {
+    const now = Date.now();
+    // Five Opus messages; the reported percent only ticked once (+1%) across them.
+    const used = [10, 10, 10, 11, 11, 11];
+    const history = used.map((p, i) => makeEntry(now - (6 - i) * 60_000, p, i, 1));
+    expect(learnOpusEquivCostPerMessage(history, RESET_AT)).toBeCloseTo(0.2, 5);
   });
 
   it("skips intervals lacking message count or model weight", () => {
@@ -423,5 +432,21 @@ describe("computeModelAwareSessionProjection", () => {
     const opusEta = opus?.etaMs ?? 0;
     const sonnetEta = sonnet?.etaMs ?? 0;
     expect(sonnetEta).toBeGreaterThanOrEqual(opusEta);
+  });
+
+  it("rescales the observed pace by the selected model's cost relative to the recent mix", () => {
+    const now = Date.now();
+    const history = [
+      makeEntry(now - 50 * 60_000, 10, 0, 1),
+      makeEntry(now - 30 * 60_000, 16, 4, 1),
+      makeEntry(now - 10 * 60_000, 22, 8, 1),
+    ];
+    const plain = computeSessionProjection(history, 22, RESET_AT, now);
+    const opus = computeModelAwareSessionProjection(history, 22, RESET_AT, "Opus 4.8", "off", now);
+    const sonnet = computeModelAwareSessionProjection(history, 22, RESET_AT, "Sonnet 4.6", "off", now);
+    // Same model as the history: same pace as the plain projection.
+    expect(opus?.drainRatePerHour).toBeCloseTo(plain.drainRatePerHour ?? 0, 5);
+    // Sonnet is 2.5x cheaper per message than Opus.
+    expect(sonnet?.drainRatePerHour).toBeCloseTo((plain.drainRatePerHour ?? 0) / 2.5, 5);
   });
 });

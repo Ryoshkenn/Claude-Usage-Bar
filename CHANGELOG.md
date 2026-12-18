@@ -24,6 +24,11 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Projects, Artifacts, Scheduled and the other links sit in one row of icons, each with its name on hover, instead of folding under "Projects & tools".
   - Open threads with nothing going on settle by themselves after a day. Change it to three days or off under Beta → Thread view → Auto-settle.
 - The Prompt Clipboard and the cache timer are off for everyone and have moved to a new Legacy section in Usage Bar settings, where they can be turned back on until they're removed. Saved prompts are kept. The tour no longer offers the cache timer.
+- Pace estimates are rebuilt on a new forecasting model and are much more accurate in testing against simulated usage.
+  - 5-hour window: the pace now counts the time you spend away (it used to skip it), so the estimate settles down while you're idle instead of warning that you'll run out. Readings in whole percents no longer get treated as sudden spikes, and the first minutes of a window lean on your usual pace from earlier windows.
+  - Messages left and the model-aware estimate no longer price every message as if it cost a full percent, so they stop undercounting cheap messages. Switching models rescales the current pace right away.
+  - Weekly window: the estimate learns how much of your weekly usage typically lands in each hour of the week, not just how often you send messages, and early in the week it leans on how your past weeks ended. It no longer takes the higher of two estimates, which made it consistently pessimistic.
+  - Weekly learning now builds up over time instead of being recalculated from the last 100 readings, which for frequent users never covered a full week, so learning never finished.
 
 ## [1.7.0] - 2026-10-31
 

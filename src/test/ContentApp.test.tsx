@@ -461,10 +461,11 @@ describe("ContentApp", () => {
       />,
     );
 
-    expect(screen.getByText(/empty Mon 7:00 PM/)).toBeInTheDocument();
+    // 50% gone by Monday afternoon: runs out within the day or overnight.
+    expect(screen.getByText(/^empty (Mon|Tue) \d{1,2}:\d{2}\s?[AP]M$/)).toHaveAttribute("data-kind", "bad");
   });
 
-  it("does not mark exactly 100 percent at reset as good", () => {
+  it("marks a projected weekly run-out as bad in active-hours mode", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-06-01T14:00:00"));
 
@@ -484,7 +485,7 @@ describe("ContentApp", () => {
     );
 
     expect(screen.queryByText("100% at reset")).not.toBeInTheDocument();
-    expect(screen.getByText("~45h active left")).toHaveAttribute("data-kind", "bad");
+    expect(screen.getByText(/^~\d+h active left$/)).toHaveAttribute("data-kind", "bad");
   });
 
   it("shows a bad percent-at-reset label for a depleted 5-hour session on first render", () => {
