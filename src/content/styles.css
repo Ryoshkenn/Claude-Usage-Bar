@@ -994,6 +994,243 @@ button.cub-ctx-percent[data-loading="true"] {
   background: rgb(40, 40, 38);
 }
 
+/* Narrow chat: when the rail would overlap the messages, the dashes shrink to
+   dots (and the hit areas narrow so they don't cover the text). Hovering the
+   rail opens them back into lines. messageRail.ts sets both classes. */
+#claude-user-message-rail.cub-message-rail--compact .cub-message-rail-marker,
+#claude-user-message-rail.cub-message-rail--compact .cub-message-rail-more {
+  width: 14px;
+  transition: width 160ms ease, opacity 0.16s;
+}
+
+#claude-user-message-rail.cub-message-rail--compact .cub-message-rail-marker::before {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+
+#claude-user-message-rail.cub-message-rail--compact .cub-message-rail-marker--active::before {
+  width: 6px;
+  height: 6px;
+}
+
+#claude-user-message-rail.cub-message-rail--compact .cub-message-rail-more {
+  justify-content: center;
+  padding: 0;
+}
+
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-marker,
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-more {
+  width: 36px;
+}
+
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-more {
+  justify-content: flex-end;
+  padding: 0 3px 0 0;
+}
+
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-marker::before {
+  width: 18px;
+  height: 3px;
+  border-radius: 999px;
+}
+
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-marker:hover::before {
+  width: 26px;
+}
+
+#claude-user-message-rail.cub-message-rail--compact.cub-message-rail--hovered .cub-message-rail-marker--active::before {
+  width: 34px;
+  height: 4px;
+}
+
+.cub-message-rail-marker::before {
+  transition: width 160ms ease, height 160ms ease, background 160ms ease, border-radius 160ms ease;
+}
+
+/* Long threads: only a window of dashes around the one you're reading. The
+   two at each end that have more beyond them fade out. */
+.cub-message-rail-marker--out {
+  display: none;
+}
+
+.cub-message-rail-marker--fade1:not(:hover):not(.cub-message-rail-marker--active) {
+  opacity: 0.3;
+}
+
+.cub-message-rail-marker--fade2:not(:hover):not(.cub-message-rail-marker--active) {
+  opacity: 0.55;
+}
+
+/* "More this way" arrows; they open the picker. Only shown on long threads,
+   and only at an end that has more beyond it. */
+.cub-message-rail-more {
+  display: none;
+}
+
+.cub-message-rail--windowed .cub-message-rail-more {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 16px;
+  width: 36px;
+  height: 16px;
+  padding: 0 3px 0 0;
+  border: none;
+  background: transparent;
+  color: rgba(195, 194, 184, 0.72);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.16s;
+}
+
+.cub-message-rail--windowed .cub-message-rail-more--none {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cub-message-rail-more:hover,
+.cub-message-rail-more:focus-visible {
+  color: rgb(255, 255, 255);
+}
+
+.cub-message-rail-more svg {
+  width: 12px;
+  height: 12px;
+}
+
+.cub-message-rail--light .cub-message-rail-more {
+  color: rgb(80 78 72 / 62%);
+}
+
+.cub-message-rail--light .cub-message-rail-more:hover,
+.cub-message-rail--light .cub-message-rail-more:focus-visible {
+  color: rgb(40, 40, 38);
+}
+
+/* Picker: every message as a faint hairline, magnified under the pointer. */
+#claude-user-message-rail.cub-message-rail--picking {
+  overflow: visible;
+}
+
+.cub-message-rail--picking > .cub-message-rail-marker,
+.cub-message-rail--picking > .cub-message-rail-more {
+  display: none !important;
+}
+
+.cub-message-rail-picker {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  cursor: pointer;
+  outline: none;
+  pointer-events: auto;
+  animation: cub-rail-picker-in 140ms ease-out;
+}
+
+/* A faint spine so the strip reads as one control. */
+.cub-message-rail-picker::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 2px;
+  width: 1px;
+  background: rgba(195, 194, 184, 0.14);
+}
+
+@keyframes cub-rail-picker-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.85);
+  }
+}
+
+.cub-message-rail-tick {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 8px;
+  height: 1px;
+  margin-top: -0.5px;
+  border-radius: 999px;
+  background: rgb(195, 194, 184);
+  opacity: 0.3;
+  pointer-events: none;
+  transition: width 90ms ease, opacity 90ms ease;
+}
+
+.cub-message-rail-tick--hover {
+  height: 2px;
+  margin-top: -1px;
+  background: rgb(236, 234, 225);
+}
+
+.cub-message-rail-tick--active {
+  width: 26px !important;
+  height: 3px;
+  margin-top: -1.5px;
+  background: rgb(255, 255, 255);
+  opacity: 1 !important;
+}
+
+.cub-message-rail-tip {
+  position: absolute;
+  right: 52px;
+  max-width: 280px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid rgb(255 255 255 / 10%);
+  background: rgb(48, 48, 46);
+  color: rgb(236, 234, 225);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 28%);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 0.12s;
+  pointer-events: none;
+}
+
+.cub-message-rail-tip--show {
+  opacity: 1;
+}
+
+.cub-message-rail--light .cub-message-rail-picker::after {
+  background: rgb(80 78 72 / 16%);
+}
+
+.cub-message-rail--light .cub-message-rail-tick {
+  background: rgb(80, 78, 72);
+}
+
+.cub-message-rail--light .cub-message-rail-tick--hover {
+  background: rgb(40, 40, 38);
+}
+
+.cub-message-rail--light .cub-message-rail-tick--active {
+  background: rgb(40, 40, 38);
+}
+
+.cub-message-rail--light .cub-message-rail-tip {
+  border-color: rgb(0 0 0 / 10%);
+  background: rgb(255, 255, 255);
+  color: rgb(40, 40, 38);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cub-message-rail-picker {
+    animation: none;
+  }
+  .cub-message-rail-tick {
+    transition: none;
+  }
+}
+
 /* ── Settings page (injected into claude.ai/settings/usage-bar) ──────────── */
 
 #cub-settings-panel {

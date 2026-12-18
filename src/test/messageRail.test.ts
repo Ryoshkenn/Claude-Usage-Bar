@@ -119,6 +119,120 @@ describe("message rail", () => {
     ]);
   });
 
+  const shownMarkers = (): HTMLElement[] =>
+    [...document.querySelectorAll<HTMLElement>(`${RAIL} .cub-message-rail-marker`)].filter(
+      (m) => !m.classList.contains("cub-message-rail-marker--out"),
+    );
+  const arrow = (dir: "up" | "down"): HTMLElement =>
+    document.querySelector<HTMLElement>(`${RAIL} .cub-message-rail-more--${dir}`)!;
+  const arrowShown = (dir: "up" | "down"): boolean =>
+    document.querySelector(RAIL)!.classList.contains("cub-message-rail--windowed") &&
+    !arrow(dir).classList.contains("cub-message-rail-more--none");
+
+  it("shows every dash and no arrows in a short thread", () => {
+    for (let i = 0; i < 15; i++) addUserMessage(`m${i}`);
+    tickMessageRail();
+    expect(shownMarkers()).toHaveLength(15);
+    expect(arrowShown("up")).toBe(false);
+    expect(arrowShown("down")).toBe(false);
+  });
+
+  it("shows only a window of dashes around the active one in a long thread, with arrows where there's more", () => {
+    for (let i = 0; i < 40; i++) addUserMessage(`m${i}`);
+    tickMessageRail();
+    // Every message still has a marker; only 11 are shown.
+    expect(markerCount()).toBe(40);
+    const shown = shownMarkers();
+    expect(shown).toHaveLength(11);
+    // jsdom puts message 4 nearest the middle of the viewport, so the window
+    // starts at the top: nothing above, more below.
+    expect(shown[0].title).toBe("m0");
+    expect(arrowShown("up")).toBe(false);
+    expect(arrowShown("down")).toBe(true);
+    // Arrows say only that there's more; no counts.
+    expect(arrow("down").textContent).toBe("");
+  });
+
+  it("opens a picker with every message from an arrow, and picks one from the keyboard", () => {
+    const els: HTMLElement[] = [];
+    for (let i = 0; i < 40; i++) els.push(addUserMessage(`m${i}`));
+    const scrolled: string[] = [];
+    els.forEach((el) => (el.scrollIntoView = () => scrolled.push(el.textContent ?? "")));
+    tickMessageRail();
+
+    arrow("down").click();
+    const ticks = document.querySelectorAll(`${RAIL} .cub-message-rail-tick`);
+    expect(ticks).toHaveLength(40);
+    expect(document.querySelector(RAIL)!.classList.contains("cub-message-rail--picking")).toBe(true);
+
+    // Starts on the message being read (m3); one down and Enter jumps to m4.
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    expect(document.querySelector(`${RAIL} .cub-message-rail-tip`)!.textContent).toBe("m4");
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+    expect(scrolled).toEqual(["m4"]);
+    expect(document.querySelector(`${RAIL} .cub-message-rail-picker`)).toBeNull();
+  });
+
+  it("closes the picker on Escape and goes back to the window", () => {
+    for (let i = 0; i < 40; i++) addUserMessage(`m${i}`);
+    tickMessageRail();
+    arrow("down").click();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(document.querySelector(`${RAIL} .cub-message-rail-picker`)).toBeNull();
+    expect(shownMarkers()).toHaveLength(11);
+  });
+
+  it("keeps a virtualized message's words for its label", () => {
+    const els: HTMLElement[] = [];
+    for (let i = 0; i < 20; i++) els.push(addUserMessage(`message number ${i}`));
+    tickMessageRail();
+    els[1].remove();
+    addUserMessage("a new one");
+    tickMessageRail();
+    expect(document.querySelectorAll<HTMLElement>(`${RAIL} .cub-message-rail-marker`)[1].title).toBe("message number 1");
+  });
+
+  // A chat scroller that ends at x=800 (an artifact panel fills the rest of a
+  // 1024px window), holding messages whose right edge is `messageRight`.
+  const chatBesidePanel = (messageRight: number): HTMLElement => {
+    const scroller = document.createElement("div");
+    scroller.style.overflowY = "auto";
+    Object.defineProperty(scroller, "scrollHeight", { value: 4000 });
+    Object.defineProperty(scroller, "clientHeight", { value: 600 });
+    scroller.getBoundingClientRect = () =>
+      ({ top: 60, bottom: 660, left: 0, right: 800, width: 800, height: 600, x: 0, y: 60, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(scroller);
+    for (let i = 0; i < 4; i++) {
+      const el = addUserMessage(`m${i}`);
+      const rect = el.getBoundingClientRect();
+      el.getBoundingClientRect = () =>
+        ({ ...rect.toJSON(), top: rect.top, height: 50, bottom: rect.bottom, left: messageRight - 300, right: messageRight, width: 300 }) as DOMRect;
+      scroller.appendChild(el);
+    }
+    return scroller;
+  };
+  const rail = (): HTMLElement => document.querySelector<HTMLElement>(RAIL)!;
+
+  it("sits over the chat, not the panel beside it", () => {
+    vi.stubGlobal("innerWidth", 1024);
+    vi.stubGlobal("innerHeight", 768);
+    chatBesidePanel(600);
+    tickMessageRail();
+    // 1024 − 800 to the chat's edge, plus the usual 20px inset.
+    expect(rail().style.right).toBe("244px");
+    expect(rail().style.top).toBe("360px");
+    expect(rail().classList.contains("cub-message-rail--compact")).toBe(false);
+  });
+
+  it("turns the dashes into dots when they'd overlap the messages", () => {
+    vi.stubGlobal("innerWidth", 1024);
+    vi.stubGlobal("innerHeight", 768);
+    // The rail's left edge would be at 1024 − 244 − 36 = 744; messages reach 760.
+    chatBesidePanel(760);
+    tickMessageRail();
+    expect(rail().classList.contains("cub-message-rail--compact")).toBe(true);
+  });
+
   it("goes away when switched off", () => {
     addUserMessage("a");
     addUserMessage("b");

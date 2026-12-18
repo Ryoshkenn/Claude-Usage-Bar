@@ -13,6 +13,8 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
 
 ### Changed
 - The thread view switch moved from Sidebar to Beta. The tour and the one-time card still offer it.
+- The message navigator stays short in long chats. Past 15 messages it shows the 11 around the one you're reading, with an arrow at each end that has more. Clicking an arrow opens a compact strip of every message that magnifies under the pointer and previews each one's opening words, so you can jump anywhere in the chat.
+- The message navigator stays over the chat when an artifact or document is open beside it, and follows the chat's edge as that panel is opened, closed or resized. Where the chat is too narrow for the dashes to clear the text, they shrink to dots that open back into dashes when you point at them.
 
 ## [1.7.0] - 2026-10-31
 
