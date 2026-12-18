@@ -1,6 +1,6 @@
 import type { ThinkingLevel, UsageLogEntry, UsageProjection } from "./types";
 import type { ImageTier } from "./imageTokens";
-import { projectUsageDepletion, trimForecastEntries } from "./usageProjection";
+import { computeSessionBurnRate, projectUsageDepletion, trimForecastEntries } from "./usageProjection";
 
 // Usage weight per model family, expressed as "messages obtainable per unit of
 // 5-hour budget, relative to Opus". Opus is the baseline (1). Derived from
@@ -195,12 +195,14 @@ const getMatchingSessionHistory = (history: UsageLogEntry[], resetAt: number): U
       Math.abs(e.sessionResetsAt - resetAt) <= RESET_TOLERANCE_MS,
   );
 
-// Learn the Opus-equivalent budget cost (%) of a single message from history.
-// Each usable interval contributes observedCost = deltaPercent / deltaMessages,
-// normalized to Opus-equivalent by multiplying by the active model's weight
-// (cheaper models consume less, so their observed cost is scaled back up).
-// Intervals missing message-count or model data — and those crossing a window or
-// day boundary (non-positive deltas) — are skipped. Returns null when nothing usable.
+// Learn the Opus-equivalent budget cost (%) of a single message from history:
+// recency-weighted Σ(Δ% × model weight) / Σ Δmessages. A ratio of sums, not a mean
+// of per-interval ratios: usage is reported in whole percents, so most single
+// messages show +0% and an occasional one +1%. Averaging only the +1% intervals
+// (as dividing per interval and skipping zeros does) prices every message at a
+// full percent; pooling counts the free-looking ones too. Intervals missing
+// message-count or model data, and those crossing a window or day boundary
+// (negative deltas), are skipped. Returns null when nothing usable.
 export const learnOpusEquivCostPerMessage = (
   history: UsageLogEntry[],
   sessionResetsAt: number,
@@ -227,17 +229,17 @@ export const learnOpusEquivCostPerMessage = (
     const deltaMessages = (curr.cumulativeMessageCount ?? 0) - (prev.cumulativeMessageCount ?? 0);
     const modelWeight = curr.modelWeight ?? 1;
 
-    if (deltaPercent <= 0 || deltaMessages <= 0 || modelWeight <= 0) {
+    if (deltaPercent < 0 || deltaMessages <= 0 || modelWeight <= 0) {
       continue;
     }
 
-    const opusEquivCost = (deltaPercent / deltaMessages) * modelWeight;
     const recency = i + 1;
-    weightedSum += opusEquivCost * recency;
-    totalWeight += recency;
+    weightedSum += deltaPercent * modelWeight * recency;
+    totalWeight += deltaMessages * recency;
   }
 
-  return totalWeight > 0 ? weightedSum / totalWeight : null;
+  // All-zero changes mean we've seen messages but not yet a tick: no estimate.
+  return totalWeight > 0 && weightedSum > 0 ? weightedSum / totalWeight : null;
 };
 
 // Recency-weighted *directly observed* budget cost (%) of one message in a single
@@ -279,17 +281,18 @@ export const learnSegmentCostPerMessage = (
 
     const deltaPercent = (curr.sessionUsedPercent ?? 0) - (prev.sessionUsedPercent ?? 0);
     const deltaMessages = (curr.cumulativeMessageCount ?? 0) - (prev.cumulativeMessageCount ?? 0);
-    if (deltaPercent <= 0 || deltaMessages <= 0) {
+    if (deltaPercent < 0 || deltaMessages <= 0) {
       continue;
     }
 
+    // Ratio of sums, as in learnOpusEquivCostPerMessage.
     const recency = i + 1;
-    weightedSum += (deltaPercent / deltaMessages) * recency;
-    totalWeight += recency;
+    weightedSum += deltaPercent * recency;
+    totalWeight += deltaMessages * recency;
     count += 1;
   }
 
-  return totalWeight > 0 ? { cost: weightedSum / totalWeight, count } : null;
+  return totalWeight > 0 && weightedSum > 0 ? { cost: weightedSum / totalWeight, count } : null;
 };
 
 // Blend a directly-observed segment cost with the multiplier-derived prior,
@@ -351,9 +354,11 @@ export const estimateMessagesPerHour = (
       continue;
     }
 
+    // Messages over hours, pooled: averaging 1/gap per interval would let two
+    // messages a few seconds apart read as hundreds an hour.
     const recency = i + 1;
-    weightedSum += (deltaMessages / deltaHours) * recency;
-    totalWeight += recency;
+    weightedSum += deltaMessages * recency;
+    totalWeight += deltaHours * recency;
   }
 
   return totalWeight > 0 ? weightedSum / totalWeight : null;
@@ -407,11 +412,39 @@ export const computeSessionMessagesLeft = (
   });
 };
 
-// Model-aware session depletion projection. Reconstructs the projected drain rate
-// from learned cadence (messages/hour) and per-message cost at the *currently*
-// selected model, so switching to a cheaper model lengthens the projection.
-// Returns null when there isn't enough data — callers fall back to the blended
-// drain-rate projection in computeSessionProjection.
+// Relative per-message cost of the models you've actually been sending with in
+// this window, recency-weighted by messages: Σ w·Δmsg·(1/weight) / Σ w·Δmsg.
+// Null without message-count + model data.
+const recentModelCostMix = (history: UsageLogEntry[], sessionResetsAt: number, now: number): number | null => {
+  const entries = getMatchingSessionHistory(history, sessionResetsAt)
+    .filter((e) => typeof e.cumulativeMessageCount === "number" && typeof e.modelWeight === "number")
+    .sort((a, b) => a.capturedAt - b.capturedAt);
+  let cost = 0;
+  let messages = 0;
+  for (let i = 0; i < entries.length - 1; i++) {
+    const prev = entries[i];
+    const curr = entries[i + 1];
+    const deltaMessages = (curr.cumulativeMessageCount ?? 0) - (prev.cumulativeMessageCount ?? 0);
+    const weight = curr.modelWeight ?? 0;
+    if (deltaMessages <= 0 || weight <= 0) continue;
+    const recency = Math.exp(-Math.max(0, now - curr.capturedAt) / MODEL_MIX_DECAY_MS);
+    cost += (recency * deltaMessages) / weight;
+    messages += recency * deltaMessages;
+  }
+  return messages > 0 ? cost / messages : null;
+};
+
+const MODEL_MIX_DECAY_MS = 75 * 60_000;
+// A model switch can change the pace a lot (Haiku is 10× cheaper than Opus),
+// but a single sample of the mix shouldn't move it by more than this.
+const MAX_MODEL_RATE_FACTOR = 4;
+
+// Model-aware session depletion projection. Takes the decayed all-surface burn
+// rate (computeSessionBurnRate) and rescales it by how expensive the currently
+// selected model + thinking level is compared with the mix you've been sending
+// with recently, so switching to a cheaper model lengthens the projection right
+// away. Returns null without per-message model data — callers fall back to the
+// plain projection in computeSessionProjection.
 export const computeModelAwareSessionProjection = (
   history: UsageLogEntry[],
   sessionUsedPercent: number,
@@ -427,21 +460,18 @@ export const computeModelAwareSessionProjection = (
     return null;
   }
 
-  const cadence = estimateMessagesPerHour(history, sessionResetsAt);
-  const opusCostPerMessage = learnOpusEquivCostPerMessage(history, sessionResetsAt);
-
-  if (cadence === null || opusCostPerMessage === null) {
+  const mix = recentModelCostMix(history, sessionResetsAt, now);
+  const rate = computeSessionBurnRate(history, sessionUsedPercent, sessionResetsAt, now);
+  const effectiveWeight = getEffectiveModelWeight(modelLabel, thinkingLevel);
+  if (mix === null || rate === null || !(mix > 0) || !(effectiveWeight > 0)) {
     return null;
   }
 
-  const costPerMessage = resolveCostPerMessage(
-    history,
-    sessionResetsAt,
-    opusCostPerMessage,
-    modelLabel,
-    thinkingLevel,
+  const factor = Math.max(
+    1 / MAX_MODEL_RATE_FACTOR,
+    Math.min(MAX_MODEL_RATE_FACTOR, 1 / effectiveWeight / mix),
   );
-  const projectedDrainRatePerHour = cadence * costPerMessage;
+  const projectedDrainRatePerHour = rate * factor;
 
   if (projectedDrainRatePerHour <= 0) {
     return null;

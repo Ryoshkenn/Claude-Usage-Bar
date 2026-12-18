@@ -8,8 +8,10 @@ import {
   buildWeeklyUsageMetrics,
   computeSessionProjection,
   computeWeeklyProjection,
-  computeWeightedDrainRate,
+  accumulateDecayedBurn,
+  foldWeeklySample,
   getMatchingWindowHistory,
+  learnSessionPriorRate,
   projectUsageDepletion,
   trimForecastEntries,
 } from "../shared/usageProjection";
@@ -63,43 +65,50 @@ describe("trimForecastEntries", () => {
   });
 });
 
-describe("computeWeightedDrainRate", () => {
-  it("returns null for fewer than 2 entries", () => {
-    expect(computeWeightedDrainRate([])).toBeNull();
-    expect(computeWeightedDrainRate([makeEntry(1, 10)])).toBeNull();
-  });
+describe("accumulateDecayedBurn", () => {
+  const HOUR = 60 * 60_000;
+  const NO_DECAY = 1e15;
+  const rate = (e: { percent: number; hours: number }) => e.percent / e.hours;
 
-  it("weights newer intervals more heavily", () => {
-    const base = Date.now();
-    const slow = makeEntry(base, 10);
-    const mid = makeEntry(base + 60 * 60_000, 15);
-    const fast = makeEntry(base + 2 * 60 * 60_000, 30);
-
-    const rate = computeWeightedDrainRate([slow, mid, fast]);
-    expect(rate).not.toBeNull();
-
-    // Interval 0: (base → mid): 5%/h, weight 1
-    // Interval 1: (mid → fast): 15%/h, weight 2
-    // weighted = (5*1 + 15*2) / 3 = 35/3 ≈ 11.67
-    expect(rate).toBeCloseTo(35 / 3, 1);
-  });
-
-  it("skips intervals with zero or negative delta percent", () => {
-    const base = Date.now();
-    const entries = [
-      makeEntry(base, 30),
-      makeEntry(base + 60 * 60_000, 20),
-      makeEntry(base + 2 * 60 * 60_000, 40),
+  it("counts idle time as hours of zero burn instead of skipping it", () => {
+    // 10% in the first hour, nothing in the second: 5%/h overall, not 10%/h.
+    const points = [
+      { t: 0, p: 0 },
+      { t: HOUR, p: 10 },
+      { t: 2 * HOUR, p: 10 },
     ];
-    const rate = computeWeightedDrainRate(entries);
-    // Interval 0: delta=-10 (skipped), Interval 1: delta=+20/1h, weight 2
-    expect(rate).toBeCloseTo(20, 1);
+    expect(rate(accumulateDecayedBurn(points, 2 * HOUR, NO_DECAY))).toBeCloseTo(5, 5);
   });
 
-  it("returns null when all intervals have non-positive delta", () => {
-    const base = Date.now();
-    const entries = [makeEntry(base, 50), makeEntry(base + 60 * 60_000, 40)];
-    expect(computeWeightedDrainRate(entries)).toBeNull();
+  it("pools a whole-percent tick with the readings around it instead of reading it as a spike", () => {
+    // Steady 6%/h, but readings are whole percents taken every ~10 minutes,
+    // so the curve shows a 1% step every ~10 min and some intervals with none.
+    const points = [];
+    for (let i = 0; i <= 12; i++) points.push({ t: i * 10 * 60_000 + (i % 3) * 60_000, p: Math.floor(i * 1) });
+    const estimate = rate(accumulateDecayedBurn(points, 2 * HOUR, NO_DECAY));
+    expect(estimate).toBeGreaterThan(5);
+    expect(estimate).toBeLessThan(7);
+  });
+
+  it("weights recent intervals more", () => {
+    const points = [
+      { t: 0, p: 0 },
+      { t: HOUR, p: 20 },
+      { t: 2 * HOUR, p: 22 },
+    ];
+    const decayed = rate(accumulateDecayedBurn(points, 2 * HOUR, 30 * 60_000));
+    expect(decayed).toBeLessThan(11);
+    expect(decayed).toBeGreaterThan(2);
+    expect(decayed).toBeLessThan(rate(accumulateDecayedBurn(points, 2 * HOUR, NO_DECAY)));
+  });
+
+  it("ignores drops", () => {
+    const points = [
+      { t: 0, p: 30 },
+      { t: HOUR, p: 20 },
+      { t: 2 * HOUR, p: 40 },
+    ];
+    expect(rate(accumulateDecayedBurn(points, 2 * HOUR, NO_DECAY))).toBeCloseTo(20, 5);
   });
 });
 
@@ -123,9 +132,45 @@ describe("computeSessionProjection — insufficient data fallback", () => {
 
     const result = computeSessionProjection([], 80, resetAt, now);
 
+    // 80% over the first 3 hours is ~26.7%/h, steadied slightly by the prior.
     expect(result.status).toBe("projected_empty");
-    expect(result.etaMs).toBe(now + 45 * 60_000);
-    expect(result.drainRatePerHour).toBeCloseTo(80 / 3, 5);
+    expect(result.drainRatePerHour).toBeGreaterThan(22);
+    expect(result.drainRatePerHour).toBeLessThan(80 / 3 + 0.01);
+    expect(result.etaMs! - now).toBeGreaterThan(40 * 60_000);
+    expect(result.etaMs! - now).toBeLessThan(60 * 60_000);
+  });
+
+  it("relaxes the pace while you're away instead of assuming you never stopped", () => {
+    const resetAt = Date.now() + 2 * 60 * 60_000;
+    const windowStart = resetAt - SESSION_WINDOW_MS;
+    // 60% in a busy first hour, then nothing.
+    const history: UsageLogEntry[] = [10, 20, 30, 40, 50, 60].map((p, i) =>
+      makeEntry(windowStart + (i + 1) * 10 * 60_000, p, resetAt),
+    );
+    const rightAfter = computeSessionProjection(history, 60, resetAt, windowStart + 65 * 60_000);
+    const twoHoursLater = computeSessionProjection(history, 60, resetAt, windowStart + 3 * 60 * 60_000);
+
+    expect(rightAfter.status).toBe("projected_empty");
+    expect(twoHoursLater.status).toBe("lasting_to_reset");
+    expect(twoHoursLater.drainRatePerHour!).toBeLessThan(rightAfter.drainRatePerHour! / 3);
+  });
+
+  it("steadies the first minutes of a window with your usual pace from earlier windows", () => {
+    const resetAt = Date.now() + 4.9 * 60 * 60_000;
+    const windowStart = resetAt - SESSION_WINDOW_MS;
+    const now = windowStart + 6 * 60_000;
+    // Earlier windows each ended around 20% after 4 hours: ~5%/h.
+    const earlier: UsageLogEntry[] = [1, 2, 3].map((k) => {
+      const oldReset = resetAt - k * 6 * 60 * 60_000;
+      return makeEntry(oldReset - SESSION_WINDOW_MS + 4 * 60 * 60_000, 20, oldReset);
+    });
+    expect(learnSessionPriorRate(earlier, resetAt)).toBeCloseTo(5, 5);
+
+    const calm = computeSessionProjection(earlier, 2, resetAt, now);
+    const noPrior = computeSessionProjection([], 2, resetAt, now);
+    // 2% in 6 minutes would be 20%/h raw; the calmer history pulls it well below.
+    expect(calm.drainRatePerHour!).toBeLessThan(noPrior.drainRatePerHour!);
+    expect(calm.drainRatePerHour!).toBeLessThan(12);
   });
 });
 
@@ -202,14 +247,17 @@ describe("storage retention cap", () => {
   });
 });
 
-describe("weekly smart metrics", () => {
+describe("weekly learner", () => {
+  const HOUR = 60 * 60_000;
+  const DAY = 24 * HOUR;
+
   it("marks weekly confidence as learning until a week of samples exists", () => {
     const base = new Date("2026-05-18T16:00:00.000Z").getTime();
     const resetAt = new Date("2026-05-25T00:00:00.000Z").getTime();
     const history: UsageLogEntry[] = [
       { capturedAt: base, weeklyUsedPercent: 4, weeklyResetsAt: resetAt },
-      { capturedAt: base + 2 * 60 * 60_000, weeklyUsedPercent: 8, weeklyResetsAt: resetAt },
-      { capturedAt: base + 26 * 60 * 60_000, weeklyUsedPercent: 16, weeklyResetsAt: resetAt },
+      { capturedAt: base + 2 * HOUR, weeklyUsedPercent: 8, weeklyResetsAt: resetAt },
+      { capturedAt: base + 26 * HOUR, weeklyUsedPercent: 16, weeklyResetsAt: resetAt },
     ];
 
     const metrics = buildWeeklyUsageMetrics(history);
@@ -217,143 +265,165 @@ describe("weekly smart metrics", () => {
     expect(metrics.confidence).toBe("learning");
     expect(metrics.sampleCount).toBe(3);
     expect(metrics.averageActiveHoursPerDay).toBeGreaterThan(0);
+    expect(metrics.modelVersion).toBe(2);
   });
 
-  it("uses learned active hours instead of assuming all 168 weekly hours are usable", () => {
-    const now = new Date("2026-05-21T16:00:00.000Z").getTime();
-    const resetAt = new Date("2026-05-25T00:00:00.000Z").getTime();
-    const base = now - 7 * 24 * 60 * 60_000;
-    const history: UsageLogEntry[] = Array.from({ length: 8 }, (_, index) => ({
-      capturedAt: base + index * 24 * 60 * 60_000,
-      weeklyUsedPercent: index * 12,
+  it("keeps learning past the history cap instead of forgetting older weeks", () => {
+    // A heavy user: 300 samples over 10 days — far more than the 100 history keeps.
+    const start = new Date(2026, 5, 1, 0, 0).getTime();
+    let metrics = buildWeeklyUsageMetrics([]);
+    let prev: UsageLogEntry | undefined;
+    for (let i = 0; i < 300; i++) {
+      const capturedAt = start + i * (10 * DAY) / 300;
+      const resetAt = capturedAt < start + 7 * DAY ? start + 7 * DAY : start + 14 * DAY;
+      const entry = { capturedAt, weeklyUsedPercent: Math.floor((i % 210) / 3), weeklyResetsAt: resetAt };
+      metrics = foldWeeklySample(metrics, prev, entry);
+      prev = entry;
+    }
+    expect(metrics.sampleCount).toBe(300);
+    expect(metrics.confidence).toBe("ready");
+    // The week that rolled over is remembered as a completed total.
+    expect(metrics.weekTotals?.length).toBe(1);
+  });
+
+  it("learns when in the week your usage rises, by how much it rose", () => {
+    // Eight evenings, 19:00–21:00, each rising 12% in 30-minute readings.
+    const start = new Date(2026, 5, 1, 0, 0).getTime();
+    const history: UsageLogEntry[] = [];
+    let used = 0;
+    for (let day = 0; day < 8; day++) {
+      const resetAt = day < 7 ? start + 7 * DAY : start + 14 * DAY;
+      if (day === 7) used = 0;
+      for (let step = 0; step <= 4; step++) {
+        if (step > 0) used += 3;
+        history.push({ capturedAt: start + day * DAY + 19 * HOUR + step * 30 * 60_000, weeklyUsedPercent: used, weeklyResetsAt: resetAt });
+      }
+    }
+    const metrics = buildWeeklyUsageMetrics(history);
+    const usage = metrics.slotUsage ?? {};
+    const total = Object.values(usage).reduce((a, b) => a + b, 0);
+    const evening = Object.entries(usage)
+      .filter(([key]) => ["19", "20"].includes(key.split(":")[1]))
+      .reduce((a, [, v]) => a + v, 0);
+    // Daytime gaps between evenings are long and spread thin; evenings dominate.
+    expect(evening / total).toBeGreaterThan(0.7);
+    expect(metrics.confidence).toBe("ready");
+  });
+
+  it("spreads long gaps instead of piling them onto the hour of the reading", () => {
+    // One reading a day at 14:00 says nothing about *when* that day you used Claude.
+    const start = new Date(2026, 5, 1, 14, 0).getTime();
+    const resetAt = start + 7 * DAY;
+    const history: UsageLogEntry[] = Array.from({ length: 6 }, (_, i) => ({
+      capturedAt: start + i * DAY,
+      weeklyUsedPercent: i * 10,
       weeklyResetsAt: resetAt,
     }));
     const metrics = buildWeeklyUsageMetrics(history);
+    const usage = metrics.slotUsage ?? {};
+    const total = Object.values(usage).reduce((a, b) => a + b, 0);
+    const at14 = Object.entries(usage)
+      .filter(([key]) => key.endsWith(":14"))
+      .reduce((a, [, v]) => a + v, 0);
+    // 50% went in; older days have decayed a little (three-week half-life).
+    expect(total).toBeGreaterThan(44);
+    expect(total).toBeLessThanOrEqual(50);
+    expect(at14 / total).toBeLessThan(0.15);
+  });
+});
 
-    const smart = computeWeeklyProjection(history, 48, resetAt, now, {
+describe("computeWeeklyProjection", () => {
+  const HOUR = 60 * 60_000;
+  const DAY = 24 * HOUR;
+  const manual = {
+    mode: "manual" as const,
+    manualWorkDays: [1, 2, 3, 4, 5],
+    manualActiveHoursPerDay: 10,
+    manualStartHour: 9,
+  };
+  const readyMetrics = (slots: Record<string, number>, now: number, extra = {}) => ({
+    startedAt: now - 8 * DAY,
+    lastUpdatedAt: now,
+    sampleCount: 40,
+    activeDayBuckets: {},
+    activeHourBuckets: {},
+    activeSlotBuckets: {},
+    averageActiveHoursPerDay: 2,
+    confidence: "ready" as const,
+    modelVersion: 2 as const,
+    slotUsage: slots,
+    ...extra,
+  });
+
+  it("is plain calendar pacing without schedule options", () => {
+    // 10% over the first day → 70% by the end of the week.
+    const resetAt = new Date("2026-06-08T00:00:00").getTime();
+    const now = resetAt - 6 * DAY;
+
+    const projection = computeWeeklyProjection([], 10, resetAt, now);
+
+    expect(projection.status).toBe("lasting_to_reset");
+    expect(projection.projectedPercentAtReset).toBeCloseTo(70, 5);
+  });
+
+  it("treats exactly 100 percent at reset as projected empty", () => {
+    const resetAt = new Date("2026-06-08T00:00:00").getTime();
+    const projection = computeWeeklyProjection([], 50, resetAt, resetAt - 3.5 * DAY);
+
+    expect(projection.status).toBe("projected_empty");
+    expect(projection.projectedPercentAtReset).toBe(100);
+  });
+
+  it("projects percent at reset from the learned week", () => {
+    // Saturday noon. Usage is learned only for weekend mornings (Sat/Sun
+    // 10:00–12:00). Saturday's share has already taken 30%, and Sunday's equal
+    // share is still ahead → about 60% at reset. Straight calendar pacing would
+    // only say ~38%, because it spreads the 30% across the whole quiet week.
+    const now = new Date("2026-06-06T12:00:00").getTime();
+    const resetAt = new Date("2026-06-08T00:00:00").getTime();
+    const metrics = readyMetrics({ "6:10": 4, "6:11": 4, "0:10": 4, "0:11": 4 }, now);
+
+    const projection = computeWeeklyProjection([], 30, resetAt, now, {
+      ...manual,
       mode: "smart",
+      display: "percent_at_reset",
       metrics,
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 8,
     });
-    const oldAlwaysOn = computeWeeklyProjection([], 48, resetAt, now);
 
-    expect(metrics.confidence).toBe("ready");
-    expect(smart.drainRatePerHour).toBeGreaterThan(oldAlwaysOn.drainRatePerHour ?? 0);
-    expect(smart.projectedPercentAtReset).toBeGreaterThan(48);
+    expect(projection.status).toBe("lasting_to_reset");
+    expect(projection.projectedPercentAtReset).toBeGreaterThan(50);
+    expect(projection.projectedPercentAtReset).toBeLessThan(65);
+    expect(projection.calendarEta).toBeUndefined();
   });
 
-  it("does not collapse smart weekly estimates to sparse learned sample hours", () => {
-    const now = new Date("2026-05-27T16:00:00.000Z").getTime();
-    const resetAt = new Date("2026-06-01T00:00:00.000Z").getTime();
-    const sparseMetrics = {
-      startedAt: now - 8 * 24 * 60 * 60_000,
-      lastUpdatedAt: now,
-      sampleCount: 8,
-      activeDayBuckets: { "1": 3, "2": 3, "3": 2 },
-      activeHourBuckets: { "14": 8 },
-      activeSlotBuckets: { "1:14": 3, "2:14": 3, "3:14": 2 },
-      averageActiveHoursPerDay: 1,
-      confidence: "ready" as const,
-    };
+  it("puts the calendar run-out inside the hours you usually use Claude", () => {
+    // Monday noon, 60% used; usage is learned for Mon/Tue 10:00–12:00.
+    const now = new Date("2026-06-01T12:00:00").getTime();
+    const resetAt = new Date("2026-06-08T00:00:00").getTime();
 
-    const smart = computeWeeklyProjection([], 38, resetAt, now, {
+    const projection = computeWeeklyProjection([], 60, resetAt, now, {
+      ...manual,
       mode: "smart",
-      metrics: sparseMetrics,
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 8,
+      display: "calendar_time",
+      metrics: readyMetrics({ "1:10": 4, "1:11": 4, "2:10": 4, "2:11": 4 }, now),
     });
 
-    expect(smart.drainRatePerHour).toBeLessThan(3);
-    expect(smart.activeHoursUntilEmpty).toBeGreaterThan(20);
+    expect(projection.status).toBe("projected_empty");
+    expect(projection.calendarEta).toBe(true);
+    expect(projection.etaMs).toBeGreaterThan(new Date("2026-06-02T09:00:00").getTime());
+    expect(projection.etaMs).toBeLessThan(new Date("2026-06-02T12:30:00").getTime());
   });
 
-  it("does not let short-term weekly spikes override the smart weekly budget", () => {
-    const now = new Date("2026-05-27T16:00:00.000Z").getTime();
-    const resetAt = new Date("2026-06-01T00:00:00.000Z").getTime();
-    const base = now - 3 * 60 * 60_000;
-    const history: UsageLogEntry[] = [
-      { capturedAt: base, weeklyUsedPercent: 10, weeklyResetsAt: resetAt },
-      { capturedAt: base + 60 * 60_000, weeklyUsedPercent: 22, weeklyResetsAt: resetAt },
-      { capturedAt: base + 2 * 60 * 60_000, weeklyUsedPercent: 34, weeklyResetsAt: resetAt },
-      { capturedAt: base + 3 * 60 * 60_000, weeklyUsedPercent: 38, weeklyResetsAt: resetAt },
-    ];
-
-    const smart = computeWeeklyProjection(history, 38, resetAt, now, {
-      mode: "smart",
-      metrics: buildWeeklyUsageMetrics(history),
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 8,
-    });
-
-    expect(smart.drainRatePerHour).toBeLessThan(3);
-    expect(smart.activeHoursUntilEmpty).toBeGreaterThan(20);
-  });
-
-  it("ignores manual schedule settings when smart schedule is selected", () => {
-    const now = new Date("2026-05-27T16:00:00.000Z").getTime();
-    const resetAt = new Date("2026-06-01T00:00:00.000Z").getTime();
-    const metrics = {
-      startedAt: now - 8 * 24 * 60 * 60_000,
-      lastUpdatedAt: now,
-      sampleCount: 8,
-      activeDayBuckets: { "1": 3, "2": 3, "3": 2 },
-      activeHourBuckets: { "14": 8 },
-      activeSlotBuckets: { "1:14": 3, "2:14": 3, "3:14": 2 },
-      averageActiveHoursPerDay: 1,
-      confidence: "ready" as const,
-    };
-
-    const conservativeManual = computeWeeklyProjection([], 38, resetAt, now, {
-      mode: "smart",
-      display: "active_hours",
-      metrics,
-      manualWorkDays: [1],
-      manualActiveHoursPerDay: 1,
-      manualStartHour: 1,
-    });
-    const aggressiveManual = computeWeeklyProjection([], 38, resetAt, now, {
-      mode: "smart",
-      display: "active_hours",
-      metrics,
-      manualWorkDays: [0, 1, 2, 3, 4, 5, 6],
-      manualActiveHoursPerDay: 24,
-      manualStartHour: 18,
-    });
-
-    expect(aggressiveManual).toEqual(conservativeManual);
-  });
-
-  it("does not flatline the weekly estimate at current usage when off the manual schedule", () => {
-    // Saturday, mid-window: the Mon-Fri manual schedule has no remaining active hours,
-    // which used to project "77% now -> 77% at reset". Heavy off-website usage (Claude
-    // Code, desktop) must still project toward running out via the calendar-time floor.
-    const now = new Date("2026-06-06T12:00:00").getTime(); // Saturday
-    const resetAt = new Date("2026-06-08T00:00:00").getTime(); // Monday
-    const projection = computeWeeklyProjection([], 77, resetAt, now, {
-      mode: "manual",
-      display: "active_hours",
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 5,
-      manualStartHour: 9,
-    });
-
-    const hoursUntilReset = (resetAt - now) / 3_600_000;
-    const projectedAtReset =
-      projection.projectedPercentAtReset ??
-      77 + (projection.drainRatePerHour ?? 0) * hoursUntilReset;
-    expect(projectedAtReset).toBeGreaterThan(90);
-  });
-
-  it("does not use manual schedule fallback for smart calendar estimates before learned slots exist", () => {
+  it("uses the hidden schedule for calendar estimates while nothing is learned", () => {
     const now = new Date("2026-06-01T14:00:00").getTime();
     const resetAt = new Date("2026-06-08T00:00:00").getTime();
 
     const projection = computeWeeklyProjection([], 50, resetAt, now, {
+      ...manual,
       mode: "smart",
       display: "calendar_time",
       metrics: {
-        startedAt: now - 2 * 24 * 60 * 60_000,
+        startedAt: now - 2 * DAY,
         lastUpdatedAt: now,
         sampleCount: 2,
         activeDayBuckets: {},
@@ -362,134 +432,102 @@ describe("weekly smart metrics", () => {
         averageActiveHoursPerDay: 0,
         confidence: "learning",
       },
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
     });
 
-    expect(projection.calendarEta).toBeUndefined();
-    expect(projection.activeHoursUntilEmpty).toBeDefined();
+    expect(projection.status).toBe("projected_empty");
+    expect(projection.calendarEta).toBe(true);
+    expect(projection.etaMs).toBeGreaterThan(now);
+    expect(projection.etaMs).toBeLessThan(resetAt);
   });
 
   it("keeps active-hours mode as the default weekly depletion display", () => {
     const now = new Date("2026-06-01T14:00:00").getTime();
     const resetAt = new Date("2026-06-08T00:00:00").getTime();
 
-    const projection = computeWeeklyProjection([], 50, resetAt, now, {
-      mode: "manual",
-      display: "active_hours",
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
-    });
+    const projection = computeWeeklyProjection([], 50, resetAt, now, { ...manual, display: "active_hours" });
 
     expect(projection.status).toBe("projected_empty");
-    expect(projection.activeHoursUntilEmpty).toBe(5);
-    expect(projection.label).toBe("Projected empty after 5h active use");
-  });
-
-  it("treats exactly 100 percent at reset as projected empty", () => {
-    const now = new Date("2026-06-01T14:00:00").getTime();
-    const resetAt = new Date("2026-06-08T00:00:00").getTime();
-
-    const projection = computeWeeklyProjection([], 10, resetAt, now, {
-      mode: "manual",
-      display: "active_hours",
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
-    });
-
-    expect(projection.status).toBe("projected_empty");
-    expect(projection.projectedPercentAtReset).toBe(100);
-    expect(projection.activeHoursUntilEmpty).toBe(45);
-  });
-
-  it("projects a calendar timestamp from manual weekly day and hour settings", () => {
-    const now = new Date("2026-06-01T14:00:00").getTime();
-    const resetAt = new Date("2026-06-08T00:00:00").getTime();
-
-    const projection = computeWeeklyProjection([], 50, resetAt, now, {
-      mode: "manual",
-      display: "calendar_time",
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
-    });
-
-    expect(projection.status).toBe("projected_empty");
-    expect(projection.activeHoursUntilEmpty).toBeUndefined();
-    expect(projection.etaMs).toBe(new Date("2026-06-01T19:00:00").getTime());
-  });
-
-  it("projects percent at reset from learned day-hour slots", () => {
-    // Saturday noon. Usage is learned only for weekend mornings (Sat/Sun
-    // 10:00–12:00). Saturday's 2 hours already took 30%, and Sunday's 2 are
-    // still ahead → 60% at reset. Straight calendar pacing would only say ~38%,
-    // because it spreads the 30% across the whole quiet week.
-    const now = new Date("2026-06-06T12:00:00").getTime();
-    const resetAt = new Date("2026-06-08T00:00:00").getTime();
-    const metrics = {
-      startedAt: now - 8 * 24 * 60 * 60_000,
-      lastUpdatedAt: now,
-      sampleCount: 8,
-      activeDayBuckets: { "6": 4, "0": 4 },
-      activeHourBuckets: { "10": 4, "11": 4 },
-      activeSlotBuckets: { "6:10": 4, "6:11": 4, "0:10": 4, "0:11": 4 },
-      averageActiveHoursPerDay: 2,
-      confidence: "ready" as const,
-    };
-
-    const projection = computeWeeklyProjection([], 30, resetAt, now, {
-      mode: "smart",
-      display: "percent_at_reset",
-      metrics,
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
-    });
-
-    expect(projection.status).toBe("lasting_to_reset");
-    expect(projection.projectedPercentAtReset).toBeCloseTo(60, 5);
     expect(projection.calendarEta).toBeUndefined();
+    expect(projection.activeHoursUntilEmpty).toBeGreaterThan(0);
+    expect(projection.label).toMatch(/^Projected empty after \d+h( \d+m)? active use$/);
   });
 
-  it("fills in percent at reset on the calendar fallback path", () => {
-    // No schedule options: the projection falls back to the plain calendar
-    // burn rate, 10% over the first day → 70% by the end of the week.
-    const resetAt = new Date("2026-06-08T00:00:00").getTime();
-    const now = resetAt - 6 * 24 * 60 * 60_000;
-
-    const projection = computeWeeklyProjection([], 10, resetAt, now);
-
-    expect(projection.status).toBe("lasting_to_reset");
-    expect(projection.projectedPercentAtReset).toBeCloseTo(70, 5);
-  });
-
-  it("uses learned day-hour slots for smart calendar timestamps", () => {
-    const now = new Date("2026-06-01T12:00:00").getTime();
-    const resetAt = new Date("2026-06-08T00:00:00").getTime();
-
-    const projection = computeWeeklyProjection([], 60, resetAt, now, {
-      mode: "smart",
-      display: "calendar_time",
-      metrics: {
-        startedAt: now - 8 * 24 * 60 * 60_000,
-        lastUpdatedAt: now,
-        sampleCount: 8,
-        activeDayBuckets: { "1": 4, "2": 4 },
-        activeHourBuckets: { "10": 4, "11": 4 },
-        activeSlotBuckets: { "1:10": 4, "1:11": 4, "2:10": 4, "2:11": 4 },
-        averageActiveHoursPerDay: 2,
-        confidence: "ready",
-      },
-      manualWorkDays: [1, 2, 3, 4, 5],
-      manualActiveHoursPerDay: 10,
-      manualStartHour: 9,
+  it("does not flatline the weekly estimate at current usage when off the manual schedule", () => {
+    // Saturday, mid-window: the Mon–Fri schedule has no hours left, but heavy
+    // off-website usage (Claude Code, desktop) still happens off-schedule.
+    const now = new Date("2026-06-06T12:00:00").getTime(); // Saturday
+    const resetAt = new Date("2026-06-08T00:00:00").getTime(); // Monday
+    const projection = computeWeeklyProjection([], 77, resetAt, now, {
+      ...manual,
+      display: "active_hours",
+      manualActiveHoursPerDay: 5,
     });
 
-    expect(projection.status).toBe("projected_empty");
-    expect(projection.etaMs).toBe(new Date("2026-06-02T11:20:00").getTime());
+    expect(projection.projectedPercentAtReset).toBeGreaterThan(85);
+  });
+
+  it("ignores the hidden schedule once learning is ready", () => {
+    const now = new Date("2026-05-27T16:00:00.000Z").getTime();
+    const resetAt = new Date("2026-06-01T00:00:00.000Z").getTime();
+    const metrics = readyMetrics({ "1:14": 3, "2:14": 3, "3:14": 2 }, now);
+
+    const a = computeWeeklyProjection([], 38, resetAt, now, {
+      mode: "smart",
+      display: "active_hours",
+      metrics,
+      manualWorkDays: [1],
+      manualActiveHoursPerDay: 1,
+      manualStartHour: 1,
+    });
+    const b = computeWeeklyProjection([], 38, resetAt, now, {
+      mode: "smart",
+      display: "active_hours",
+      metrics,
+      manualWorkDays: [0, 1, 2, 3, 4, 5, 6],
+      manualActiveHoursPerDay: 24,
+      manualStartHour: 18,
+    });
+
+    expect(a).toEqual(b);
+  });
+
+  it("does not let short-term weekly spikes override the week's pace", () => {
+    const now = new Date("2026-05-27T16:00:00.000Z").getTime();
+    const resetAt = new Date("2026-06-01T00:00:00.000Z").getTime();
+    const base = now - 3 * HOUR;
+    const history: UsageLogEntry[] = [
+      { capturedAt: base, weeklyUsedPercent: 10, weeklyResetsAt: resetAt },
+      { capturedAt: base + HOUR, weeklyUsedPercent: 22, weeklyResetsAt: resetAt },
+      { capturedAt: base + 2 * HOUR, weeklyUsedPercent: 34, weeklyResetsAt: resetAt },
+      { capturedAt: base + 3 * HOUR, weeklyUsedPercent: 38, weeklyResetsAt: resetAt },
+    ];
+
+    const smart = computeWeeklyProjection(history, 38, resetAt, now, {
+      ...manual,
+      mode: "smart",
+      manualActiveHoursPerDay: 8,
+      metrics: buildWeeklyUsageMetrics(history),
+    });
+
+    // 12%/h for three hours is not the pace of the whole week.
+    expect(smart.drainRatePerHour).toBeLessThan(3);
+    expect(smart.activeHoursUntilEmpty).toBeGreaterThan(20);
+  });
+
+  it("leans on your usual weekly total early in the week", () => {
+    // Monday 11:00, 6% used. Alone that's a fast start (~100% by Sunday at this
+    // pace); past weeks that ended around 40% pull the forecast well down.
+    const resetAt = new Date("2026-06-08T00:00:00").getTime();
+    const now = new Date("2026-06-01T11:00:00").getTime();
+    const options = { ...manual, mode: "smart" as const };
+    const withHistory = computeWeeklyProjection([], 6, resetAt, now, {
+      ...options,
+      metrics: readyMetrics({}, now, { weekTotals: [38, 42, 40] }),
+    });
+    const without = computeWeeklyProjection([], 6, resetAt, now, { ...options, metrics: readyMetrics({}, now) });
+
+    expect(withHistory.projectedPercentAtReset).toBeGreaterThan(40);
+    expect(withHistory.projectedPercentAtReset!).toBeLessThan(without.projectedPercentAtReset! - 20);
   });
 });
 
@@ -509,7 +547,6 @@ describe("computeEvenPacePercent", () => {
     expect(computeEvenPacePercent(undefined, SESSION_WINDOW_MS, NOW)).toBeNull();
   });
 });
-
 describe("computeLearnedWeeklyPacePercent", () => {
   // Monday 1 June 2026, local midnight: a week with no DST change.
   const start = new Date(2026, 5, 1, 0, 0, 0).getTime();
@@ -521,24 +558,35 @@ describe("computeLearnedWeeklyPacePercent", () => {
     sampleCount: 40,
     activeDayBuckets: {},
     activeHourBuckets: {},
-    activeSlotBuckets: buckets,
+    activeSlotBuckets: {},
     averageActiveHoursPerDay: 1,
     confidence,
+    modelVersion: 2 as const,
+    slotUsage: buckets,
   });
 
-  it("advances only through the hours you usually use Claude", () => {
-    // Active Monday 10:00 and Wednesday 10:00, equally often.
+  it("advances mostly through the hours you usually use Claude", () => {
+    // Active Monday 10:00 and Wednesday 10:00, equally.
     const m = metrics("ready", { "1:10": 3, "3:10": 3 });
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(0, 10, 30), m)).toBeCloseTo(25);
-    // Holds still through Monday night and all of Tuesday.
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(0, 23), m)).toBeCloseTo(50);
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(1, 18), m)).toBeCloseTo(50);
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(3, 12), m)).toBeCloseTo(100);
+    const midMonday = computeLearnedWeeklyPacePercent(resetsAt, at(0, 10, 30), m)!;
+    const mondayNight = computeLearnedWeeklyPacePercent(resetsAt, at(0, 23), m)!;
+    const tuesdayEvening = computeLearnedWeeklyPacePercent(resetsAt, at(1, 18), m)!;
+    const wednesdayNoon = computeLearnedWeeklyPacePercent(resetsAt, at(2, 12), m)!;
+
+    expect(midMonday).toBeGreaterThan(15);
+    expect(midMonday).toBeLessThan(30);
+    expect(mondayNight).toBeGreaterThan(35);
+    expect(mondayNight).toBeLessThan(55);
+    // Nearly still through Monday night and Tuesday.
+    expect(tuesdayEvening - mondayNight).toBeLessThan(6);
+    expect(wednesdayNoon).toBeGreaterThan(80);
   });
 
-  it("weights hours by how often they were active", () => {
+  it("weights hours by how much usage they carried", () => {
     const m = metrics("ready", { "1:10": 1, "3:10": 3 });
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(1, 0), m)).toBeCloseTo(25);
+    const tuesday = computeLearnedWeeklyPacePercent(resetsAt, at(1, 0), m)!;
+    expect(tuesday).toBeGreaterThan(18);
+    expect(tuesday).toBeLessThan(32);
   });
 
   it("gives way to the even marker until learning is ready", () => {

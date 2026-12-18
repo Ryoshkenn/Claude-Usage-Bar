@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from "./constants";
-import { buildWeeklyUsageMetrics } from "./usageProjection";
+import { buildWeeklyUsageMetrics, foldWeeklySample } from "./usageProjection";
 import type {
   ChatUsage,
   DailyModelUsage,
@@ -171,6 +171,9 @@ export const defaultWeeklyUsageMetrics = (): WeeklyUsageMetrics => ({
   activeSlotBuckets: {},
   averageActiveHoursPerDay: 0,
   confidence: "learning",
+  modelVersion: 2,
+  slotUsage: {},
+  weekTotals: [],
 });
 
 export const chromeStorageAdapter: StorageAdapter = {
@@ -338,10 +341,17 @@ export const appendUsageHistoryEntry = async (
   if (last && last.capturedAt === entry.capturedAt) {
     return;
   }
+  // The weekly learner folds in one sample at a time, so what it has learned
+  // outlives the history cap. Metrics from before the v2 learner (or none at
+  // all) are rebuilt once from the history that's still here.
+  const stored = (await safeStorageGet(adapter, STORAGE_KEYS.weeklyUsageMetrics))[STORAGE_KEYS.weeklyUsageMetrics] as
+    | WeeklyUsageMetrics
+    | undefined;
+  const seed = stored?.modelVersion === 2 ? stored : buildWeeklyUsageMetrics(history);
   history.push(entry);
   const trimmed = history.length > HISTORY_CAP ? history.slice(history.length - HISTORY_CAP) : history;
   await saveUsageHistory(trimmed, adapter);
-  await saveWeeklyUsageMetrics(buildWeeklyUsageMetrics(trimmed), adapter);
+  await saveWeeklyUsageMetrics(foldWeeklySample(seed, last, entry), adapter);
 };
 
 // Keep roughly six months of daily history — enough for the popup's 14-day and

@@ -296,6 +296,53 @@ describe("storage helpers", () => {
     expect(history[99].capturedAt).toBe(101);
   });
 
+  it("keeps weekly learning going past the 100-entry history cap", async () => {
+    const adapter = createAdapter();
+    const start = new Date(2026, 5, 1, 9, 0).getTime();
+    const resetAt = start + 14 * 24 * 60 * 60_000;
+    // 250 samples over 9 days: the history only ever holds the last 100 (~3.6 days).
+    for (let i = 0; i < 250; i++) {
+      await appendUsageHistoryEntry(
+        { capturedAt: start + i * 52 * 60_000, weeklyUsedPercent: Math.floor(i / 4), weeklyResetsAt: resetAt },
+        adapter,
+      );
+    }
+    const metrics = (await getStorage(adapter)).weeklyUsageMetrics;
+    expect(await getUsageHistory(adapter)).toHaveLength(100);
+    expect(metrics.sampleCount).toBe(250);
+    expect(metrics.startedAt).toBe(start);
+    expect(metrics.confidence).toBe("ready");
+  });
+
+  it("rebuilds metrics from before the current learner once, from history", async () => {
+    const t = new Date(2026, 5, 1, 9, 0).getTime();
+    const resetAt = t + 7 * 24 * 60 * 60_000;
+    const adapter = createAdapter({
+      usageHistory: [
+        { capturedAt: t, weeklyUsedPercent: 10, weeklyResetsAt: resetAt },
+        { capturedAt: t + 30 * 60_000, weeklyUsedPercent: 12, weeklyResetsAt: resetAt },
+      ],
+      weeklyUsageMetrics: {
+        startedAt: 1,
+        lastUpdatedAt: 1,
+        sampleCount: 2,
+        activeDayBuckets: {},
+        activeHourBuckets: {},
+        activeSlotBuckets: { "1:9": 1 },
+        averageActiveHoursPerDay: 1,
+        confidence: "learning",
+      },
+    });
+    await appendUsageHistoryEntry(
+      { capturedAt: t + 60 * 60_000, weeklyUsedPercent: 15, weeklyResetsAt: resetAt },
+      adapter,
+    );
+    const metrics = (await getStorage(adapter)).weeklyUsageMetrics;
+    expect(metrics.modelVersion).toBe(2);
+    expect(metrics.sampleCount).toBe(3);
+    expect(Object.values(metrics.slotUsage ?? {}).reduce((a, b) => a + b, 0)).toBeCloseTo(5, 1);
+  });
+
   it("accumulates daily per-model usage into one entry per day", async () => {
     const adapter = createAdapter();
     const t = new Date("2026-06-18T10:00:00").getTime();
