@@ -34,6 +34,7 @@ import {
 import { insertIntoComposer, PromptClipboard } from "./PromptClipboard";
 import { ContextBreakdownPanel } from "./ContextBreakdownPanel";
 import { openUsageBarSettings } from "./settingsPage";
+import { keepInViewport } from "./viewportClamp";
 
 interface ContentAppProps {
   settings: Settings;
@@ -673,12 +674,16 @@ export const ContentApp = ({
             aria-label={`${ringMetricLabel(barMetric) ?? t("usage", "Usage")} ${barDisplay}`}
             role="button"
             tabIndex={0}
-            onMouseEnter={() => {
+            onMouseEnter={(event) => {
               setDetailsDismissed(false);
+              keepInViewport(event.currentTarget.querySelector<HTMLElement>(".cub-usage-tooltip"));
               onHoverBar?.();
             }}
             onMouseLeave={() => setDetailsDismissed(false)}
-            onFocus={() => setDetailsDismissed(false)}
+            onFocus={(event) => {
+              setDetailsDismissed(false);
+              keepInViewport(event.currentTarget.querySelector<HTMLElement>(".cub-usage-tooltip"));
+            }}
           >
           <span className="cub-meter-hover" />
           <span className="cub-meter-fill" style={{ width: `${barWidth}%` }} />
@@ -802,8 +807,9 @@ export const ContentApp = ({
         <span
           className="cub-wheel-wrap"
           data-breakdown-open={String(isBreakdownOpen)}
-          onMouseEnter={() => {
+          onMouseEnter={(event) => {
             onHoverWheel?.();
+            keepInViewport(event.currentTarget.querySelector<HTMLElement>(".cub-token-tooltip"));
             if (canOpenBreakdown) openBreakdown();
           }}
           onMouseLeave={canOpenBreakdown ? scheduleBreakdownClose : undefined}

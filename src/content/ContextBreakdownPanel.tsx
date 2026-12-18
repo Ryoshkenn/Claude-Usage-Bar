@@ -1,7 +1,8 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties } from "react";
 import type { ContextBreakdown, ContextCategory } from "../shared/types";
 import { formatCompactNumber } from "../shared/formatNumber";
 import { t } from "../shared/i18n";
+import { keepInViewport } from "./viewportClamp";
 
 interface ContextBreakdownPanelProps {
   // Absent until the first count lands; the panel then shows only the total.
@@ -118,6 +119,11 @@ export const ContextBreakdownPanel = ({
       document.removeEventListener("pointerdown", handlePointerDown, true);
     };
   }, [onClose]);
+
+  // Re-fit whenever the content (and so the height/width) changes.
+  useLayoutEffect(() => {
+    keepInViewport(panelRef.current);
+  });
 
   const total = breakdown?.totalTokens ?? totalTokens;
   const rows = breakdown
