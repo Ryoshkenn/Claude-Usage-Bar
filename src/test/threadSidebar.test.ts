@@ -328,16 +328,19 @@ describe("threadDisplayOrder", () => {
 
 describe("threadDateGroup", () => {
   it("files a time under Today, Yesterday, the previous 7 or 30 days, or Older, by local day", () => {
-    const midnight = new Date(2026, 9, 21).getTime();
+    // Local midnights counted in calendar days, so a daylight-saving change
+    // inside the span (October in the southern hemisphere) doesn't shift them.
+    const daysBack = (n: number) => new Date(2026, 9, 21 - n).getTime();
+    const midnight = daysBack(0);
     expect(threadDateGroup(NOON - HOUR, NOON)).toBe("today");
     expect(threadDateGroup(midnight, NOON)).toBe("today");
     expect(threadDateGroup(midnight - 1, NOON)).toBe("yesterday");
-    expect(threadDateGroup(midnight - DAY, NOON)).toBe("yesterday");
-    expect(threadDateGroup(midnight - DAY - 1, NOON)).toBe("week");
-    expect(threadDateGroup(midnight - 7 * DAY, NOON)).toBe("week");
-    expect(threadDateGroup(midnight - 8 * DAY, NOON)).toBe("month");
-    expect(threadDateGroup(midnight - 30 * DAY, NOON)).toBe("month");
-    expect(threadDateGroup(midnight - 31 * DAY, NOON)).toBe("older");
+    expect(threadDateGroup(daysBack(1), NOON)).toBe("yesterday");
+    expect(threadDateGroup(daysBack(1) - 1, NOON)).toBe("week");
+    expect(threadDateGroup(daysBack(7), NOON)).toBe("week");
+    expect(threadDateGroup(daysBack(8), NOON)).toBe("month");
+    expect(threadDateGroup(daysBack(30), NOON)).toBe("month");
+    expect(threadDateGroup(daysBack(31), NOON)).toBe("older");
     // Not known yet: Older.
     expect(threadDateGroup(undefined, NOON)).toBe("older");
     expect(threadDateGroup(NOON + HOUR, NOON)).toBe("today");
