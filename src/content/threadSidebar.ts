@@ -19,7 +19,7 @@ import "./threadSidebar.css";
 // a card and stays one until you settle it; there's no cap, the list just
 // scrolls. Cards that need you lead (a question or permission, then finished
 // work, then work still running), then pinned threads, then the rest. Pinned
-// projects leave the list (they're still under Projects),
+// projects leave the list (they're still under Projects) but their chats stay,
 // Claude's nav rows — Projects, Artifacts, Scheduled, … — fold into one
 // "Projects & tools" row, and a Search / sort / new-chat row sits at the top.
 //
@@ -40,12 +40,22 @@ import "./threadSidebar.css";
 //
 // Claude's sidebar holds the chat list and the Code session list at once and
 // hides the other mode's; the view works on whichever is on screen.
+//
+// Claude leaves chats in a project out of its recents: they're listed under
+// their project's row in the Projects section instead, while that project is
+// expanded. The view takes those rows out of the project (by flattening its
+// wrappers, as for every other row) so they're threads like the rest.
 
 const SIDEBAR_SELECTOR = '[data-testid="sidebar"]';
 const RECENTS_SELECTOR = '[data-testid="sidebar-recents"]';
 const PINNED_SELECTOR = '[data-testid="sidebar-pinned"]';
 const NAV_ROWS_SELECTOR = '[data-testid="nav-pin-rows"]';
 const ROW_SELECTOR = "[data-row-key]";
+// A project's chats, under its row while it's expanded. Their key sits on
+// data-select-row-key; the "View all" item after them has none.
+const PROJECT_THREAD_SELECTOR = '[data-row-key^="project:"] li[data-select-row-key]';
+// A project's name, on the wrapper around its row and its chats.
+const PROJECT_NAME_ATTR = "data-group-label";
 const MAIN_BUTTON_SELECTOR = "[data-row-main-button]";
 const GROUP_LABEL_SELECTOR = "[data-sidebar-group-label]";
 // New chat, or New session in Code mode: both advertise Ctrl/⌘+Shift+O.
@@ -69,6 +79,9 @@ const FLAT_ATTR = "data-cub-thread-flat";
 const LABEL_ATTR = "data-cub-thread-label";
 const HIDDEN_ATTR = "data-cub-thread-hidden";
 const NAV_ATTR = "data-cub-thread-nav";
+// Inside a project whose chats are pulled out: everything but those chats (its
+// own row, "View all").
+const OFF_ATTR = "data-cub-thread-off";
 const OWN_ATTRS = [
   ROOT_ATTR,
   SETTLED_ATTR,
@@ -82,6 +95,7 @@ const OWN_ATTRS = [
   LABEL_ATTR,
   HIDDEN_ATTR,
   NAV_ATTR,
+  OFF_ATTR,
 ];
 
 export const SETTLED_TOGGLE_ID = "cub-thread-settled-toggle";
@@ -661,6 +675,9 @@ const setOrder = (el: HTMLElement, order: number | null): void => {
   }
 };
 
+const rowKeyOf = (row: Element): string =>
+  row.getAttribute("data-row-key") ?? row.getAttribute("data-select-row-key") ?? "";
+
 // Rows nested inside another row (a cowork session's children) travel with
 // their parent rather than being sectioned on their own.
 const topLevelRows = (container: Element): HTMLElement[] =>
@@ -706,7 +723,7 @@ const listIdOf = (recents: Element): string =>
 const seedList = (listId: string, rows: HTMLElement[], infos: ThreadRowInfo[], now: number): boolean => {
   if (!canSeed || !placesLoaded || seededLists.includes(listId)) return false;
   const candidates = rows
-    .map((row, index) => ({ key: row.getAttribute("data-row-key") ?? "", info: infos[index] }))
+    .map((row, index) => ({ key: rowKeyOf(row), info: infos[index] }))
     .filter(({ key, info }) => !info.label && !info.hidden && !info.pinned && ROW_KEY_PATTERN.test(key));
   // Claude hasn't loaded this list yet.
   if (candidates.length === 0) return false;
@@ -720,8 +737,13 @@ const seedList = (listId: string, rows: HTMLElement[], infos: ThreadRowInfo[], n
 const orderBaseOf = (placement: ThreadPlacement, status: ThreadStatus | null): number | undefined =>
   placement === "live" && status ? LIVE_ORDER_BASE[status] : ORDER_BASE[placement as keyof typeof ORDER_BASE];
 
-const readRowInfos = (pinnedRows: HTMLElement[], recentRows: HTMLElement[]): ThreadRowInfo[] => {
-  // Pinned projects are dropped from the list; they stay under Projects.
+const readRowInfos = (
+  pinnedRows: HTMLElement[],
+  recentRows: HTMLElement[],
+  projectRows: HTMLElement[],
+): ThreadRowInfo[] => {
+  // Pinned projects are dropped from the list (they stay under Projects); the
+  // chats listed under them come in as threads of their own.
   const pinned = pinnedRows.map((row): ThreadRowInfo => {
     const key = row.getAttribute("data-row-key") ?? "";
     const hidden = key.startsWith("project:") || key.startsWith("section:") || key.startsWith("label:");
@@ -737,7 +759,10 @@ const readRowInfos = (pinnedRows: HTMLElement[], recentRows: HTMLElement[]): Thr
     const status = readRowStatus(row) ?? (inUnreadGroup ? "unread" : null);
     return { label: false, status, current: isCurrentRow(row) };
   });
-  return [...pinned, ...recent];
+  const project = projectRows.map(
+    (row): ThreadRowInfo => ({ label: false, status: readRowStatus(row), current: isCurrentRow(row) }),
+  );
+  return [...pinned, ...recent, ...project];
 };
 
 const svg = (body: string, size = 16, stroke = 1.75): string =>
@@ -1213,9 +1238,10 @@ const syncCardMeta = (
   pinned: boolean,
   status: ThreadStatus | null,
   when: string,
+  name = kindLabel(kind),
 ): void => {
   let meta = main.querySelector<HTMLElement>(`:scope > .${META_CLASS}`);
-  const shape = [kind, pinned, status ?? "", kindLabel(kind)].join("|");
+  const shape = [kind, pinned, status ?? "", name].join("|");
   if (meta?.dataset.shape === shape) {
     const whenText = meta.querySelector(".cub-thread-when-text");
     if (whenText) setText(whenText, when);
@@ -1229,7 +1255,7 @@ const syncCardMeta = (
   meta.dataset.shape = shape;
   const label = document.createElement("span");
   label.className = "cub-thread-kind";
-  label.textContent = kindLabel(kind);
+  label.textContent = name;
   const whenEl = document.createElement("span");
   whenEl.className = "cub-thread-when";
   whenEl.dataset.state = status ?? "time";
@@ -1376,9 +1402,22 @@ export const applyThreadSidebar = (): void => {
   const pinned = pinnedEl && root.contains(pinnedEl) && isDisplayed(pinnedEl) ? pinnedEl : null;
   if (pinned) syncPinnedLabel(pinned);
   const pinnedRows = pinned ? topLevelRows(pinned) : [];
-  const rows = [...pinnedRows, ...topLevelRows(recents)];
-  const infos = readRowInfos(pinnedRows, rows.slice(pinnedRows.length));
-  const keys = rows.map((row) => row.getAttribute("data-row-key") ?? "");
+  const recentRows = topLevelRows(recents);
+  const projectRows = pinned
+    ? [...pinned.querySelectorAll<HTMLElement>(PROJECT_THREAD_SELECTOR)].filter((row) =>
+        row.querySelector(MAIN_BUTTON_SELECTOR),
+      )
+    : [];
+  const rows = [...pinnedRows, ...recentRows, ...projectRows];
+  const infos = readRowInfos(pinnedRows, recentRows, projectRows);
+  const keys = rows.map(rowKeyOf);
+  const projectStart = pinnedRows.length + recentRows.length;
+  // A project chat that's also pinned shows once, as the pinned row.
+  const seenKeys = new Set(keys.slice(0, projectStart));
+  for (let index = projectStart; index < rows.length; index += 1) {
+    if (seenKeys.has(keys[index]) || !ROW_KEY_PATTERN.test(keys[index])) infos[index].hidden = true;
+    seenKeys.add(keys[index]);
+  }
 
   // Live state, including our own "done". Marks past their lifetime go first:
   // a tab left open sees no storage event to expire them.
@@ -1479,7 +1518,12 @@ export const applyThreadSidebar = (): void => {
     if (main) {
       if (isCard) {
         const when = threadWhenText(info.status, activity[key], threadTimes.get(threadIdOf(key)), now);
-        syncCardMeta(main, threadKindOf(key), Boolean(info.pinned), info.status, when);
+        if (index >= projectStart) {
+          const name = row.closest(`[${PROJECT_NAME_ATTR}]`)?.getAttribute(PROJECT_NAME_ATTR)?.trim();
+          syncCardMeta(main, "project", false, info.status, when, name || kindLabel("project"));
+        } else {
+          syncCardMeta(main, threadKindOf(key), Boolean(info.pinned), info.status, when);
+        }
       } else {
         removeCardMeta(main);
       }
@@ -1491,10 +1535,27 @@ export const applyThreadSidebar = (): void => {
     }
   });
 
+  // A project holding chats that are shown is flattened like any wrapper (the
+  // flat rule outranks its hidden placement); everything else inside it — its
+  // own row, "View all", projects with nothing shown — stays out of sight.
+  const hiddenRows = rows.filter((_row, index) => placements[index] === "hidden");
+  const shownRows = new Set<Element>(rows.filter((_row, index) => placements[index] !== "hidden"));
+  const off = new Set<Element>();
+  flat.forEach((el) => {
+    if (!hiddenRows.some((hidden) => hidden.contains(el))) return;
+    for (const child of el.children) {
+      if (!flat.has(child) && !shownRows.has(child)) off.add(child);
+    }
+  });
+
   root.querySelectorAll(`[${FLAT_ATTR}]`).forEach((el) => {
     if (!flat.has(el)) el.removeAttribute(FLAT_ATTR);
   });
   flat.forEach((el) => setAttr(el, FLAT_ATTR, ""));
+  root.querySelectorAll(`[${OFF_ATTR}]`).forEach((el) => {
+    if (!off.has(el)) el.removeAttribute(OFF_ATTR);
+  });
+  off.forEach((el) => setAttr(el, OFF_ATTR, ""));
 
   syncSettledToggle(recents, settledCount);
 };

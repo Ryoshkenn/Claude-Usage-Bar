@@ -29,10 +29,19 @@ interface RowSpec {
   icon?: boolean;
 }
 
+interface ProjectSpec {
+  id: string;
+  name: string;
+  expanded?: boolean;
+  threads?: RowSpec[];
+}
+
 interface SidebarSpec {
   groups: { label: [string, string]; rows: RowSpec[] }[];
   pinned?: RowSpec[];
   pinnedProjects?: boolean;
+  // Projects in Claude's Projects section; an expanded one lists its chats.
+  projects?: ProjectSpec[];
   pinnedCollapsed?: boolean;
   scheduledDot?: boolean;
   claudeSearchBar?: boolean;
@@ -74,6 +83,39 @@ const rowHtml = ({ key, status, unreadMark, current, icon }: RowSpec): string =>
     </div>`;
 };
 
+// A project row as claude.ai draws it (Nov 2026): the project's own row, then,
+// while expanded, its chats as list items keyed data-select-row-key and a
+// "View all" item.
+const projectThreadHtml = ({ key, status, current }: RowSpec): string => `
+  <li data-select-row-key="${key}" data-multiselect-row="">
+    <div><div id="base-${idOf(key)}">
+      <div data-row="" class="group hit-row">
+        <a href="/chat/${idOf(key)}" data-row-main-button=""${current ? ' aria-current="page"' : ""}>
+          <span data-row-label="iconless"><span><span>Title ${idOf(key)}</span></span></span>
+        </a>
+        ${status ? `<span data-row-decoration=""><span class="status-dot" data-kind="${status}"></span></span>` : ""}
+        <div><button type="button" aria-label="More options for ${idOf(key)}"></button></div>
+      </div>
+    </div></div>
+  </li>`;
+
+const projectHtml = ({ id, name, expanded, threads = [] }: ProjectSpec): string => `
+  <div data-row-key="project:${id}" data-jump-hint-row="" class="relative df-drag-shiftable">
+    <div data-group-list="${id}" data-group-label="${name}">
+      <div id="base-project-${id}"><div class="relative"><div data-row="">
+        <a href="/project/${id}" data-row-main-button="" aria-label="${name}">
+          <span class="df-leading-slot"><span role="button" data-container-icon="" aria-expanded="${expanded ? "true" : "false"}"></span></span>
+          <span data-row-label="">${name}</span>
+        </a>
+      </div></div></div>
+      ${
+        expanded
+          ? `<div style="opacity: 1; height: auto;"><div><ul data-select-domain="accordion:project:${id}">${threads.map(projectThreadHtml).join("")}<li><button type="button" data-row="" data-row-main-button="">View all</button></li></ul></div></div>`
+          : ""
+      }
+    </div>
+  </div>`;
+
 const labelHtml = (key: string, name: string): string => `
   <div data-row-key="${key}" class="df-drag-shiftable">
     <div data-sidebar-group-label="">
@@ -82,7 +124,7 @@ const labelHtml = (key: string, name: string): string => `
     </div>
   </div>`;
 
-const pinnedHtml = ({ pinned = [], pinnedProjects, pinnedCollapsed }: SidebarSpec): string => `
+const pinnedHtml = ({ pinned = [], pinnedProjects, projects, pinnedCollapsed }: SidebarSpec): string => `
   <div data-testid="sidebar-pinned" data-pinned-list="" class="flex flex-col gap-px">
     <div><div data-sidebar-group-label="">
       <button type="button" data-group-toggle="" aria-expanded="${pinnedCollapsed ? "false" : "true"}"><span data-group-name="">Pinned</span></button>
@@ -91,7 +133,9 @@ const pinnedHtml = ({ pinned = [], pinnedProjects, pinnedCollapsed }: SidebarSpe
       ${
         pinnedProjects
           ? `<div data-row-key="section:home-projects"><div data-testid="sidebar-projects">${rowHtml({ key: "project:p1", icon: true })}${rowHtml({ key: "project:p2", icon: true })}</div></div>`
-          : ""
+          : projects
+            ? `<div data-row-key="section:home-projects"><div data-testid="sidebar-projects">${projects.map(projectHtml).join("")}</div></div>`
+            : ""
       }
     </div>
     <div class="flex flex-col">${pinned.map(rowHtml).join("")}</div>
@@ -129,7 +173,7 @@ const mountSidebar = (spec: SidebarSpec) => {
           <div class="dframe-recents-by-mode" data-mode="${spec.codeMode ? "code" : "cowork"}" style="display: contents">
             <div data-kind="cowork" style="${spec.codeMode ? "display: none !important;" : "display: contents"}">
               <div data-first-paint-hold="released" style="display: contents">
-                ${spec.pinned || spec.pinnedProjects ? pinnedHtml(spec) : ""}
+                ${spec.pinned || spec.pinnedProjects || spec.projects ? pinnedHtml(spec) : ""}
                 <div data-testid="sidebar-recents" data-recents-list="" class="df-recents-anchor">
                   <div class="group/section relative isolate flex flex-col gap-px">
                     ${groupsHtml(spec.groups)}
@@ -163,7 +207,8 @@ const mountSidebar = (spec: SidebarSpec) => {
 };
 
 const read = (rows: RowSpec[]): SidebarSpec => ({ groups: [{ label: ["label:unread-read", "Read"], rows }] });
-const rowEl = (key: string): HTMLElement => document.querySelector<HTMLElement>(`[data-row-key="${key}"]`)!;
+const rowEl = (key: string): HTMLElement =>
+  document.querySelector<HTMLElement>(`[data-row-key="${key}"], li[data-select-row-key="${key}"]`)!;
 const placementOf = (key: string): string | null => rowEl(key).getAttribute("data-cub-thread");
 const orderOf = (key: string): number => Number(rowEl(key).style.order);
 const kindTextOf = (key: string): string | null | undefined => rowEl(key).querySelector(".cub-thread-kind")?.textContent;
@@ -450,6 +495,52 @@ describe("thread sidebar DOM", () => {
     expect(placementOf("chat:u1")).toBe("live");
     expect(whenOf("chat:u1")).toBe("Unread");
     expect(placementOf("label:unread-read")).toBe("label-hidden");
+  });
+
+  it("lists the chats inside expanded projects as threads and hides the rest of each project", () => {
+    mountSidebar({
+      ...read(ten.slice(0, 4)),
+      pinned: [{ key: "chat:p1", icon: true }],
+      projects: [
+        { id: "pa", name: "Math IA", expanded: true, threads: [{ key: "chat:pa1", status: "running" }, { key: "chat:pa2" }] },
+        // Pinned on its own too: it shows once, as the pinned row.
+        { id: "pb", name: "Essays", expanded: true, threads: [{ key: "chat:p1" }] },
+        { id: "pc", name: "Closed", expanded: false },
+      ],
+    });
+    const before = document.body.innerHTML;
+    syncThreadSidebar({ threadSidebar: true });
+
+    // Working: a live card, ahead of everything, labelled with its project.
+    expect(placementOf("chat:pa1")).toBe("live");
+    expect(isCard("chat:pa1")).toBe(true);
+    expect(kindTextOf("chat:pa1")).toBe("Math IA");
+    expect(rowEl("chat:pa1").querySelector('.cub-thread-chip[data-kind="project"]')).not.toBeNull();
+    expect(rowEl("chat:pa1").querySelector(".cub-thread-settle")).not.toBeNull();
+    const pinnedRow = document.querySelector<HTMLElement>('[data-row-key="chat:p1"]')!;
+    expect(orderOf("chat:pa1")).toBeLessThan(Number(pinnedRow.style.order));
+    // Quiet: sectioned like any other thread.
+    expect(placementOf("chat:pa2")).toBe("settled");
+    expect(orderOf("chat:pa2")).toBeGreaterThan(6_000_000);
+
+    // Flattened down to the chats, which are flex items of the scroll column;
+    // the project's own row, "View all" and the other projects are hidden.
+    const holder = rowEl("project:pa");
+    expect(holder.hasAttribute("data-cub-thread-flat")).toBe(true);
+    expect(holder.querySelector("ul")!.hasAttribute("data-cub-thread-flat")).toBe(true);
+    expect(document.getElementById("base-project-pa")!.hasAttribute("data-cub-thread-off")).toBe(true);
+    const viewAll = holder.querySelector("ul > li:not([data-select-row-key])")!;
+    expect(viewAll.hasAttribute("data-cub-thread-off")).toBe(true);
+    expect(rowEl("chat:pa1").hasAttribute("data-cub-thread-off")).toBe(false);
+    expect(rowEl("project:pc").hasAttribute("data-cub-thread-off")).toBe(true);
+    const duplicate = rowEl("project:pb").querySelector<HTMLElement>('li[data-select-row-key="chat:p1"]')!;
+    expect(duplicate.getAttribute("data-cub-thread")).toBe("hidden");
+    expect(rowEl("project:pb").hasAttribute("data-cub-thread-flat")).toBe(false);
+    expect(pinnedRow.getAttribute("data-cub-thread")).toBe("pinned");
+
+    // Turning off restores Claude's DOM.
+    syncThreadSidebar({ threadSidebar: false });
+    expect(document.body.innerHTML).toBe(before);
   });
 
   it("puts pinned threads after the live ones, drops pinned projects and Claude's Pinned heading", () => {

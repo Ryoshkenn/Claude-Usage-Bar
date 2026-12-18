@@ -11,6 +11,9 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Learned pace marker: the weekly marker follows the hours you usually use Claude instead of a straight line, once a week of learning is in.
   - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat.
 
+### Fixed
+- The thread view now lists chats that belong to a project. Claude keeps them out of its recents and shows them only under their project, so they never appeared before. They show for projects that are expanded in Claude's sidebar, labelled with the project's name.
+
 ### Changed
 - The thread view switch moved from Sidebar to Beta. The tour and the one-time card still offer it.
 

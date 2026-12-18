@@ -46,8 +46,17 @@
 
 [data-cub-thread="label-hidden"],
 [data-cub-thread="hidden"],
-[data-cub-thread-hidden] {
+[data-cub-thread-hidden],
+[data-cub-thread-off] {
   display: none !important;
+}
+
+/* A project's chats, lifted out of it: Claude indents them under the project
+   row and they're list items. (The project row itself is "hidden" but also
+   flat while it holds them, and the flat rule above wins.) */
+[data-cub-thread][data-select-row-key] {
+  --df-row-indent: 0px;
+  list-style: none;
 }
 
 /* Between the open band (5000000+) and the settled band (7000000+), and locked to
