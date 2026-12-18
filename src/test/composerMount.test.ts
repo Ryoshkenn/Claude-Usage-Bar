@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  pickControlSize,
   findComposer,
   findComposerControls,
   findComposerInsertionPoint,
@@ -417,5 +418,43 @@ describe("composer mounting", () => {
       mount.remove();
       expect(findCoworkControlsAnchor(mount)).toBeNull();
     });
+  });
+});
+
+describe("pickControlSize", () => {
+  const button = (height: number, radius = "8px", width = height): HTMLElement => {
+    const el = document.createElement("button");
+    el.style.borderTopLeftRadius = radius;
+    el.getBoundingClientRect = () =>
+      ({ top: 0, left: 0, right: width, bottom: height, width, height, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    document.body.appendChild(el);
+    return el;
+  };
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("takes the height most of Claude's buttons share, and its corner radius", () => {
+    // +, mic, voice at 32px; a 36px send button and a 28px model chip.
+    const size = pickControlSize([button(32), button(32), button(32), button(36, "18px"), button(28)]);
+    expect(size).toEqual({ height: 32, radius: 8 });
+  });
+
+  it("ignores our own buttons, hidden ones and odd sizes", () => {
+    const host = document.createElement("div");
+    host.id = "claude-usage-bar-root";
+    document.body.appendChild(host);
+    const ours = button(24);
+    const ours2 = button(24);
+    host.append(ours, ours2);
+    const size = pickControlSize([ours, ours2, button(32), button(0), button(80), button(32, "8px", 0)]);
+    expect(size?.height).toBe(32);
+  });
+
+  it("caps a pill radius at half the height, and reports none when there's nothing to measure", () => {
+    expect(pickControlSize([button(32, "9999px")])).toEqual({ height: 32, radius: 16 });
+    expect(pickControlSize([button(32, "0px")])).toEqual({ height: 32, radius: null });
+    expect(pickControlSize([])).toBeNull();
   });
 });

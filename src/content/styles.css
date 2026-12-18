@@ -248,14 +248,16 @@ button.cub-ctx-percent {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* Same footprint as the clipboard icon: 24px tall, 7px corners. Width stays
-     content-driven since "100%" can't fit in 24px. */
-  height: 24px;
-  min-width: 24px;
+  /* Same footprint as the clipboard icon, which matches Claude's own composer
+     buttons (content.tsx measures them into --cub-control-height/-radius;
+     24px / 7px where there's nothing to measure). Width stays content-driven
+     since "100%" can't fit in a square. */
+  height: var(--cub-control-height, 24px);
+  min-width: var(--cub-control-height, 24px);
   box-sizing: border-box;
   padding: 0 7px;
   border: 0;
-  border-radius: 7px;
+  border-radius: var(--cub-control-radius, 7px);
   background: transparent;
   color: rgb(195 194 184);
   font: 12px/1 "Anthropic Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -294,9 +296,9 @@ button.cub-ctx-percent.cub-compact-btn:focus-visible {
   white-space: normal;
 }
 
-/* Ring display: same 24px button, square so the hover chip stays a tile. */
+/* Ring display: same button, square so the hover chip stays a tile. */
 button.cub-ctx-percent[data-display="ring"] {
-  width: 24px;
+  width: var(--cub-control-height, 24px);
   padding: 0;
 }
 
@@ -1776,9 +1778,10 @@ body.cub-tour-bar-open .cub-usage-tooltip {
 }
 
 .cub-prompt-button {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: var(--cub-control-height, 24px);
+  height: var(--cub-control-height, 24px);
+  box-sizing: border-box;
+  border-radius: var(--cub-control-radius, 7px);
   border: 1px solid var(--cds-border, rgb(255 255 255 / 8%));
   background: var(--cds-surface-3, rgb(31 31 30));
   color: rgb(195 194 184);
@@ -1787,7 +1790,8 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   place-items: center;
   padding: 0;
   font-family: "Anthropic Serif", Georgia, serif;
-  font-size: 15px;
+  /* Grows with the button so the glyph doesn't look lost in a taller one. */
+  font-size: max(15px, calc(var(--cub-control-height, 24px) / 2));
   flex-shrink: 0;
 }
 

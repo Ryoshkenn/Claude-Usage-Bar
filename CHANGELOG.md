@@ -29,6 +29,7 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Messages left and the model-aware estimate no longer price every message as if it cost a full percent, so they stop undercounting cheap messages. Switching models rescales the current pace right away.
   - Weekly window: the estimate learns how much of your weekly usage typically lands in each hour of the week, not just how often you send messages, and early in the week it leans on how your past weeks ended. It no longer takes the higher of two estimates, which made it consistently pessimistic.
   - Weekly learning now builds up over time instead of being recalculated from the last 100 readings, which for frequent users never covered a full week, so learning never finished.
+- The prompt clipboard button and the context chip in the composer now match the height and corner rounding of Claude's own buttons beside them, instead of sitting smaller.
 
 ## [1.7.0] - 2026-10-31
 
