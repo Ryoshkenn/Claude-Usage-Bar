@@ -42,7 +42,8 @@ import "./threadSidebar.css";
 // forgotten when the view is turned off. Both hold row keys and timestamps only.
 //
 // Claude's sidebar holds the chat list and the Code session list at once and
-// hides the other mode's; the view works on whichever is on screen.
+// hides the other mode's. The view only works on the chat list: in Code mode it
+// takes itself off and leaves Claude's sidebar as it is.
 //
 // Claude leaves chats in a project out of its recents: they're listed under
 // their project's row in the Projects section instead, while that project is
@@ -791,6 +792,15 @@ const shownList = (selector: string): Element | null => {
 // "code" for the Code session list, "chat" for the chat list.
 const listIdOf = (recents: Element): string =>
   recents.closest("[data-kind]")?.getAttribute("data-kind") === "code" ? "code" : "chat";
+
+// Which mode the sidebar is in: the checked Chat / Code switch where the
+// layout has one, else whichever list is on screen.
+const inCodeMode = (): boolean => {
+  const tab = document.querySelector('[data-testid="mode-tab"][data-checked]');
+  if (tab) return tab.getAttribute("data-mode") === "code";
+  const recents = shownList(RECENTS_SELECTOR);
+  return recents !== null && listIdOf(recents) === "code";
+};
 
 // The first time the view shows a list, its latest few threads open as cards
 // (as read), so it doesn't start out empty. Claude lists them newest first.
@@ -1597,6 +1607,12 @@ interface PinnedItem {
 
 export const applyThreadSidebar = (): void => {
   if (!enabled) return;
+  // Chats only: Claude's Code sidebar already lists sessions this way, so in
+  // Code mode it's left exactly as Claude draws it.
+  if (inCodeMode()) {
+    if (document.querySelector(`[${ROOT_ATTR}], #${TOP_ROW_ID}, [${NAV_ATTR}]`)) clearThreadSidebar();
+    return;
+  }
   const sidebar = document.querySelector(SIDEBAR_SELECTOR);
   if (sidebar) {
     // On the whole aside: Claude's search bar, and so our row, can sit above

@@ -1151,37 +1151,18 @@ describe("thread sidebar DOM", () => {
     ],
   });
 
-  it("works on the Code session list while Code mode shows it, not the hidden chat list", () => {
+  it("leaves the sidebar alone in Code mode", () => {
     history.replaceState(null, "", "/code");
     const { column } = mountSidebar(codeSpec(true));
-    const chatRecents = document.querySelector('[data-kind="cowork"] [data-testid="sidebar-recents"]')!;
-    const chatBefore = chatRecents.outerHTML;
+    const before = document.body.innerHTML;
     syncThreadSidebar({ threadSidebar: true });
 
-    expect(column.getAttribute("data-cub-threads")).toBe("on");
-    expect(placementOf(codeSessions[0].key)).toBe("live");
-    expect(isCard(codeSessions[0].key)).toBe(true);
-    expect(placementOf(codeSessions[1].key)).toBe("settled");
-    // Only the first date heading stays, as "Threads".
-    expect(placementOf("label:code-day-1")).toBe("label");
-    expect(placementOf("label:code-day-2")).toBe("label-hidden");
-    expect(groupHeader("older")?.parentElement?.id).toBe("code-recents");
-    expect(groupHeader("older")!.querySelector(".cub-thread-group-count")!.textContent).toBe("5");
-    // The hidden chat list and its pinned rows are left alone.
-    expect(chatRecents.outerHTML).toBe(chatBefore);
-    expect(rowEl("chat:p1").hasAttribute("data-cub-thread")).toBe(false);
-    expect(document.querySelector('[data-kind="cowork"]')!.hasAttribute("data-cub-thread-flat")).toBe(false);
-
-    // New starts a Code session, through Claude's own New row.
-    const newLink = document.querySelector<HTMLAnchorElement>('a[href="/code"]')!;
-    expect(newLink.hasAttribute("data-cub-thread-hidden")).toBe(true);
-    const newClicks = vi.fn((event: Event) => event.preventDefault());
-    newLink.addEventListener("click", newClicks);
-    document.querySelector<HTMLButtonElement>(`#${TOP_ROW_ID} .cub-thread-new`)!.click();
-    expect(newClicks).toHaveBeenCalledTimes(1);
+    expect(document.body.innerHTML).toBe(before);
+    expect(column.hasAttribute("data-cub-threads")).toBe(false);
+    expect(document.getElementById(TOP_ROW_ID)).toBeNull();
   });
 
-  it("follows a switch between the chat and Code lists", async () => {
+  it("goes when the sidebar switches to Code, and comes back with the chat list", async () => {
     const before = (mountSidebar(codeSpec(false)), document.body.innerHTML);
     syncThreadSidebar({ threadSidebar: true });
     expect(placementOf("chat:p1")).toBe("pinned");
@@ -1189,19 +1170,40 @@ describe("thread sidebar DOM", () => {
 
     // Claude flips the mode wrapper's attributes, nothing else.
     const byMode = document.querySelector<HTMLElement>(".dframe-recents-by-mode")!;
-    document.querySelector<HTMLElement>('[data-kind="cowork"]')!.setAttribute("style", "display: none !important;");
-    document.querySelector<HTMLElement>('[data-kind="code"]')!.setAttribute("style", "display: contents");
-    byMode.setAttribute("data-mode", "code");
+    const toCode = (code: boolean): void => {
+      document.querySelector<HTMLElement>('[data-kind="cowork"]')!.setAttribute("style", code ? "display: none !important;" : "display: contents");
+      document.querySelector<HTMLElement>('[data-kind="code"]')!.setAttribute("style", code ? "display: contents" : "display: none !important;");
+      byMode.setAttribute("data-mode", code ? "code" : "cowork");
+    };
+    toCode(true);
     await flushObservers();
-    expect(placementOf(codeSessions[0].key)).toBe("live");
-    expect(groupHeader("older")?.parentElement?.id).toBe("code-recents");
-    expect(document.querySelectorAll(".cub-thread-group")).toHaveLength(1);
+    expect(document.querySelector("[data-cub-threads], [data-cub-thread], .cub-thread-group")).toBeNull();
+    expect(document.getElementById(TOP_ROW_ID)).toBeNull();
+
+    toCode(false);
+    await flushObservers();
+    expect(placementOf("chat:p1")).toBe("pinned");
+    expect(document.getElementById(TOP_ROW_ID)).not.toBeNull();
 
     syncThreadSidebar({ threadSidebar: false });
-    byMode.setAttribute("data-mode", "cowork");
-    document.querySelector<HTMLElement>('[data-kind="cowork"]')!.setAttribute("style", "display: contents");
-    document.querySelector<HTMLElement>('[data-kind="code"]')!.setAttribute("style", "display: none !important;");
     expect(document.body.innerHTML).toBe(before);
+  });
+
+  it("follows Claude's Chat / Code switch where the layout has one", async () => {
+    mountSidebar(read(ten.slice(0, 3)));
+    const sidebar = document.querySelector('[data-testid="sidebar"]')!;
+    sidebar.insertAdjacentHTML(
+      "afterbegin",
+      '<header><a data-testid="mode-tab" data-mode="cowork" data-checked=""></a><a data-testid="mode-tab" data-mode="code"></a></header>',
+    );
+    syncThreadSidebar({ threadSidebar: true });
+    expect(placementOf("chat:c0")).not.toBeNull();
+
+    const [chatTab, codeTab] = document.querySelectorAll('[data-testid="mode-tab"]');
+    chatTab.removeAttribute("data-checked");
+    codeTab.setAttribute("data-checked", "");
+    await flushObservers();
+    expect(placementOf("chat:c0")).toBeNull();
   });
 });
 
@@ -1412,17 +1414,15 @@ describe("shared state", () => {
     expect(["chat:c0", "chat:c1", "chat:c2", "chat:c3"].map(placementOf)).toEqual(["open", "live", "open", "settled"]);
   });
 
-  it("opens the latest 3 Code sessions the first time the Code list shows", async () => {
+  it("never opens Code sessions: the Code list isn't the view's", async () => {
     const since = Date.now() - 60 * 60_000;
     local[STORAGE_KEYS.threadPlaces] = { since, open: {}, settled: {}, seeded: ["chat"] };
     const sessions = Array.from({ length: 5 }, (_, i) => ({ key: `code:session_0${i}abcdefgh` }));
     mountSidebar({ ...read(ten.slice(0, 4)), codeMode: true, codeGroups: [{ label: ["label:code-day-1", "Today"], rows: sessions }] });
     syncThreadSidebar({ threadSidebar: true });
     await settle();
-    expect(sessions.map(({ key }) => placementOf(key))).toEqual(["open", "open", "open", "settled", "settled"]);
-    expect((local[STORAGE_KEYS.threadPlaces] as { seeded: string[] }).seeded).toEqual(["chat", "code"]);
-    // The chat list was already in use: nothing of it opened.
-    expect(ten.slice(0, 4).every(({ key }) => !(local[STORAGE_KEYS.threadPlaces] as { open: object }).open.hasOwnProperty(key))).toBe(true);
+    expect(sessions.every(({ key }) => placementOf(key) === null)).toBe(true);
+    expect((local[STORAGE_KEYS.threadPlaces] as { seeded: string[] }).seeded).toEqual(["chat"]);
   });
 
   it("doesn't seed a chat list the view was already running on", async () => {

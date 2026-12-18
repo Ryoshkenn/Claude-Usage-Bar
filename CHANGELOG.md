@@ -24,6 +24,7 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Settled threads are grouped under Today, Yesterday, Previous 7 days, Previous 30 days and Older instead of one Settled list. Each group folds on its own, and the newest one starts open.
   - Settling a thread shows a short "Settled · Undo" message at the bottom of the sidebar.
   - Projects, Artifacts, Scheduled and the other links sit in one row of icons, each with its name on hover, instead of folding under "Projects & tools".
+  - The thread view only changes the chat sidebar. Claude's Code tab already lists sessions this way, so it's left as it is.
   - Open threads with nothing going on settle by themselves after a day. Change it to three days or off under Beta → Thread view → Auto-settle.
 - The Prompt Clipboard and the cache timer are off for everyone and have moved to a new Legacy section in Usage Bar settings, where they can be turned back on until they're removed. Saved prompts are kept. The tour no longer offers the cache timer.
 - Pace estimates are rebuilt on a new forecasting model and are much more accurate in testing against simulated usage.
