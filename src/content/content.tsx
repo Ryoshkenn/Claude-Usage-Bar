@@ -29,6 +29,7 @@ import {
   FIT_LEVEL_HIDDEN,
   measureCardActionStrip,
   measureChinGap,
+  pickControlSize,
   pickFitLevel,
   type ChinSlot,
   type NewChatInsertionPoint,
@@ -571,6 +572,8 @@ const releaseChin = () => {
   observeChinComposer(null);
   setFitLevel(0);
   host?.classList.remove("cub-chin-overlay");
+  host?.style.removeProperty("--cub-control-height");
+  host?.style.removeProperty("--cub-control-radius");
 };
 
 // Width the bar's in-flow pieces take side by side (0 before the first render).
@@ -652,6 +655,21 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
   }
   removeStaleHosts();
   host.style.setProperty("display", "flex", "important");
+
+  // Our buttons take the size of Claude's own in the composer, before measuring
+  // how much room the bar needs (a taller square button is also wider).
+  const controlSize = pickControlSize(composer.querySelectorAll<HTMLElement>("button"));
+  if (controlSize) {
+    host.style.setProperty("--cub-control-height", `${controlSize.height}px`);
+    if (controlSize.radius !== null) {
+      host.style.setProperty("--cub-control-radius", `${controlSize.radius}px`);
+    } else {
+      host.style.removeProperty("--cub-control-radius");
+    }
+  } else {
+    host.style.removeProperty("--cub-control-height");
+    host.style.removeProperty("--cub-control-radius");
+  }
 
   // Preferred on /new: the strip inside the card between + and dictate/voice.
   // The chin's gap wins only when the bar has to fold less there.

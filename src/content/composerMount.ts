@@ -186,6 +186,43 @@ export const measureChinGap = (row: HTMLElement): HorizontalGap | null => {
   return findLargestGap(rowRect.left, rowRect.right, spans);
 };
 
+// The size of Claude's own buttons in the row the bar sits in, so ours can
+// match them: the most common rounded height among them (most share
+// --cds-h-control; a tie goes to the taller), and that button's corner radius.
+export interface ControlSize {
+  height: number;
+  radius: number | null;
+}
+
+const MIN_CONTROL_PX = 16;
+const MAX_CONTROL_PX = 48;
+
+export const pickControlSize = (controls: Iterable<HTMLElement>): ControlSize | null => {
+  const byHeight = new Map<number, { count: number; el: HTMLElement }>();
+  for (const el of controls) {
+    if (el.closest('[data-disclaimer="true"], #claude-usage-bar-root')) continue;
+    const rect = el.getBoundingClientRect();
+    const height = Math.round(rect.height);
+    if (rect.width <= 0 || height < MIN_CONTROL_PX || height > MAX_CONTROL_PX) continue;
+    const seen = byHeight.get(height);
+    if (seen) seen.count += 1;
+    else byHeight.set(height, { count: 1, el });
+  }
+  let best: { height: number; count: number; el: HTMLElement } | null = null;
+  for (const [height, { count, el }] of byHeight) {
+    if (!best || count > best.count || (count === best.count && height > best.height)) {
+      best = { height, count, el };
+    }
+  }
+  if (!best) return null;
+  const radius = parseFloat(getComputedStyle(best.el).borderTopLeftRadius);
+  return {
+    height: best.height,
+    // Pill-shaped buttons report huge radii; cap at half the height.
+    radius: Number.isFinite(radius) && radius > 0 ? Math.min(radius, best.height / 2) : null,
+  };
+};
+
 // On /new the + / dictate / voice buttons sit *inside* the card, absolutely
 // positioned over a bottom padding strip the editor wrapper reserves for them
 // (pb-[calc(var(--cds-h-control)+0.125rem)]). In-chat composers don't reserve

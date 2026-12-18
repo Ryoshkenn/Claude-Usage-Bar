@@ -13,6 +13,7 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
 
 ### Changed
 - The thread view switch moved from Sidebar to Beta. The tour and the one-time card still offer it.
+- The prompt clipboard button and the context chip in the composer now match the height and corner rounding of Claude's own buttons beside them, instead of sitting smaller.
 
 ## [1.7.0] - 2026-10-31
 
