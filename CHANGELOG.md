@@ -2,7 +2,7 @@
 
 All notable changes since the 1.0.0 Chrome Web Store release are documented here.
 
-## [Unreleased]
+## [1.8.0] - 2026-12-18
 
 ### Added
 - A thin marker on the 5-hour and weekly tracks shows where an even pace would put you by now. It follows the Pacing switch.

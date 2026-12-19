@@ -29,7 +29,7 @@
 <body>
   <h1>Privacy Policy for Claude Usage Bar</h1>
 
-  <p><strong>Last updated:</strong> November 1, 2026</p>
+  <p><strong>Last updated:</strong> December 18, 2026</p>
 
   <p>
     Claude Usage Bar is a Chrome extension that displays usage, quota, reset,
@@ -52,9 +52,15 @@
   <p>
     Conversation content may be processed locally in your browser to estimate context
     usage. The extension does not send your data to the developer's servers and does
-    not use analytics, advertising, telemetry, or tracking services. Optional historical
-    weekly learning samples are off by default and are collected only if you enable
-    the "Learn weekly patterns" setting.
+    not use analytics, advertising, telemetry, or tracking services. To estimate your
+    pace, it keeps numeric usage samples (percentages and times) in your browser. This
+    is on by default; turning off the "Pacing" setting stops it.
+  </p>
+
+  <p>
+    If you choose to show reset alerts on any site, Chrome asks you for permission to
+    show them on other websites. The extension then only adds its alert banner to those
+    pages when a usage limit resets. It does not read their content.
   </p>
 
   <h2>Information the extension accesses</h2>
@@ -67,7 +73,8 @@
   <ul>
     <li>Visible Claude page content, including conversation text shown in the active Claude page.</li>
     <li>Claude usage information, such as usage percentages, reset times, message counts, and quota information.</li>
-    <li>Claude conversation metadata used to estimate context window usage, token usage, cache timing, and usage history.</li>
+    <li>Claude conversation metadata used to estimate context window usage, token usage, and usage history.</li>
+    <li>The organization ID in the addresses of Claude's own requests on the page, so usage is fetched for the Claude organization you're using.</li>
     <li>Extension settings, such as display preferences for the usage bar, context ring, pace display, and overlay visibility.</li>
   </ul>
 
@@ -106,8 +113,8 @@
   <ul>
     <li>Usage estimates and sanitized usage snapshots.</li>
     <li>Message counts and token/context estimates.</li>
-    <li>Optional usage history used to display trends or pace information, only when weekly learning is enabled.</li>
-    <li>Your Claude organization ID, used to avoid repeated lookup requests.</li>
+    <li>Numeric usage history (percentages and times) used for pace estimates, unless you turn Pacing off.</li>
+    <li>Your Claude organization ID, so requests go to the organization you're using.</li>
     <li>Extension display settings and preferences.</li>
     <li>The language Claude's interface is set to, so the extension can follow it.</li>
     <li>If you turn on the optional thread view: chat IDs and timestamps, so your sidebar keeps its order after a reload. These are deleted when you turn the thread view off.</li>
@@ -132,7 +139,7 @@
   <p>
     Information accessed by the extension is used only to provide Claude Usage Bar's
     user-facing features, including usage percentages, reset timing, context estimates,
-    cache timing, and local usage history.
+    pace estimates, and local usage history.
   </p>
 
   <p>

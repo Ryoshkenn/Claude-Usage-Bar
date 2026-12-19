@@ -30,7 +30,8 @@ purpose.
   context usage.
 - It does not store prompts, responses, uploaded file contents, cookies,
   passwords, authorization headers, or authentication tokens.
-- Optional weekly learning history is stored locally only when you enable it.
+- Numeric usage samples for pace estimates are kept locally. Turn Pacing off to
+  stop collecting them.
 
 Read the full [privacy policy](docs/privacy-policy.html).
 
