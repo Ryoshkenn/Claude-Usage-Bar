@@ -233,6 +233,34 @@ describe("message rail", () => {
     expect(rail().classList.contains("cub-message-rail--compact")).toBe(true);
   });
 
+  it("hides while a panel covers the chat, and comes back when it's gone", () => {
+    vi.stubGlobal("innerWidth", 1024);
+    vi.stubGlobal("innerHeight", 768);
+    const scroller = chatBesidePanel(600);
+    const doc = document.createElement("iframe");
+    document.body.appendChild(doc);
+    const original = document.elementsFromPoint;
+    try {
+      // A doc drawn over the whole chat column (narrow window): the scroller
+      // keeps its box, but what's on top is the doc.
+      let covered = true;
+      document.elementsFromPoint = () => {
+        const stack = [...document.querySelectorAll<HTMLElement>(`${RAIL}, ${RAIL} *`)];
+        return covered ? [...stack, doc, scroller] : [...stack, scroller.firstElementChild as Element, scroller];
+      };
+      tickMessageRail();
+      expect(rail().style.display).toBe("none");
+
+      // The doc closes: the rail's own nodes over the scroller don't count.
+      covered = false;
+      tickMessageRail();
+      expect(rail().style.display).toBe("");
+      expect(rail().style.right).toBe("244px");
+    } finally {
+      document.elementsFromPoint = original;
+    }
+  });
+
   it("goes away when switched off", () => {
     addUserMessage("a");
     addUserMessage("b");

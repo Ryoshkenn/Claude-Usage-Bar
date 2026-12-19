@@ -45,6 +45,7 @@ import {
 } from "./contentLifecycle";
 import "./pageOverrides.css";
 import { removeMessageRail, syncMessageRailTheme, tickMessageRail } from "./messageRail";
+import { isShownOnScreen } from "./onScreen";
 import { initSettingsPage, openUsageBarSettings, tickSettingsPage } from "./settingsPage";
 import "./styles.css";
 import { initThreadSidebar, syncThreadSidebar, syncThreadSidebarTheme } from "./threadSidebar";
@@ -514,12 +515,12 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
   }
   observeChinComposer(composer);
 
-  // A closed composer (e.g. a Claude doc opened full screen) stays in the DOM
-  // with no layout box. Every rect below would be zeros and pin the bar to the
-  // top-left corner, so hide it until the composer has a box again. The resize
-  // observer on the composer fires when it reappears.
-  const composerRect = composer.getBoundingClientRect();
-  if (composerRect.width <= 0 || composerRect.height <= 0) {
+  // A closed composer stays in the DOM with no layout box, and at narrow widths
+  // an open doc or artifact covers the chat column, composer and all, while it
+  // keeps its box. Either way there's no row to sit in: hide until it's back on
+  // screen (see isShownOnScreen). The resize observers on the composer and
+  // its ancestors, and the refresh after page mutations, bring it back.
+  if (!isShownOnScreen(composer)) {
     setChinDisclaimerHidden(null);
     host.style.setProperty("display", "none", "important");
     return true;

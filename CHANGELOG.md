@@ -15,6 +15,7 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
 - In chats, Usage Bar could hide Claude's whole composer toolbar (attach, voice, the model picker) when Claude placed its disclaimer directly in that row.
 - The usage bar sat 1–4px above Claude's composer buttons, most in chats once you'd typed or in a narrow window. It's now centred on them in every composer.
 - The usage bar no longer lags behind for a second when you show or hide Claude's sidebar.
+- In a narrow window with a Claude doc or artifact open over the chat, the usage bar and the message navigator no longer float on top of it. They hide until the chat is back.
 - People in more than one Claude organization (say, a personal plan and a Team seat) could see another organization's usage, and context counts could fail. Usage Bar now asks about the organization Claude is showing, and follows a switch straight away.
 - A message sent while a background refresh was running could go uncounted in the "messages left" estimate.
 - The thread view works with Claude's current sidebar. Status lines no longer overlap the titles, threads waiting on you or still running show as cards again, the nav links fold into the icon row, pinned Code projects and the Pinned heading are back, project chats line up with the rest, and the date headers no longer show a lighter band.

@@ -1,3 +1,5 @@
+import { isShownOnScreen } from "./onScreen";
+
 const USER_MSG_SELECTORS = [
   '[data-testid="user-message"]',
   '[data-message-author-role="user"]',
@@ -508,10 +510,17 @@ const viewportWidth = (): number => document.documentElement.clientWidth || wind
 // pulled in beside the chat) never ends up under it. Where it would run into
 // the messages (a narrow chat), the dashes become dots that open back into
 // lines while the rail is hovered.
+// It hides while the transcript is covered: at narrow widths an open doc or
+// artifact is drawn over the whole chat column, which keeps its box underneath.
 const placeRail = (): void => {
   if (!railEl) return;
   const vw = viewportWidth();
   const rect = anchorScroller?.isConnected ? anchorScroller.getBoundingClientRect() : null;
+  if (anchorScroller?.isConnected && !isShownOnScreen(anchorScroller)) {
+    railEl.style.setProperty("display", "none");
+    return;
+  }
+  railEl.style.removeProperty("display");
   let right = RAIL_EDGE_GAP;
   if (rect && rect.width > 0 && rect.height > 0) {
     right = Math.max(0, vw - rect.right) + RAIL_EDGE_GAP;
