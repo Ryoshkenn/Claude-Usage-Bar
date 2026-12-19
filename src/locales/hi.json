@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "प्रॉम्प्ट कैश समय उपलब्ध नहीं"
-  },
-  "cacheUnknown": {
-    "message": "कैश अज्ञात"
-  },
-  "cacheExpired": {
-    "message": "प्रॉम्प्ट कैश समाप्त"
-  },
-  "cacheExpiresIn": {
-    "message": "प्रॉम्प्ट कैश $1 में समाप्त होगा"
-  },
-  "expiredShort": {
-    "message": "समाप्त"
-  },
-  "cacheHasExpired": {
-    "message": "प्रॉम्प्ट कैश समाप्त हो गया है"
-  },
-  "cacheSavings": {
-    "message": "कैश किए गए टोकन इनपुट लागत में ~90% की बचत करते हैं"
-  },
   "ringSession": {
     "message": "5-घंटे का सत्र"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "संदर्भ विंडो"
-  },
-  "setSecCacheTimer": {
-    "message": "कैश टाइमर"
   },
   "setShowOverlay": {
     "message": "ओवरले दिखाएं"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "मौजूदा चैट कितनी भर चुकी है।"
   },
-  "setCacheTimerDesc": {
-    "message": "प्रॉम्प्ट कैश सक्रिय रहने तक चैट हेडर में काउंटडाउन।"
-  },
   "setPacing": {
     "message": "गति अनुमान दिखाएँ"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 दिन बाद"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard बंद किया जा रहा है"
-  },
-  "clipRetiringBody": {
-    "message": "इसे भविष्य के अपडेट में हटा दिया जाएगा।"
-  },
-  "clipRetiringPs": {
-    "message": "विशेष: स्किल्स (Skills) यही काम और इससे भी अधिक कर सकते हैं।"
-  },
-  "clipConvertToSkills": {
-    "message": "मेरे प्रॉम्प्ट्स को स्किल्स में बदलें"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar में आपका स्वागत है!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "चैट के दाएँ किनारे पर निशान, आपके भेजे हर संदेश के लिए एक। उस पर जाने के लिए किसी पर भी क्लिक करें।"
   },
-  "sessionNotUsedYet": {
-    "message": "अभी तक उपयोग नहीं हुआ"
+  "sessionStartsOnSend": {
+    "message": "भेजते ही शुरू होगा · ~$1 पर रीसेट"
   },
   "introNew": {
     "message": "Usage Bar में नया"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "बीटा"
-  },
-  "setBetaLearnedPace": {
-    "message": "सीखा हुआ गति निशान"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "साप्ताहिक गति निशान सीधी रेखा के बजाय उन घंटों का अनुसरण करता है जब आप आमतौर पर Claude का उपयोग करते हैं। एक सप्ताह की सीख पूरी होने तक यह सीधा रहता है।"
-  },
-  "setBetaCompact": {
-    "message": "संक्षिप्त करें बटन"
-  },
-  "setBetaCompactDesc": {
-    "message": "जब कोई चैट 250K टोकन पार कर ले और उसका कैश समाप्त हो जाए, तो संक्षिप्त करें बटन नई चैट शुरू करने के लिए हैंडऑफ़ सारांश का अनुरोध तैयार करता है।"
-  },
-  "setSecLegacy": {
-    "message": "पुरानी सुविधाएँ"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "यूसेज बार के पास वाले ⌘ बटन से प्रॉम्प्ट सहेजता है, जिन्हें आप कंपोज़र में पेस्ट कर सकते हैं।"
-  },
-  "compactButton": {
-    "message": "संक्षिप्त करें"
-  },
-  "compactAria": {
-    "message": "यह चैट संक्षिप्त करें: नई चैट के लिए हैंडऑफ़ सारांश तैयार करें"
-  },
-  "compactPrompt": {
-    "message": "इस बातचीत को एक संक्षिप्त हैंडऑफ़ के रूप में सारांशित करें जिसे मैं नई चैट में चिपका सकूँ: लक्ष्य, मुख्य निर्णय, वर्तमान स्थिति, खुले प्रश्न, और कोई भी कोड या तथ्य जिनकी मुझे अभी भी ज़रूरत होगी। इसे संक्षिप्त रखें।"
-  },
-  "compactTitleUpdate": {
-    "message": "शुरुआत अलग पंक्ति में नई चैट के शीर्षक से करें: इस चैट का नाम “$1” है, इसलिए उस शीर्षक को अभी की स्थिति के हिसाब से अपडेट करें।"
-  },
-  "compactTitleNew": {
-    "message": "शुरुआत अलग पंक्ति में नई चैट के लिए अभी की स्थिति पर आधारित एक छोटे शीर्षक से करें।"
-  },
-  "compactTooltip": {
-    "message": "कैश समाप्त हो गया है, इसलिए आपका अगला संदेश सभी $1 टोकन पूरी कीमत पर दोबारा पढ़ेगा। यह नई चैट में ले जाने के लिए हैंडऑफ़ सारांश का अनुरोध तैयार करता है।"
   }
 }

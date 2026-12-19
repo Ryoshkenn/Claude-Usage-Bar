@@ -13,9 +13,15 @@ import {
 } from "../shared/storage";
 import { normalizeModelFamily, getImageTierForModel } from "../shared/modelUsage";
 import { setLanguage } from "../shared/i18n";
-import type { ConversationContextResponse, RealUsageSnapshot, StorageShape, ThinkingLevel } from "../shared/types";
+import type {
+  ApiUsageResponse,
+  ConversationContextResponse,
+  RealUsageSnapshot,
+  StorageShape,
+  ThinkingLevel,
+} from "../shared/types";
 import { readClaudeDomSnapshot, readThinkingEnabled, resolveEffectiveThinkingLevel } from "./claudeDom";
-import { CacheTimer, ContentApp } from "./ContentApp";
+import { ContentApp } from "./ContentApp";
 import { OnboardingTour } from "./OnboardingTour";
 import { threadIntroAction, ThreadViewIntro } from "./ThreadViewIntro";
 import {
@@ -24,7 +30,6 @@ import {
   findCoworkControlsAnchor,
   findDesignSlot,
   findDisclaimerMount,
-  findNewChatInsertionPoint,
   findToolbarSlot,
   FIT_LEVEL_HIDDEN,
   measureCardActionStrip,
@@ -32,7 +37,6 @@ import {
   pickControlSize,
   pickFitLevel,
   type ChinSlot,
-  type NewChatInsertionPoint,
 } from "./composerMount";
 import {
   hasMeaningfulChatUsageChange,
@@ -45,7 +49,7 @@ import { initSettingsPage, openUsageBarSettings, tickSettingsPage } from "./sett
 import "./styles.css";
 import { initThreadSidebar, syncThreadSidebar, syncThreadSidebarTheme } from "./threadSidebar";
 import { buildChatUsage, deriveDailyIncrement, rollDailyUsageForward } from "./usageEstimator";
-import { messageToSnapshot } from "./usageProbeBridge";
+import { messageToOrganizationId, messageToSnapshot } from "./usageProbeBridge";
 
 // Each content-script instance gets a unique ID. When a newer instance starts
 // it writes its ID to the page; older instances see they're displaced and stop.
@@ -81,13 +85,6 @@ let lastSyncedLanguage = "";
 // authority — is readable solely while the menu is open, so we remember its last
 // value across DOM reads. undefined until the switch has ever been seen.
 let lastKnownThinkingEnabled: boolean | undefined;
-
-// Cache timer state
-let cacheTimerRoot: ReturnType<typeof createRoot> | null = null;
-let cacheTimerHost: HTMLElement | null = null;
-let cacheTimerParent: HTMLElement | null = null;
-let streamingEndedAt: number | null = null;
-let wasStreaming = false;
 
 // Onboarding tour state
 let tourRoot: ReturnType<typeof createRoot> | null = null;
@@ -136,13 +133,12 @@ const readElementLightMode = (element: Element | null): boolean | null => {
 };
 
 // True for elements that belong to this extension's own overlay (bar, tooltips,
-// popups, cache timer, message rail). Their colors are our own theming, not
+// popups, message rail). Their colors are our own theming, not
 // Claude's, so they must never feed theme detection — otherwise hovering the bar,
 // which pops a dark tooltip over the viewport center, flips us into dark mode.
 const isOwnElement = (el: Element | null): boolean =>
   !!el &&
   (Boolean(host?.contains(el)) ||
-    Boolean(cacheTimerHost?.contains(el)) ||
     el.closest?.('#claude-usage-bar-root, [class*="cub-"]') != null);
 
 const readComputedLightMode = (): boolean | null => {
@@ -204,7 +200,6 @@ const syncTheme = () => {
   const light = isLightMode();
   const theme = light ? "light" : "dark";
   host?.classList.toggle("cub-theme-light", light);
-  cacheTimerHost?.classList.toggle("cub-theme-light", light);
   syncMessageRailTheme(light);
   syncThreadSidebarTheme(light);
   if (theme !== lastSyncedTheme && extensionAlive()) {
@@ -267,11 +262,6 @@ const removeUsageBarHost = () => {
   if (mountedDisclaimerMount) {
     disclaimerResizeObserver?.unobserve(mountedDisclaimerMount);
   }
-  if (host?.classList.contains("cub-new-chat-inline")) {
-    host.classList.remove("cub-new-chat-inline");
-    host.style.removeProperty("display");
-    applyFixedHostStyles();
-  }
   host?.remove();
   mountedDisclaimerMount = null;
   removeStaleHosts();
@@ -298,7 +288,7 @@ const findCoverBackground = (element: HTMLElement): string => {
 };
 
 const positionUsageBarHost = () => {
-  if (!host || host.classList.contains("cub-new-chat-inline")) {
+  if (!host) {
     return;
   }
   if (!mountedDisclaimerMount || !document.body.contains(mountedDisclaimerMount)) {
@@ -356,71 +346,7 @@ const positionUsageBarHost = () => {
   host.style.setProperty("background-color", findCoverBackground(mountedDisclaimerMount), "important");
 };
 
-// Selector for Claude's stop-generation button (appears while streaming)
-const STOP_BTN_SELECTOR = 'button[aria-label*="Stop"]';
-
 const getConversationId = (): string | null => location.pathname.match(/\/chat\/([^/?]+)/)?.[1] ?? null;
-
-const findCacheTimerParent = (): HTMLElement | null => {
-  // Mount inside the header's flexible spacer so the timer sits left-aligned
-  // right after the title area. The spacer is a plain div Claude never puts
-  // children in, so React won't reconcile our host away. It exists on every
-  // page (not just conversations), so gate on a conversation URL ourselves.
-  // (Was chat-title-split's parent before Claude dropped that testid.)
-  if (!getConversationId()) {
-    return null;
-  }
-  return document.querySelector<HTMLElement>("[data-header-spacer]");
-};
-
-const mountCacheTimerInHeader = (): boolean => {
-  const parent = findCacheTimerParent();
-  if (!parent) {
-    return false;
-  }
-
-  if (parent !== cacheTimerParent || (cacheTimerHost && !parent.contains(cacheTimerHost))) {
-    cacheTimerHost?.remove();
-    cacheTimerHost = null;
-    cacheTimerRoot = null;
-    cacheTimerParent = parent;
-  }
-
-  if (!cacheTimerHost) {
-    cacheTimerHost = document.createElement("span");
-    cacheTimerHost.id = "claude-cache-timer-host";
-    cacheTimerHost.classList.toggle("cub-theme-light", isLightMode());
-    parent.appendChild(cacheTimerHost);
-    cacheTimerRoot = createRoot(cacheTimerHost);
-  }
-
-  return true;
-};
-
-const removeCacheTimer = () => {
-  cacheTimerRoot?.render(null);
-  cacheTimerHost?.remove();
-  cacheTimerHost = null;
-  cacheTimerRoot = null;
-  cacheTimerParent = null;
-};
-
-const renderCacheTimer = () => {
-  if (storageState?.settings.legacyCacheTimer !== true) {
-    removeCacheTimer();
-    return;
-  }
-  if (!mountCacheTimerInHeader()) {
-    // The spacer outlives navigation to non-conversation pages; drop the host.
-    removeCacheTimer();
-    return;
-  }
-  cacheTimerRoot?.render(
-    <React.StrictMode>
-      <CacheTimer cacheExpiresAt={storageState?.chatUsage.cacheExpiresAt} fallbackStartedAt={streamingEndedAt} />
-    </React.StrictMode>,
-  );
-};
 
 // The message navigator follows its setting; it only shows in chats with a few
 // of your messages.
@@ -478,60 +404,6 @@ const renderTour = () => {
   );
 };
 
-const checkStreamingState = () => {
-  const isStreaming = !!document.querySelector(STOP_BTN_SELECTOR);
-  if (wasStreaming && !isStreaming) {
-    streamingEndedAt = Date.now();
-    renderCacheTimer();
-  }
-  wasStreaming = isStreaming;
-};
-
-const mountHostInline = (insertion: NewChatInsertionPoint | null): boolean => {
-  ensureHost();
-  if (!host) {
-    return false;
-  }
-
-  if (!insertion || !document.body.contains(insertion.parent)) {
-    return false;
-  }
-  const { parent, anchor } = insertion;
-
-  if (mountedDisclaimerMount) {
-    disclaimerResizeObserver?.unobserve(mountedDisclaimerMount);
-    mountedDisclaimerMount = null;
-  }
-
-  host.classList.add("cub-new-chat-inline");
-  // Drop the fixed-overlay styles from disclaimer mode; layout below the card
-  // comes from CSS. (Inline `!important` beats stylesheet `!important`, so the
-  // fixed position/z-index must be removed here, not just overridden.)
-  host.style.removeProperty("position");
-  host.style.removeProperty("z-index");
-  host.style.removeProperty("pointer-events");
-  host.style.removeProperty("left");
-  host.style.removeProperty("top");
-  host.style.removeProperty("width");
-  host.style.removeProperty("height");
-  host.style.removeProperty("background-color");
-  host.style.removeProperty("display");
-  host.style.setProperty("display", "flex", "important");
-
-  // (Re)insert directly below the whole composer card. Claude rebuilds the
-  // composer on keystrokes, which can detach our host, so re-insert whenever
-  // it drifted out of place.
-  if (host.parentElement !== parent || (anchor && host.nextElementSibling !== anchor)) {
-    parent.insertBefore(host, anchor);
-  } else if (!parent.contains(host)) {
-    parent.insertBefore(host, anchor);
-  }
-
-  removeStaleHosts();
-
-  return true;
-};
-
 // Breathing room between the bar and the chin controls on each side.
 const CHIN_GAP_PADDING_PX = 12;
 
@@ -543,16 +415,24 @@ const setChinDisclaimerHidden = (disclaimer: HTMLElement | null) => {
   disclaimer?.style.setProperty("visibility", "hidden", "important");
 };
 
+// The composer and every box around it. Showing or hiding Claude's sidebar (or
+// a panel beside the chat) moves the composer without resizing it, so watching
+// it alone left the bar where it was until the next debounced refresh (up to
+// ~1.3s); its ancestors do change size, so watch them too.
+let chinObservedBoxes: HTMLElement[] = [];
+
 const observeChinComposer = (composer: HTMLElement | null) => {
   if (chinObservedComposer === composer) {
     return;
   }
-  if (chinObservedComposer) {
-    disclaimerResizeObserver?.unobserve(chinObservedComposer);
+  for (const box of chinObservedBoxes) {
+    disclaimerResizeObserver?.unobserve(box);
   }
+  chinObservedBoxes = [];
   chinObservedComposer = composer;
-  if (composer) {
-    disclaimerResizeObserver?.observe(composer);
+  for (let box = composer; box && box !== document.documentElement; box = box.parentElement) {
+    chinObservedBoxes.push(box);
+    disclaimerResizeObserver?.observe(box);
   }
 };
 
@@ -645,10 +525,6 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
     return true;
   }
 
-  if (host.classList.contains("cub-new-chat-inline")) {
-    host.classList.remove("cub-new-chat-inline");
-    applyFixedHostStyles();
-  }
   host.classList.add("cub-chin-overlay");
   if (host.parentElement !== document.body) {
     document.body.appendChild(host);
@@ -688,26 +564,30 @@ const mountHostInChin = ({ composer, row }: ChinSlot): boolean => {
     return true;
   }
 
+  // The host spans the strip / row's height but is centred on Claude's own
+  // controls there (see controlsCenterY), falling back to the box's middle.
+  // The top is left unrounded: Claude's buttons sit on fractional pixels too.
   let left: number;
-  let top: number;
+  let centerY: number;
   let height: number;
   if (useStrip && strip?.gap) {
     setChinDisclaimerHidden(null);
     left = strip.gap.left + CHIN_GAP_PADDING_PX;
-    top = strip.top;
     height = strip.height;
+    centerY = strip.centerY ?? strip.top + strip.height / 2;
   } else {
     // Left-aligned in the free middle of the chin, just past + / mic.
     setChinDisclaimerHidden(findChinDisclaimer(row));
     left = (gap?.left ?? rowRect.left) + CHIN_GAP_PADDING_PX;
-    top = rowRect.top;
     height = rowRect.height;
+    centerY = gap?.centerY ?? rowRect.top + rowRect.height / 2;
   }
+  const hostHeight = Math.max(24, Math.round(height));
 
   host.style.setProperty("left", `${Math.round(left)}px`, "important");
-  host.style.setProperty("top", `${Math.round(top)}px`, "important");
+  host.style.setProperty("top", `${+(centerY - hostHeight / 2).toFixed(2)}px`, "important");
   host.style.removeProperty("width");
-  host.style.setProperty("height", `${Math.max(24, Math.round(height))}px`, "important");
+  host.style.setProperty("height", `${hostHeight}px`, "important");
   host.style.removeProperty("background-color");
   return true;
 };
@@ -747,21 +627,11 @@ const mountHostOverDisclaimer = (): boolean => {
     return mountHostInChin(chin);
   }
   releaseChin();
+  // No composer row and no disclaimer to sit over: no bar. It never takes a
+  // row of its own under the composer.
   if (!disclaimerMount) {
-    // No disclaimer row (e.g. claude.ai/new): fall back to a row directly
-    // below the whole composer card, scoped to /new.
-    if (isNewChatPage() && mountHostInline(findNewChatInsertionPoint())) {
-      return true;
-    }
     removeUsageBarHost();
     return false;
-  }
-
-  // Leaving inline /new mode: restore fixed-overlay styling.
-  if (host.classList.contains("cub-new-chat-inline")) {
-    host.classList.remove("cub-new-chat-inline");
-    host.style.removeProperty("display");
-    applyFixedHostStyles();
   }
 
   if (mountedDisclaimerMount !== disclaimerMount) {
@@ -788,7 +658,6 @@ const render = () => {
   }
   // Independent of showOverlay: the sidebar view is its own option.
   syncThreadSidebar(storageState.settings);
-  renderCacheTimer();
   syncMessageRail();
   if (!storageState.settings.showOverlay) {
     removeUsageBarHost();
@@ -805,8 +674,6 @@ const render = () => {
         barMetric: "session" as const,
         // No conversation on /design, so context can't be estimated — hide the wheel.
         showWheel: false,
-        legacyPromptClipboard: false,
-        ringTarget: "hidden" as const,
       }
     : isTourRunning()
       ? // The tour's first steps point at the bar and its details panel — show
@@ -866,19 +733,45 @@ interface UsageRefreshSample {
   messageCount?: number;
 }
 
-const requestApiUsageRefresh = (force = false, sample?: UsageRefreshSample, skipHistory = false) => {
+// The organization Claude's own requests go to, as the page probe sees them.
+// Sent with every usage and context fetch, so the worker asks about the
+// organization this page is using rather than the first one on the account.
+let activeOrganizationId: string | undefined;
+
+const handleOrganizationMessage = (event: MessageEvent) => {
+  const organizationId = messageToOrganizationId(event);
+  if (!organizationId || organizationId === activeOrganizationId) return;
+  activeOrganizationId = organizationId;
+  // The worker refetches straight away if it was asking about another one. When
+  // it was, this chat's context was looked up under the wrong organization too.
+  requestApiUsageRefresh(false, undefined, true, (response) => {
+    const conversationId = getConversationId();
+    if (response?.switchedOrganization && conversationId) {
+      requestConversationContextRefresh(conversationId);
+    }
+  });
+};
+
+const requestApiUsageRefresh = (
+  force = false,
+  sample?: UsageRefreshSample,
+  skipHistory = false,
+  onResponse?: (response: ApiUsageResponse | undefined) => void,
+) => {
   if (!extensionAlive()) return;
   chrome.runtime.sendMessage(
     {
       type: MESSAGE_TYPES.fetchApiUsage,
       force,
       skipHistory,
+      organizationId: activeOrganizationId,
       modelLabel: sample?.modelLabel,
       thinkingLevel: sample?.thinkingLevel,
       messageCount: sample?.messageCount,
     },
-    () => {
+    (response: ApiUsageResponse | undefined) => {
       void chrome.runtime.lastError;
+      onResponse?.(response);
     },
   );
 };
@@ -912,7 +805,7 @@ const maybeRefreshUsage = () => {
 const requestConversationContextRefresh = (conversationId: string) => {
   if (!extensionAlive()) return;
   chrome.runtime.sendMessage(
-    { type: MESSAGE_TYPES.fetchConversationContext, conversationId },
+    { type: MESSAGE_TYPES.fetchConversationContext, conversationId, organizationId: activeOrganizationId },
     (response: ConversationContextResponse | undefined) => {
       void chrome.runtime.lastError;
       if (!storageState) {
@@ -1008,18 +901,11 @@ const refreshUsage = async () => {
     getImageTierForModel(snapshot.modelLabel ?? storageState.realUsageSnapshot?.modelLabel),
   );
 
-  checkStreamingState();
-
   // Trigger a forced API refresh when a new message is sent or the URL changes (new chat).
   const currentUrl = location.href;
   const conversationId = getConversationId();
   const messageSent = snapshot.visibleSentCount > lastSentCount;
   const urlChanged = currentUrl !== lastApiRefreshUrl;
-
-  if (urlChanged) {
-    streamingEndedAt = null;
-    renderCacheTimer();
-  }
 
   if (messageSent || urlChanged) {
     lastSentCount = snapshot.visibleSentCount;
@@ -1200,6 +1086,7 @@ const init = async () => {
   requestApiUsageRefresh(isDesignPage());
 
   window.addEventListener("message", (event) => {
+    handleOrganizationMessage(event);
     void handleRealUsageMessage(event);
   });
 
@@ -1233,10 +1120,10 @@ const init = async () => {
       return;
     }
 
-    // Prompt clipboard and the thread view's marks and open / settled lists
-    // manage their own storage; skip their changes to avoid flicker.
+    // The thread view's marks and open / settled lists manage their own
+    // storage; skip their changes to avoid flicker.
     const changeKeys = Object.keys(changes);
-    const selfManaged: string[] = [STORAGE_KEYS.prompts, STORAGE_KEYS.threadPlaces, STORAGE_KEYS.threadActivity];
+    const selfManaged: string[] = [STORAGE_KEYS.threadPlaces, STORAGE_KEYS.threadActivity];
     if (changeKeys.every((key) => selfManaged.includes(key))) {
       return;
     }

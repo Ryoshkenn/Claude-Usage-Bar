@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Timing van promptcache niet beschikbaar"
-  },
-  "cacheUnknown": {
-    "message": "cache onbekend"
-  },
-  "cacheExpired": {
-    "message": "Promptcache verlopen"
-  },
-  "cacheExpiresIn": {
-    "message": "Promptcache verloopt over $1"
-  },
-  "expiredShort": {
-    "message": "verlopen"
-  },
-  "cacheHasExpired": {
-    "message": "Promptcache is verlopen"
-  },
-  "cacheSavings": {
-    "message": "Gecachete tokens besparen ~90% op invoerkosten"
-  },
   "ringSession": {
     "message": "5-uursessie"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Contextvenster"
-  },
-  "setSecCacheTimer": {
-    "message": "Cachetimer"
   },
   "setShowOverlay": {
     "message": "Overlay tonen"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Hoe vol het huidige gesprek is."
   },
-  "setCacheTimerDesc": {
-    "message": "Aftelklok in de chatkoptekst zolang de promptcache warm is."
-  },
   "setPacing": {
     "message": "Temposchattingen tonen"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Na 3 dagen"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt-klembord wordt stopgezet"
-  },
-  "clipRetiringBody": {
-    "message": "Het wordt in een toekomstige update verwijderd."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Skills kunnen hetzelfde en meer."
-  },
-  "clipConvertToSkills": {
-    "message": "Mijn prompts omzetten naar skills"
-  },
   "tourWelcomeTitle": {
     "message": "Welkom bij Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Streepjes aan de rechterkant van een chat, één voor elk bericht dat je hebt gestuurd. Klik erop om ernaartoe te springen."
   },
-  "sessionNotUsedYet": {
-    "message": "nog niet gebruikt"
+  "sessionStartsOnSend": {
+    "message": "start bij verzenden · reset ~$1"
   },
   "introNew": {
     "message": "Nieuw in Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Bèta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Geleerde tempomarkering"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "De wekelijkse tempomarkering volgt de uren waarop je Claude meestal gebruikt in plaats van een rechte lijn. Recht totdat er een week is geleerd."
-  },
-  "setBetaCompact": {
-    "message": "Compact-knop"
-  },
-  "setBetaCompactDesc": {
-    "message": "Zodra een chat boven 250K tokens komt en de cache is verlopen, stelt een Compact-knop een verzoek op voor een overdrachtssamenvatting om een nieuwe chat mee te beginnen."
-  },
-  "setSecLegacy": {
-    "message": "Oudere functies"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt-klembord"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Bewaart prompts die je via een ⌘-knop naast de gebruiksbalk in het invoerveld kunt plakken."
-  },
-  "compactButton": {
-    "message": "Compact"
-  },
-  "compactAria": {
-    "message": "Deze chat compact maken: een overdrachtssamenvatting voor een nieuwe chat opstellen"
-  },
-  "compactPrompt": {
-    "message": "Vat dit gesprek samen als een compacte overdracht die ik in een nieuwe chat kan plakken: het doel, belangrijke beslissingen, de huidige stand, open vragen en alle code of feiten die ik nog nodig heb. Houd het beknopt."
-  },
-  "compactTitleUpdate": {
-    "message": "Begin met een titel voor de nieuwe chat op een eigen regel: deze chat heet ‘$1’, dus werk die titel bij naar waar het nu staat."
-  },
-  "compactTitleNew": {
-    "message": "Begin met een korte titel voor de nieuwe chat op een eigen regel, op basis van waar het nu staat."
-  },
-  "compactTooltip": {
-    "message": "De cache is verlopen, dus je volgende bericht leest alle $1 tokens opnieuw tegen de volle prijs. Dit stelt een verzoek op voor een overdrachtssamenvatting voor een nieuwe chat."
   }
 }

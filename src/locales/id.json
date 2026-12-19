@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Waktu cache prompt tidak tersedia"
-  },
-  "cacheUnknown": {
-    "message": "cache tidak diketahui"
-  },
-  "cacheExpired": {
-    "message": "Cache prompt kedaluwarsa"
-  },
-  "cacheExpiresIn": {
-    "message": "Cache prompt berakhir dalam $1"
-  },
-  "expiredShort": {
-    "message": "kedaluwarsa"
-  },
-  "cacheHasExpired": {
-    "message": "Cache prompt telah kedaluwarsa"
-  },
-  "cacheSavings": {
-    "message": "Token ter-cache hemat ~90% biaya input"
-  },
   "ringSession": {
     "message": "Sesi 5 jam"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Jendela konteks"
-  },
-  "setSecCacheTimer": {
-    "message": "Timer cache"
   },
   "setShowOverlay": {
     "message": "Tampilkan overlay"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Seberapa penuh chat saat ini."
   },
-  "setCacheTimerDesc": {
-    "message": "Hitung mundur di header chat selagi cache prompt aktif."
-  },
   "setPacing": {
     "message": "Tampilkan estimasi laju"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Setelah 3 hari"
   },
-  "clipRetiringTitle": {
-    "message": "Papan Klip Prompt akan dihentikan"
-  },
-  "clipRetiringBody": {
-    "message": "Fitur ini akan dihapus pada pembaruan mendatang."
-  },
-  "clipRetiringPs": {
-    "message": "NB: Skills bisa melakukan hal yang sama dan lebih banyak lagi."
-  },
-  "clipConvertToSkills": {
-    "message": "Ubah prompt saya menjadi skills"
-  },
   "tourWelcomeTitle": {
     "message": "Selamat datang di Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Penanda di tepi kanan obrolan untuk setiap pesan yang Anda kirim. Klik untuk melompat ke pesan tersebut."
   },
-  "sessionNotUsedYet": {
-    "message": "belum dipakai"
+  "sessionStartsOnSend": {
+    "message": "mulai saat Anda mengirim · reset ~$1"
   },
   "introNew": {
     "message": "Baru di Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Penanda laju yang dipelajari"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Penanda laju mingguan mengikuti jam-jam Anda biasa memakai Claude, bukan garis lurus. Tetap lurus sampai satu minggu pembelajaran terkumpul."
-  },
-  "setBetaCompact": {
-    "message": "Tombol Ringkas"
-  },
-  "setBetaCompactDesc": {
-    "message": "Saat chat melewati 250K token dan cache-nya kedaluwarsa, tombol Ringkas menyusun permintaan ringkasan serah terima untuk memulai chat baru."
-  },
-  "setSecLegacy": {
-    "message": "Fitur lama"
-  },
-  "setLegacyClipboard": {
-    "message": "Papan Klip Prompt"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Menyimpan prompt yang dapat Anda tempel ke kolom tulis dari tombol ⌘ di samping bilah penggunaan."
-  },
-  "compactButton": {
-    "message": "Ringkas"
-  },
-  "compactAria": {
-    "message": "Ringkas chat ini: susun ringkasan serah terima untuk chat baru"
-  },
-  "compactPrompt": {
-    "message": "Ringkas percakapan ini menjadi serah terima singkat yang bisa saya tempel ke chat baru: tujuan, keputusan penting, keadaan saat ini, pertanyaan terbuka, dan kode atau fakta apa pun yang masih saya perlukan. Buat singkat."
-  },
-  "compactTitleUpdate": {
-    "message": "Mulailah dengan judul untuk obrolan baru di barisnya sendiri: obrolan ini bernama “$1”, jadi perbarui judul itu sesuai keadaan sekarang."
-  },
-  "compactTitleNew": {
-    "message": "Mulailah dengan judul singkat untuk obrolan baru di barisnya sendiri, berdasarkan keadaan sekarang."
-  },
-  "compactTooltip": {
-    "message": "Cache sudah kedaluwarsa, jadi pesan berikutnya membaca ulang semua $1 token dengan harga penuh. Ini menyusun permintaan ringkasan serah terima untuk dibawa ke chat baru."
   }
 }

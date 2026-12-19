@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Tempo cache del prompt non disponibile"
-  },
-  "cacheUnknown": {
-    "message": "cache sconosciuta"
-  },
-  "cacheExpired": {
-    "message": "Cache del prompt scaduta"
-  },
-  "cacheExpiresIn": {
-    "message": "La cache del prompt scade tra $1"
-  },
-  "expiredShort": {
-    "message": "scaduta"
-  },
-  "cacheHasExpired": {
-    "message": "La cache del prompt è scaduta"
-  },
-  "cacheSavings": {
-    "message": "I token in cache risparmiano ~90% del costo di input"
-  },
   "ringSession": {
     "message": "Sessione di 5 ore"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Finestra di contesto"
-  },
-  "setSecCacheTimer": {
-    "message": "Timer della cache"
   },
   "setShowOverlay": {
     "message": "Mostra overlay"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Quanto è pieno il chat attuale."
   },
-  "setCacheTimerDesc": {
-    "message": "Conto alla rovescia nell'intestazione della chat finché la cache del prompt è attiva."
-  },
   "setPacing": {
     "message": "Mostra stime del ritmo"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Dopo 3 giorni"
   },
-  "clipRetiringTitle": {
-    "message": "Gli Appunti dei prompt verranno ritirati"
-  },
-  "clipRetiringBody": {
-    "message": "Verranno rimossi in un futuro aggiornamento."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Le competenze (Skills) fanno lo stesso e molto di più."
-  },
-  "clipConvertToSkills": {
-    "message": "Converti i miei prompt in competenze"
-  },
   "tourWelcomeTitle": {
     "message": "Benvenuto in Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Indicatori sul bordo destro della chat, uno per ogni messaggio che hai inviato. Fai clic su uno per raggiungerlo."
   },
-  "sessionNotUsedYet": {
-    "message": "non ancora utilizzato"
+  "sessionStartsOnSend": {
+    "message": "parte all'invio · ripristino ~$1"
   },
   "introNew": {
     "message": "Novità in Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Indicatore di ritmo appreso"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "L'indicatore di ritmo settimanale segue le ore in cui usi di solito Claude invece di una linea retta. Resta lineare finché non c'è una settimana di apprendimento."
-  },
-  "setBetaCompact": {
-    "message": "Pulsante Compatta"
-  },
-  "setBetaCompactDesc": {
-    "message": "Quando una chat supera i 250K token e la sua cache è scaduta, un pulsante Compatta prepara una richiesta di riepilogo di passaggio per iniziare una nuova chat."
-  },
-  "setSecLegacy": {
-    "message": "Funzioni precedenti"
-  },
-  "setLegacyClipboard": {
-    "message": "Appunti dei prompt"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Salva prompt da incollare nel campo di scrittura tramite un pulsante ⌘ accanto alla barra di utilizzo."
-  },
-  "compactButton": {
-    "message": "Compatta"
-  },
-  "compactAria": {
-    "message": "Compatta questa chat: prepara un riepilogo di passaggio per una nuova chat"
-  },
-  "compactPrompt": {
-    "message": "Riassumi questa conversazione come un passaggio compatto da incollare in una nuova chat: l'obiettivo, le decisioni chiave, lo stato attuale, le domande aperte e qualsiasi codice o fatto che mi servirà ancora. Sii conciso."
-  },
-  "compactTitleUpdate": {
-    "message": "Inizia con un titolo per la nuova chat su una riga a sé: questa chat si chiama «$1», quindi aggiorna quel titolo in base a come stanno le cose ora."
-  },
-  "compactTitleNew": {
-    "message": "Inizia con un titolo breve per la nuova chat su una riga a sé, in base a come stanno le cose ora."
-  },
-  "compactTooltip": {
-    "message": "La cache è scaduta, quindi il prossimo messaggio rileggerà tutti i $1 token a prezzo pieno. Questo prepara una richiesta di riepilogo di passaggio da portare in una nuova chat."
   }
 }

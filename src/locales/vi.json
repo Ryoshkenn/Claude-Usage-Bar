@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Không có thời gian bộ nhớ đệm prompt"
-  },
-  "cacheUnknown": {
-    "message": "không rõ bộ nhớ đệm"
-  },
-  "cacheExpired": {
-    "message": "Bộ nhớ đệm prompt đã hết hạn"
-  },
-  "cacheExpiresIn": {
-    "message": "Bộ nhớ đệm prompt hết hạn sau $1"
-  },
-  "expiredShort": {
-    "message": "đã hết hạn"
-  },
-  "cacheHasExpired": {
-    "message": "Bộ nhớ đệm prompt đã hết hạn"
-  },
-  "cacheSavings": {
-    "message": "Token trong bộ nhớ đệm tiết kiệm ~90% chi phí đầu vào"
-  },
   "ringSession": {
     "message": "Phiên 5 giờ"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Cửa sổ ngữ cảnh"
-  },
-  "setSecCacheTimer": {
-    "message": "Bộ đếm bộ nhớ đệm"
   },
   "setShowOverlay": {
     "message": "Hiện lớp phủ"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Mức độ đầy của cuộc trò chuyện hiện tại."
   },
-  "setCacheTimerDesc": {
-    "message": "Đồng hồ đếm ngược ở đầu khung chat khi bộ nhớ đệm prompt còn hiệu lực."
-  },
   "setPacing": {
     "message": "Hiện ước tính tốc độ"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Sau 3 ngày"
   },
-  "clipRetiringTitle": {
-    "message": "Bảng nhớ tạm câu lệnh sắp ngừng hoạt động"
-  },
-  "clipRetiringBody": {
-    "message": "Tính năng này sẽ bị xóa trong bản cập nhật tới."
-  },
-  "clipRetiringPs": {
-    "message": "T.B. Kỹ năng (Skills) có thể làm điều tương tự và hơn thế nữa."
-  },
-  "clipConvertToSkills": {
-    "message": "Chuyển đổi câu lệnh của tôi thành kỹ năng"
-  },
   "tourWelcomeTitle": {
     "message": "Chào mừng đến với Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Các vạch đánh dấu ở cạnh phải cuộc trò chuyện, tương ứng với từng tin nhắn bạn đã gửi. Nhấp vào một vạch để chuyển đến tin nhắn đó."
   },
-  "sessionNotUsedYet": {
-    "message": "chưa sử dụng"
+  "sessionStartsOnSend": {
+    "message": "bắt đầu khi bạn gửi · đặt lại ~$1"
   },
   "introNew": {
     "message": "Mới trong Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Mốc nhịp độ đã học"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Mốc nhịp độ hằng tuần đi theo những giờ bạn thường dùng Claude thay vì một đường thẳng. Vẫn là đường thẳng cho đến khi học đủ một tuần."
-  },
-  "setBetaCompact": {
-    "message": "Nút Thu gọn"
-  },
-  "setBetaCompactDesc": {
-    "message": "Khi một cuộc trò chuyện vượt 250K token và bộ nhớ đệm đã hết hạn, nút Thu gọn sẽ soạn yêu cầu tóm tắt bàn giao để bắt đầu cuộc trò chuyện mới."
-  },
-  "setSecLegacy": {
-    "message": "Tính năng cũ"
-  },
-  "setLegacyClipboard": {
-    "message": "Bảng nhớ tạm câu lệnh"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Lưu các câu lệnh để dán vào ô soạn thảo từ nút ⌘ cạnh thanh mức sử dụng."
-  },
-  "compactButton": {
-    "message": "Thu gọn"
-  },
-  "compactAria": {
-    "message": "Thu gọn cuộc trò chuyện: soạn bản tóm tắt bàn giao cho cuộc trò chuyện mới"
-  },
-  "compactPrompt": {
-    "message": "Hãy tóm tắt cuộc trò chuyện này thành một bản bàn giao ngắn gọn để tôi dán vào cuộc trò chuyện mới: mục tiêu, các quyết định chính, tình trạng hiện tại, câu hỏi còn mở và mọi đoạn mã hay dữ kiện tôi vẫn cần. Giữ ngắn gọn."
-  },
-  "compactTitleUpdate": {
-    "message": "Bắt đầu bằng tiêu đề cho cuộc trò chuyện mới trên một dòng riêng: cuộc trò chuyện này tên là “$1”, hãy cập nhật tiêu đề đó theo tình hình hiện tại."
-  },
-  "compactTitleNew": {
-    "message": "Bắt đầu bằng một tiêu đề ngắn cho cuộc trò chuyện mới trên một dòng riêng, dựa trên tình hình hiện tại."
-  },
-  "compactTooltip": {
-    "message": "Bộ nhớ đệm đã hết hạn nên tin nhắn tiếp theo sẽ đọc lại toàn bộ $1 token với giá đầy đủ. Thao tác này soạn yêu cầu tóm tắt bàn giao để mang sang cuộc trò chuyện mới."
   }
 }

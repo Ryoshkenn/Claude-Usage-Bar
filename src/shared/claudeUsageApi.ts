@@ -208,6 +208,12 @@ const coerceUsageText = (text: string): Partial<UsageMetadata> => {
   };
 };
 
+// Any UUID shape: an organization id as it appears in Claude's API paths.
+const organizationIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const isOrganizationId = (value: unknown): value is string =>
+  typeof value === "string" && organizationIdPattern.test(value);
+
 export const extractOrganizationId = (payload: unknown): string | null => {
   const visit = (value: unknown, path: string[] = []): string | null => {
     if (!value || typeof value !== "object") {

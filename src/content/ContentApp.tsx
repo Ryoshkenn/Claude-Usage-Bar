@@ -7,23 +7,22 @@ import type {
   Settings,
   UsageLogEntry,
   UsageProjection,
+  WeeklyProjectionOptions,
   WeeklyUsageMetrics,
 } from "../shared/types";
 import { STORAGE_KEYS } from "../shared/constants";
-import { t } from "../shared/i18n";
+import { getLanguage, t } from "../shared/i18n";
 import { formatResetsIn } from "../shared/resetText";
-import { formatCompactNumber } from "../shared/formatNumber";
 
 const STORE_URL =
   "https://chromewebstore.google.com/detail/claude-usage-bar/eiddfcnlmiebkbnaopcgambdbnlangai";
 import {
   computeEvenPacePercent,
-  computeLearnedWeeklyPacePercent,
+  computeWeeklyPacePercent,
   computeSessionProjection,
   computeWeeklyProjection,
   formatEta,
   SESSION_WINDOW_MS,
-  WEEKLY_WINDOW_MS,
 } from "../shared/usageProjection";
 import {
   computeModelAwareSessionProjection,
@@ -31,7 +30,6 @@ import {
   getContextLimitTokens,
   normalizeModelFamily,
 } from "../shared/modelUsage";
-import { insertIntoComposer, PromptClipboard } from "./PromptClipboard";
 import { ContextBreakdownPanel } from "./ContextBreakdownPanel";
 import { openUsageBarSettings } from "./settingsPage";
 import { keepInViewport } from "./viewportClamp";
@@ -119,116 +117,15 @@ const getMetricPercentage = (
   }
 };
 
-const CACHE_TTL_MS = 5 * 60 * 1000;
-
-interface CacheTimerProps {
-  cacheExpiresAt?: number;
-  fallbackStartedAt?: number | null;
-}
-
-export const CacheTimer = ({ cacheExpiresAt, fallbackStartedAt = null }: CacheTimerProps) => {
-  const [now, setNow] = useState(Date.now());
-  const [hovered, setHovered] = useState(false);
-  const activeExpiresAt =
-    typeof cacheExpiresAt === "number"
-      ? cacheExpiresAt
-      : typeof fallbackStartedAt === "number"
-        ? fallbackStartedAt + CACHE_TTL_MS
-        : null;
-
-  useEffect(() => {
-    if (activeExpiresAt === null) return;
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [activeExpiresAt]);
-
-  if (activeExpiresAt === null) {
-    return (
-      <span
-        className="cub-cache-timer"
-        data-unknown="true"
-        role="status"
-        aria-label={t("cacheTimingUnavailable", "Prompt cache timing unavailable")}
-      >
-        <span className="cub-cache-timer-trigger">
-          <svg
-            className="cub-cache-timer-icon"
-            width="13"
-            height="13"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M5 22h14" />
-            <path d="M5 2h14" />
-            <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
-            <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
-          </svg>
-          <span className="cub-cache-timer-text">{t("cacheUnknown", "cache unknown")}</span>
-        </span>
-      </span>
-    );
+// "8:40 PM" / "20:40", in Claude's language (catalog keys like pt_BR are
+// BCP-47 tags with an underscore).
+const formatClockTime = (timestamp: number): string => {
+  const options: Intl.DateTimeFormatOptions = { hour: "numeric", minute: "2-digit" };
+  try {
+    return new Date(timestamp).toLocaleTimeString(getLanguage().replace("_", "-"), options);
+  } catch {
+    return new Date(timestamp).toLocaleTimeString(undefined, options);
   }
-
-  const remaining = Math.max(0, activeExpiresAt - now);
-  const expired = remaining === 0;
-  const minutes = Math.floor(remaining / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-  const display = `${minutes}:${seconds.toString().padStart(2, "0")}`;
-  const warning = !expired && remaining < 60_000;
-
-  return (
-    <span
-      className="cub-cache-timer"
-      data-expired={String(expired)}
-      data-warning={String(warning)}
-      role="timer"
-      aria-label={
-        expired
-          ? t("cacheExpired", "Prompt cache expired")
-          : t("cacheExpiresIn", "Prompt cache expires in $1", display)
-      }
-    >
-      <span
-        className="cub-cache-timer-trigger"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-      >
-        <svg
-          className="cub-cache-timer-icon"
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 22h14" />
-          <path d="M5 2h14" />
-          <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />
-          <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
-        </svg>
-        <span className="cub-cache-timer-text">{expired ? t("expiredShort", "expired") : display}</span>
-      </span>
-      <span
-        className={`cub-cache-timer-tooltip${hovered ? " cub-cache-timer-tooltip--visible" : ""}`}
-        role="tooltip"
-      >
-        {expired
-          ? t("cacheHasExpired", "Prompt cache has expired")
-          : t("cacheExpiresIn", "Prompt cache expires in $1", display)}
-        <br />
-        {t("cacheSavings", "Cached tokens save ~90% input cost")}
-      </span>
-    </span>
-  );
 };
 
 interface PaceSummary {
@@ -358,80 +255,6 @@ const ringMetricLabel = (metric: string): string | undefined => {
   }
 };
 
-// Beta: past this size, a chat whose prompt cache has lapsed re-reads the whole
-// context at full price on the next message. That's when a fresh chat seeded
-// with a handoff summary is worth offering.
-export const COMPACT_MIN_TOKENS = 250_000;
-
-// The open chat's name, from the tab title Claude sets ("Name - Claude"), so
-// Claude's handoff can suggest the new chat's title. Claude doesn't see chat
-// names itself. Read when Compact is clicked, only to go into the drafted
-// prompt the user sees before sending; never kept.
-export const currentChatTitle = (): string | null => {
-  const title = document.title.replace(/\s+[-–—|]\s+Claude\s*$/, "").trim();
-  if (!title || /^claude$/i.test(title)) return null;
-  return title;
-};
-
-export const buildCompactPrompt = (title: string | null): string => {
-  const base = t(
-    "compactPrompt",
-    "Summarize this conversation as a compact handoff I can paste into a new chat: the goal, key decisions, current state, open questions, and any code or facts I'll still need. Keep it concise.",
-  );
-  const titleLine = title
-    ? t(
-        "compactTitleUpdate",
-        "Begin with a title for the new chat on its own line: this chat is called “$1”, so update that title to where things stand now.",
-        title,
-      )
-    : t("compactTitleNew", "Begin with a short title for the new chat on its own line, based on where things stand now.");
-  // Full-width sentence endings (Japanese, Chinese) take no space after them.
-  return `${base}${/[。！？]$/.test(base) ? "" : " "}${titleLine}`;
-};
-
-interface CompactButtonProps {
-  cacheExpiresAt?: number;
-  contextTokens?: number;
-}
-
-export const CompactButton = ({ cacheExpiresAt, contextTokens }: CompactButtonProps) => {
-  // Only forces a re-render when the cache lapses; expiry is read off the clock.
-  const [, setTick] = useState(0);
-
-  useEffect(() => {
-    if (typeof cacheExpiresAt !== "number") return;
-    const wait = cacheExpiresAt - Date.now();
-    if (wait <= 0) return;
-    const id = window.setTimeout(() => setTick((n) => n + 1), wait + 50);
-    return () => window.clearTimeout(id);
-  }, [cacheExpiresAt]);
-
-  if (typeof contextTokens !== "number" || contextTokens < COMPACT_MIN_TOKENS) return null;
-  if (typeof cacheExpiresAt !== "number" || cacheExpiresAt > Date.now()) return null;
-
-  const tokens = formatCompactNumber(contextTokens);
-  return (
-    <button
-      type="button"
-      className="cub-ctx-percent cub-compact-btn"
-      data-display="text"
-      aria-label={t("compactAria", "Compact this chat: draft a handoff summary for a new chat")}
-      onClick={() => {
-        insertIntoComposer(buildCompactPrompt(currentChatTitle()));
-      }}
-    >
-      {t("compactButton", "Compact")}
-      <span className="cub-token-tooltip" role="tooltip">
-        {t(
-          "compactTooltip",
-          "The cache has expired, so your next message re-reads all $1 tokens at full cost. This drafts a request for a handoff summary you can carry into a new chat.",
-          tokens,
-        )}
-      </span>
-    </button>
-  );
-};
-
 export const ContentApp = ({
   settings,
   chatUsage,
@@ -509,13 +332,11 @@ export const ContentApp = ({
   }
 
   const barMetric = settings.barMetric ?? "session";
-  const ringTarget = settings.ringTarget ?? "context";
   const showBar = settings.showBar !== false;
   const showBarLabel = settings.showBarLabel === true;
   const showWheel = settings.showWheel !== false;
   const contextDisplay = settings.contextDisplay ?? "ring";
   const showPace = settings.showPace !== false;
-  const showClipboard = settings.legacyPromptClipboard === true;
 
   // Model-aware window: Opus 5 / Sonnet 5 / Fable 5.1 get 1M, Opus 4.6–4.8 and
   // Sonnet 4.6 get 500K, everything else (and unknown models) 200K. The label
@@ -529,24 +350,14 @@ export const ContentApp = ({
   // a glance at the number. At 100% there's nothing left to warn about.
   const barNearLimit = typeof barPercentage === "number" && barPercentage >= 80 && barPercentage < 100;
 
-  const ringPercentage =
-    ringTarget === "hidden" ? 0 : (getMetricPercentage(ringTarget, realUsageSnapshot, chatUsage, contextLimit) ?? 0);
-
   const isRefreshingContext = Boolean(chatUsage.isRefreshingContext);
   const contextLengthTokens = chatUsage.currentContextTokens ?? chatUsage.estimatedTokens;
   const contextFillPercentage = getContextFillPercentage(chatUsage, contextLimit);
   const contextBreakdown = chatUsage.contextBreakdown;
-  // The breakdown panel is the only context view. Before the first count lands
-  // (fresh chat, first fetch in flight) it opens with just the headline total.
-  // A recount (after every send, on navigation, on hover) keeps showing the
-  // last breakdown.
-  const canOpenBreakdown = ringTarget === "context";
-
-  useEffect(() => {
-    if (!canOpenBreakdown) {
-      setIsBreakdownOpen(false);
-    }
-  }, [canOpenBreakdown]);
+  // The wheel is the context window. Its breakdown panel is the only context
+  // view: before the first count lands (fresh chat, first fetch in flight) it
+  // opens with just the headline total, and a recount (after every send, on
+  // navigation, on hover) keeps showing the last breakdown.
 
   const weeklyAllModelsPercentage = realUsageSnapshot?.weeklyAllModelsPercentageUsed;
   const weeklyAllModelsResetText = formatResetsIn(
@@ -559,8 +370,10 @@ export const ContentApp = ({
   const sessionPercentage = getRealUsagePercentage(realUsageSnapshot);
   const sessionHasNotStarted =
     sessionPercentage === 0 && typeof realUsageSnapshot?.sessionResetsAt !== "number";
+  // The 5-hour window starts with your first message, so an unused one would
+  // reset five hours from whenever you send.
   const sessionResetText = sessionHasNotStarted
-    ? t("sessionNotUsedYet", "not used yet")
+    ? t("sessionStartsOnSend", "starts when you send · resets ~$1", formatClockTime(Date.now() + SESSION_WINDOW_MS))
     : formatResetsIn(realUsageSnapshot?.sessionResetsAt, realUsageSnapshot?.resetText) ??
       t("resetUnknown", "reset unknown");
 
@@ -589,6 +402,17 @@ export const ContentApp = ({
         )
       : null;
 
+  const nowMs = Date.now();
+  // One week profile for both the weekly forecast and the weekly pace marker, so
+  // the two always agree (see computeWeeklyPacePercent).
+  const weeklyOptions: WeeklyProjectionOptions = {
+    mode: settings.weeklyMetricsEnabled === false ? "manual" : "smart",
+    display: settings.weeklyEstimateDisplay ?? "active_hours",
+    metrics: settings.weeklyMetricsEnabled === false ? undefined : weeklyUsageMetrics,
+    manualWorkDays: settings.weeklyManualWorkDays ?? [1, 2, 3, 4, 5],
+    manualActiveHoursPerDay: settings.weeklyManualActiveHoursPerDay ?? 10,
+    manualStartHour: settings.weeklyManualStartHour ?? 9,
+  };
   const weeklyProjection =
     typeof weeklyAllModelsPercentage === "number" &&
     typeof realUsageSnapshot?.weeklyAllModelsResetsAt === "number"
@@ -596,20 +420,12 @@ export const ContentApp = ({
           usageHistory ?? [],
           weeklyAllModelsPercentage,
           realUsageSnapshot.weeklyAllModelsResetsAt,
-          Date.now(),
-          {
-            mode: settings.weeklyMetricsEnabled === false ? "manual" : "smart",
-            display: settings.weeklyEstimateDisplay ?? "active_hours",
-            metrics: settings.weeklyMetricsEnabled === false ? undefined : weeklyUsageMetrics,
-            manualWorkDays: settings.weeklyManualWorkDays ?? [1, 2, 3, 4, 5],
-            manualActiveHoursPerDay: settings.weeklyManualActiveHoursPerDay ?? 10,
-            manualStartHour: settings.weeklyManualStartHour ?? 9,
-          },
+          nowMs,
+          weeklyOptions,
         )
       : null;
 
   const paceFormat: PaceSurplusFormat = settings.paceSurplusFormat ?? "percent";
-  const nowMs = Date.now();
   const sessionPaceSummary =
     paceFormat === "messages"
       ? buildMessagesSummary(sessionMessagesLeft)
@@ -637,29 +453,13 @@ export const ContentApp = ({
   const sessionEvenPace = showPace
     ? computeEvenPacePercent(realUsageSnapshot?.sessionResetsAt, SESSION_WINDOW_MS, nowMs)
     : null;
-  // Beta: the weekly marker can follow the learned week instead of a straight
-  // line. It falls back to even pace until learning is ready.
+  // The weekly marker follows the same week profile as the forecast above.
   const weeklyEvenPace = showPace
-    ? (settings.betaLearnedPace === true && settings.weeklyMetricsEnabled !== false
-        ? computeLearnedWeeklyPacePercent(realUsageSnapshot?.weeklyAllModelsResetsAt, nowMs, weeklyUsageMetrics)
-        : null) ??
-      computeEvenPacePercent(realUsageSnapshot?.weeklyAllModelsResetsAt, WEEKLY_WINDOW_MS, nowMs)
+    ? computeWeeklyPacePercent(realUsageSnapshot?.weeklyAllModelsResetsAt, nowMs, weeklyOptions)
     : null;
   const showWeeklyLearningNotice =
     settings.weeklyMetricsEnabled !== false &&
     weeklyUsageMetrics?.confidence !== "ready";
-
-  const ringTooltip = (() => {
-    if (ringTarget === "hidden") return null;
-    // Context uses the breakdown panel instead of a tooltip.
-    if (ringTarget === "context") return null;
-    return (
-      <>
-        <span>{ringMetricLabel(ringTarget)}:</span>
-        <span>{ringPercentage}%</span>
-      </>
-    );
-  })();
 
   return (
     <aside className="cub-root" aria-label={t("ariaClaudeUsage", "Claude usage $1", barDisplay)}>
@@ -803,50 +603,41 @@ export const ContentApp = ({
           </div>
         </div>
       )}
-      {showWheel && ringTarget !== "hidden" && (
+      {showWheel && (
         <span
           className="cub-wheel-wrap"
           data-breakdown-open={String(isBreakdownOpen)}
-          onMouseEnter={(event) => {
+          onMouseEnter={() => {
             onHoverWheel?.();
-            keepInViewport(event.currentTarget.querySelector<HTMLElement>(".cub-token-tooltip"));
-            if (canOpenBreakdown) openBreakdown();
+            openBreakdown();
           }}
-          onMouseLeave={canOpenBreakdown ? scheduleBreakdownClose : undefined}
+          onMouseLeave={scheduleBreakdownClose}
         >
           <button
             type="button"
             className="cub-ctx-percent"
             aria-label={
-              ringTarget === "context"
-                ? isRefreshingContext
-                  ? t("ctxCalcLoading", "Context calculation loading")
-                  : t("ctxWindowFull", "Context window $1% full", contextFillPercentage)
-                : `${ringMetricLabel(ringTarget)} ${ringPercentage}%`
+              isRefreshingContext
+                ? t("ctxCalcLoading", "Context calculation loading")
+                : t("ctxWindowFull", "Context window $1% full", contextFillPercentage)
             }
-            aria-expanded={canOpenBreakdown ? isBreakdownOpen : undefined}
-            aria-haspopup={canOpenBreakdown ? "dialog" : undefined}
-            data-clickable={String(canOpenBreakdown)}
-            data-loading={String(ringTarget === "context" && isRefreshingContext)}
+            aria-expanded={isBreakdownOpen}
+            aria-haspopup="dialog"
+            data-loading={String(isRefreshingContext)}
             data-display={contextDisplay}
-            onClick={canOpenBreakdown ? () => setIsBreakdownOpen((open) => !open) : undefined}
+            onClick={() => setIsBreakdownOpen((open) => !open)}
           >
             {contextDisplay === "ring" ? (
               <span
                 className="cub-token-ring"
                 aria-hidden="true"
-                style={{ "--cub-token-percentage": `${ringPercentage}%` } as CSSProperties}
+                style={{ "--cub-token-percentage": `${contextFillPercentage}%` } as CSSProperties}
               />
             ) : (
-              `${ringPercentage}%`
-            )}
-            {ringTooltip && (
-              <span className="cub-token-tooltip" role="tooltip">
-                {ringTooltip}
-              </span>
+              `${contextFillPercentage}%`
             )}
           </button>
-          {canOpenBreakdown && isBreakdownOpen && (
+          {isBreakdownOpen && (
             <ContextBreakdownPanel
               breakdown={contextBreakdown}
               totalTokens={contextLengthTokens}
@@ -858,10 +649,6 @@ export const ContentApp = ({
           )}
         </span>
       )}
-      {settings.betaCompactButton === true && (
-        <CompactButton cacheExpiresAt={chatUsage.cacheExpiresAt} contextTokens={contextLengthTokens} />
-      )}
-      {showClipboard && <PromptClipboard />}
     </aside>
   );
 };

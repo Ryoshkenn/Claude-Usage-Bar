@@ -6,8 +6,6 @@ const ESTIMATED_CHARACTERS_PER_TOKEN = 4;
 
 let tokenizer: Tokenizer | null = null;
 
-export const normalizeTokenizationText = (text: string): string => text.replace(/\s+/g, " ").trim();
-
 const getTokenizer = (): Tokenizer => {
   if (!tokenizer) {
     tokenizer = new Tokenizer(claudeTokenizerJson, claudeTokenizerConfig);

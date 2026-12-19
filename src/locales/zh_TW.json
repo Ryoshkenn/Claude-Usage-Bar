@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "無法取得提示詞快取時間"
-  },
-  "cacheUnknown": {
-    "message": "快取未知"
-  },
-  "cacheExpired": {
-    "message": "提示詞快取已過期"
-  },
-  "cacheExpiresIn": {
-    "message": "提示詞快取將於 $1 後過期"
-  },
-  "expiredShort": {
-    "message": "已過期"
-  },
-  "cacheHasExpired": {
-    "message": "提示詞快取已過期"
-  },
-  "cacheSavings": {
-    "message": "快取 Token 可節省 ~90% 輸入成本"
-  },
   "ringSession": {
     "message": "5 小時工作階段"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "上下文視窗"
-  },
-  "setSecCacheTimer": {
-    "message": "快取計時器"
   },
   "setShowOverlay": {
     "message": "顯示資訊列"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "目前對話的上下文已滿程度。"
   },
-  "setCacheTimerDesc": {
-    "message": "當提示詞快取有效時，於對話標題列顯示倒數。"
-  },
   "setPacing": {
     "message": "顯示配速預估"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 天後"
   },
-  "clipRetiringTitle": {
-    "message": "提示詞剪貼簿即將停用"
-  },
-  "clipRetiringBody": {
-    "message": "它將在未來的更新中移除。"
-  },
-  "clipRetiringPs": {
-    "message": "附註：技能（Skills）能做到相同的事，甚至更多。"
-  },
-  "clipConvertToSkills": {
-    "message": "將我的提示詞轉換為技能"
-  },
   "tourWelcomeTitle": {
     "message": "歡迎使用 Claude Usage Bar！"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "在對話右側邊緣顯示標記，每則你傳送的訊息對應一個標記。點擊即可跳轉至該訊息。"
   },
-  "sessionNotUsedYet": {
-    "message": "尚未使用"
+  "sessionStartsOnSend": {
+    "message": "傳送後開始 · 約$1重置"
   },
   "introNew": {
     "message": "Usage Bar 新功能"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "測試版"
-  },
-  "setBetaLearnedPace": {
-    "message": "學習型節奏標記"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "每週節奏標記會跟隨你平時使用 Claude 的時段，而不是一條直線。在學滿一週之前維持直線。"
-  },
-  "setBetaCompact": {
-    "message": "壓縮按鈕"
-  },
-  "setBetaCompactDesc": {
-    "message": "當對話超過 250K 個 token 且快取已過期時，壓縮按鈕會草擬一份交接摘要請求，用來開啟新對話。"
-  },
-  "setSecLegacy": {
-    "message": "舊版功能"
-  },
-  "setLegacyClipboard": {
-    "message": "提示詞剪貼簿"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "透過用量條旁的 ⌘ 按鈕儲存提示詞，以便貼到輸入框。"
-  },
-  "compactButton": {
-    "message": "壓縮"
-  },
-  "compactAria": {
-    "message": "壓縮此對話：為新對話草擬交接摘要"
-  },
-  "compactPrompt": {
-    "message": "請把這段對話整理成一份簡潔的交接說明，方便我貼到新對話中：目標、關鍵決定、目前狀態、未解決的問題，以及我之後仍需要的程式碼或事實。請保持簡潔。"
-  },
-  "compactTitleUpdate": {
-    "message": "先單獨一行寫出新對話的標題：這個對話叫「$1」，請依目前進展更新這個標題。"
-  },
-  "compactTitleNew": {
-    "message": "先單獨一行寫出新對話的簡短標題，依據目前進展。"
-  },
-  "compactTooltip": {
-    "message": "快取已過期，因此你的下一則訊息會以全價重新讀取全部 $1 個 token。這會草擬一份交接摘要請求，供你帶到新對話中。"
   }
 }

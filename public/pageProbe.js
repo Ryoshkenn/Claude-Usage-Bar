@@ -314,8 +314,30 @@
     }
   };
 
+  // The organization Claude itself is using, from the path of its own requests
+  // to the two endpoints the worker also calls. Only the id in the URL is read —
+  // nothing from the request or its response. Without it the worker guesses from
+  // the account's organization list, which is wrong for people in more than one.
+  const organizationType = "CLAUDE_USAGE_BAR_ORGANIZATION";
+  const organizationPathPattern =
+    /^\/api\/organizations\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/(?:usage|chat_conversations\w*)(?:\/|$)/i;
+
+  const noteOrganization = (input) => {
+    try {
+      const url = typeof input === "string" || input instanceof URL ? new URL(input, location.href) : new URL(input.url);
+      if (url.origin !== location.origin) return;
+      const match = url.pathname.match(organizationPathPattern);
+      if (match) {
+        window.postMessage({ type: organizationType, organizationId: match[1] }, window.location.origin);
+      }
+    } catch {
+      // Not a URL we can read.
+    }
+  };
+
   const originalFetch = window.fetch.bind(window);
   window.fetch = async (...args) => {
+    noteOrganization(args[0]);
     const response = await originalFetch(...args);
     if (sameOrigin(args[0]) && isUsageEndpoint(args[0])) {
       response
@@ -337,6 +359,7 @@
   window.XMLHttpRequest = class ClaudeUsageXMLHttpRequest extends OriginalXMLHttpRequest {
     open(method, url, async, username, password) {
       this.requestUrl = String(url);
+      noteOrganization(this.requestUrl);
       return super.open(method, url, async ?? true, username ?? null, password ?? null);
     }
 

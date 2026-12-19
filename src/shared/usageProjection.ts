@@ -573,26 +573,28 @@ const MIN_ACTIVE_HOURS = 10;
 const WEEKLY_PRIOR_MASS = 0.15;
 
 /**
- * The weekly pace marker shaped by when you actually use Claude: the share of
- * this window's learned profile that has already passed. Hours you're usually
- * away count for little, so the marker holds nearly still overnight instead of
- * drifting ahead. Null until learning is ready or nothing is learned, so the
- * caller can fall back to the even marker.
+ * The weekly pace marker: the share of this window's expected usage that has
+ * already passed, on the same profile computeWeeklyProjection forecasts with
+ * (pass it the same options). Hours you're usually away count for little, so the
+ * marker holds nearly still overnight instead of drifting ahead. While learning,
+ * the profile is the forecast's blend of what's learned and the fallback schedule;
+ * with no options it's flat, which is plain calendar pacing.
+ *
+ * Sharing the profile keeps the marker and the forecast in step: the forecast's
+ * pace is used ÷ (share elapsed), so being under the marker means a forecast
+ * under 100% at reset. Only the forecast's early-week lean toward your usual
+ * weekly total (WEEKLY_PRIOR_MASS) can pull them slightly apart.
  */
-export const computeLearnedWeeklyPacePercent = (
+export const computeWeeklyPacePercent = (
   resetsAt: number | undefined,
   now: number,
-  metrics: WeeklyUsageMetrics | undefined,
+  options?: WeeklyProjectionOptions,
 ): number | null => {
-  if (typeof resetsAt !== "number" || !Number.isFinite(resetsAt) || metrics?.confidence !== "ready") {
-    return null;
-  }
-  const learned = learnedProfile(metrics);
-  if (!learned) return null;
-  const profile = learned.map((v) => (1 - UNIFORM_FLOOR) * v + UNIFORM_FLOOR / SLOTS);
+  if (typeof resetsAt !== "number" || !Number.isFinite(resetsAt)) return null;
+  const profile = buildWeeklyProfile(options);
   const windowStart = resetsAt - WEEKLY_WINDOW_MS;
   const total = profileMass(profile, windowStart, resetsAt);
-  if (total <= 0) return null;
+  if (!(total > 0)) return null;
   const elapsed = profileMass(profile, windowStart, Math.min(Math.max(now, windowStart), resetsAt));
   return Math.max(0, Math.min(100, (elapsed / total) * 100));
 };

@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Tidsberegning for hurtigbuffer utilgjengelig"
-  },
-  "cacheUnknown": {
-    "message": "hurtigbuffer ukjent"
-  },
-  "cacheExpired": {
-    "message": "Hurtigbuffer utløpt"
-  },
-  "cacheExpiresIn": {
-    "message": "Hurtigbuffer utløper om $1"
-  },
-  "expiredShort": {
-    "message": "utløpt"
-  },
-  "cacheHasExpired": {
-    "message": "Hurtigbufferen har utløpt"
-  },
-  "cacheSavings": {
-    "message": "Bufrede tokens sparer ~90% inndatakostnad"
-  },
   "ringSession": {
     "message": "5-timers økt"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Kontekstvindu"
-  },
-  "setSecCacheTimer": {
-    "message": "Hurtigbuffernedtelling"
   },
   "setShowOverlay": {
     "message": "Vis overlegg"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Hvor full den nåværende samtalen er."
   },
-  "setCacheTimerDesc": {
-    "message": "Nedtelling i samtaleoverskriften mens hurtigbufferen er varm."
-  },
   "setPacing": {
     "message": "Vis taktestimater"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Etter 3 dager"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt-utklippstavlen fases ut"
-  },
-  "clipRetiringBody": {
-    "message": "Den vil bli fjernet i en fremtidig oppdatering."
-  },
-  "clipRetiringPs": {
-    "message": "PS: Skills kan gjøre det samme og mer."
-  },
-  "clipConvertToSkills": {
-    "message": "Konverter mine prompts til skills"
-  },
   "tourWelcomeTitle": {
     "message": "Velkommen til Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Merker langs høyre kant av en samtale, ett for hver melding du har sendt. Klikk på et merke for å hoppe til meldingen."
   },
-  "sessionNotUsedYet": {
-    "message": "ikke brukt ennå"
+  "sessionStartsOnSend": {
+    "message": "starter når du sender · nullstilles ~$1"
   },
   "introNew": {
     "message": "Nytt i Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Lært tempomarkør"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Den ukentlige tempomarkøren følger timene du vanligvis bruker Claude i stedet for en rett linje. Den er rett til en uke er lært."
-  },
-  "setBetaCompact": {
-    "message": "Komprimer-knapp"
-  },
-  "setBetaCompactDesc": {
-    "message": "Når en chat passerer 250K tokens og hurtigbufferen har utløpt, skriver en Komprimer-knapp en forespørsel om et overleveringssammendrag å starte en ny chat med."
-  },
-  "setSecLegacy": {
-    "message": "Eldre funksjoner"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt-utklippstavle"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Lagrer prompter du kan lime inn i skrivefeltet fra en ⌘-knapp ved siden av forbrukslinjen."
-  },
-  "compactButton": {
-    "message": "Komprimer"
-  },
-  "compactAria": {
-    "message": "Komprimer denne chatten: skriv et overleveringssammendrag for en ny chat"
-  },
-  "compactPrompt": {
-    "message": "Oppsummer denne samtalen som en kompakt overlevering jeg kan lime inn i en ny chat: målet, viktige beslutninger, nåværende status, åpne spørsmål og all kode eller fakta jeg fortsatt trenger. Hold det kort."
-  },
-  "compactTitleUpdate": {
-    "message": "Start med en tittel for den nye chatten på en egen linje: denne chatten heter «$1», så oppdater tittelen slik at den passer til der ting står nå."
-  },
-  "compactTitleNew": {
-    "message": "Start med en kort tittel for den nye chatten på en egen linje, ut fra der ting står nå."
-  },
-  "compactTooltip": {
-    "message": "Hurtigbufferen har utløpt, så neste melding leser alle $1 tokens på nytt til full pris. Dette skriver en forespørsel om et overleveringssammendrag du kan ta med til en ny chat."
   }
 }

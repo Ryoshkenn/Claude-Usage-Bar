@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "प्रॉम्प्ट कैश समय उपलब्ध नइखे"
-  },
-  "cacheUnknown": {
-    "message": "कैश पता नइखे"
-  },
-  "cacheExpired": {
-    "message": "प्रॉम्प्ट कैश खत्म हो गइल"
-  },
-  "cacheExpiresIn": {
-    "message": "प्रॉम्प्ट कैश $1 में खत्म होई"
-  },
-  "expiredShort": {
-    "message": "खत्म"
-  },
-  "cacheHasExpired": {
-    "message": "प्रॉम्प्ट कैश खत्म हो चुकल बा"
-  },
-  "cacheSavings": {
-    "message": "कैश टोकन से ~90% इनपुट खर्च बचेला"
-  },
   "ringSession": {
     "message": "5-घंटा के सेशन"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "कॉन्टेक्स्ट विंडो"
-  },
-  "setSecCacheTimer": {
-    "message": "कैश टाइमर"
   },
   "setShowOverlay": {
     "message": "ओवरले दिखाईं"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "अभी के चैट कतना भरल बा।"
   },
-  "setCacheTimerDesc": {
-    "message": "प्रॉम्प्ट कैश एक्टिव रहे पर चैट हेडर में उल्टी गिनती।"
-  },
   "setPacing": {
     "message": "रफ्तार के अनुमान दिखाईं"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 दिन बाद"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard अब बंद हो रहल बा"
-  },
-  "clipRetiringBody": {
-    "message": "आवे वाला अपडेट में इ हटा दिहल जाई।"
-  },
-  "clipRetiringPs": {
-    "message": "ध्यान दीं: स्किल्स (Skills) से इहे अउर एकरा से ढेर काम हो सकेला।"
-  },
-  "clipConvertToSkills": {
-    "message": "हमरा प्रॉम्प्ट के स्किल्स में बदलीं"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar में स्वागत बा!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "चैट के दाहिने किनारे पर निशान, रउआ भेजल हर मैसेज खातिर एक ठो। सीधे ओह पर जाये खातिर क्लिक करीं।"
   },
-  "sessionNotUsedYet": {
-    "message": "अभी इस्तेमाल नइखे भइल"
+  "sessionStartsOnSend": {
+    "message": "भेजला पर शुरू होई · ~$1 के रीसेट होई"
   },
   "introNew": {
     "message": "Usage Bar में नया"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "बीटा"
-  },
-  "setBetaLearnedPace": {
-    "message": "सीखल गति निसान"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "हफ्तावार गति निसान सीधा रेखा के जगह ओह घंटा के पीछा करेला जब रउआ आमतौर पर Claude चलाइला। एक हफ्ता के सीख पूरा होखे तक ई सीधा रहेला।"
-  },
-  "setBetaCompact": {
-    "message": "छोट करीं बटन"
-  },
-  "setBetaCompactDesc": {
-    "message": "जब कवनो चैट 250K टोकन पार कर जाला आ ओकर कैश खतम हो जाला, त छोट करीं बटन नया चैट शुरू करे खातिर हैंडऑफ़ सारांश के अनुरोध तइयार करेला।"
-  },
-  "setSecLegacy": {
-    "message": "पुरान सुविधा"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "यूसेज बार के बगल वाला ⌘ बटन से प्रॉम्प्ट सहेज के कंपोज़र में चिपकावे देला।"
-  },
-  "compactButton": {
-    "message": "छोट करीं"
-  },
-  "compactAria": {
-    "message": "ई चैट छोट करीं: नया चैट खातिर हैंडऑफ़ सारांश तइयार करीं"
-  },
-  "compactPrompt": {
-    "message": "एह बातचीत के एगो छोट हैंडऑफ़ के रूप में सारांश बनाईं जेके हम नया चैट में चिपका सकीं: लक्ष्य, मुख्य फैसला, अभी के स्थिति, खुलल सवाल, आ कवनो कोड भा तथ्य जेकर हमरा अबहियों जरूरत पड़ी। छोट राखीं।"
-  },
-  "compactTitleUpdate": {
-    "message": "शुरू में अलग लाइन पर नया चैट खातिर एगो शीर्षक लिखीं: एह चैट के नाम “$1” बा, ओह शीर्षक के अबहीं के हालत के हिसाब से अपडेट करीं।"
-  },
-  "compactTitleNew": {
-    "message": "शुरू में अलग लाइन पर नया चैट खातिर अबहीं के हालत के हिसाब से एगो छोट शीर्षक लिखीं।"
-  },
-  "compactTooltip": {
-    "message": "कैश खतम हो गइल बा, एह से रउआ के अगिला संदेश सगरी $1 टोकन पूरा दाम पर फेर से पढ़ी। ई नया चैट में ले जाए खातिर हैंडऑफ़ सारांश के अनुरोध तइयार करेला।"
   }
 }

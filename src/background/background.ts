@@ -1,6 +1,6 @@
 import { MESSAGE_TYPES, STORAGE_KEYS } from "../shared/constants";
 import { buildChatUsageFromConversationPayload } from "../shared/claudeConversationContext";
-import { extractOrganizationId, normalizeUsagePayload } from "../shared/claudeUsageApi";
+import { extractOrganizationId, isOrganizationId, normalizeUsagePayload } from "../shared/claudeUsageApi";
 import { getEffectiveModelWeight } from "../shared/modelUsage";
 import {
   appendUsageHistoryEntry,
@@ -19,6 +19,7 @@ import {
   buildBannerCopy,
   scheduleResetAlarms,
 } from "./resetNotifier";
+import { createUsageRequestQueue } from "./usageRequestQueue";
 
 // Per-message context the content script attaches to a usage refresh, since the
 // background worker has no DOM access to the active model, thinking level, or
@@ -42,7 +43,6 @@ const threadStore = createThreadStoreWriter({
   },
 });
 
-let inFlightUsageRequest: Promise<ApiUsageResponse> | null = null;
 const inFlightConversationRequests = new Map<string, Promise<ConversationContextResponse>>();
 
 const jsonHeaders = {
@@ -107,14 +107,23 @@ const fetchApiUsage = async (
   force = false,
   sample?: UsageRefreshSample,
   skipHistory = false,
+  pageOrganizationId?: string,
 ): Promise<ApiUsageResponse> => {
   const current = await getStorage();
-  if (!force && isFresh(current.realUsageSnapshot)) {
+  // The organization the page is using wins over the cached guess. A switch
+  // makes the stored snapshot another organization's, so it isn't fresh, and
+  // the fetch that picks up the new one isn't a sample of anyone's usage.
+  const cachedOrganizationId = await getCachedOrganizationId();
+  const switchedOrganization = pageOrganizationId !== undefined && pageOrganizationId !== cachedOrganizationId;
+  if (!force && !switchedOrganization && isFresh(current.realUsageSnapshot)) {
     return { ok: true, snapshot: current.realUsageSnapshot };
   }
 
   try {
-    const organizationId = await getOrganizationId();
+    if (switchedOrganization) {
+      await chrome.storage.local.set({ [STORAGE_KEYS.organizationId]: pageOrganizationId });
+    }
+    const organizationId = pageOrganizationId ?? (await getOrganizationId());
     const snapshot = await getUsageMetrics(organizationId);
     // The /usage payload has no model, so carry the model forward (from this
     // refresh's sample, else the last known snapshot) instead of wiping it.
@@ -131,7 +140,7 @@ const fetchApiUsage = async (
     // snapshot; they must not append history, or these unattributed samples would
     // flood the 100-entry cap and evict the message-bearing entries the
     // model-aware projection learns from.
-    if (!skipHistory && current.settings.weeklyMetricsEnabled !== false) {
+    if (!skipHistory && !switchedOrganization && current.settings.weeklyMetricsEnabled !== false) {
       await appendUsageHistoryEntry({
         capturedAt: snapshot.capturedAt,
         sessionUsedPercent: snapshot.percentageUsed,
@@ -150,11 +159,12 @@ const fetchApiUsage = async (
     // Every fetch re-arms the alarms, so the schedule tracks the server's reset
     // times instead of drifting off a stale snapshot.
     await scheduleResetAlarms(snapshot);
-    return { ok: true, snapshot };
+    return { ok: true, snapshot, ...(switchedOrganization ? { switchedOrganization: true } : {}) };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown Claude usage error";
 
-    if (/401|403|organization id/i.test(message)) {
+    // 404: the cached organization is gone (left, or removed from the account).
+    if (/401|403|404|organization id/i.test(message)) {
       await chrome.storage.local.remove(STORAGE_KEYS.organizationId);
     }
 
@@ -162,9 +172,19 @@ const fetchApiUsage = async (
   }
 };
 
-const fetchConversationContext = async (conversationId: string): Promise<ConversationContextResponse> => {
+// Every message-driven usage fetch goes through here (see usageRequestQueue.ts).
+// The reset alarm calls fetchApiUsage directly: it must confirm on its own fetch.
+const requestUsage = createUsageRequestQueue(
+  (request: { force: boolean; skipHistory: boolean; sample: UsageRefreshSample; organizationId?: string }) =>
+    fetchApiUsage(request.force, request.sample, request.skipHistory, request.organizationId),
+);
+
+const fetchConversationContext = async (
+  conversationId: string,
+  pageOrganizationId?: string,
+): Promise<ConversationContextResponse> => {
   try {
-    const organizationId = await getOrganizationId();
+    const organizationId = pageOrganizationId ?? (await getOrganizationId());
     const payload = await getJson(
       `${CLAUDE_API_ORIGIN}/api/organizations/${organizationId}/chat_conversations/${conversationId}?tree=true&rendering_mode=messages&render_all_tools=true`,
     );
@@ -277,6 +297,7 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
         modelLabel?: unknown;
         thinkingLevel?: unknown;
         messageCount?: unknown;
+        organizationId?: unknown;
         kind?: unknown;
       }
     | undefined;
@@ -297,11 +318,12 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
       thinkingLevel: typeof data.thinkingLevel === "string" ? (data.thinkingLevel as ThinkingLevel) : undefined,
       messageCount: typeof data.messageCount === "number" ? data.messageCount : undefined,
     };
-    inFlightUsageRequest ??= fetchApiUsage(Boolean(data.force), sample, Boolean(data.skipHistory)).finally(() => {
-      inFlightUsageRequest = null;
-    });
-
-    void inFlightUsageRequest.then(sendResponse);
+    void requestUsage({
+      force: Boolean(data.force),
+      skipHistory: Boolean(data.skipHistory),
+      sample,
+      organizationId: isOrganizationId(data.organizationId) ? data.organizationId.toLowerCase() : undefined,
+    }).then(sendResponse);
     return true;
   }
 
@@ -309,7 +331,8 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     const key = data.conversationId;
     let request = inFlightConversationRequests.get(key);
     if (!request) {
-      request = fetchConversationContext(key).finally(() => {
+      const organizationId = isOrganizationId(data.organizationId) ? data.organizationId.toLowerCase() : undefined;
+      request = fetchConversationContext(key, organizationId).finally(() => {
         inFlightConversationRequests.delete(key);
       });
       inFlightConversationRequests.set(key, request);

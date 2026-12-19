@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Timing for prompt-cache ikke tilgængelig"
-  },
-  "cacheUnknown": {
-    "message": "cache ukendt"
-  },
-  "cacheExpired": {
-    "message": "Prompt-cache udløbet"
-  },
-  "cacheExpiresIn": {
-    "message": "Prompt-cache udløber om $1"
-  },
-  "expiredShort": {
-    "message": "udløbet"
-  },
-  "cacheHasExpired": {
-    "message": "Prompt-cachen er udløbet"
-  },
-  "cacheSavings": {
-    "message": "Cachelagrede tokens sparer ~90% af input-omkostningen"
-  },
   "ringSession": {
     "message": "5-timers session"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Kontekstvindue"
-  },
-  "setSecCacheTimer": {
-    "message": "Cache-timer"
   },
   "setShowOverlay": {
     "message": "Vis overlejring"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Hvor fyldt den aktuelle chat er."
   },
-  "setCacheTimerDesc": {
-    "message": "Nedtælling i chattens toplinje, mens prompt-cachen er aktiv."
-  },
   "setPacing": {
     "message": "Vis tempoestimater"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Efter 3 dage"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard udfases"
-  },
-  "clipRetiringBody": {
-    "message": "Den fjernes i en fremtidig opdatering."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Skills kan det samme og mere til."
-  },
-  "clipConvertToSkills": {
-    "message": "Konvertér mine prompts til skills"
-  },
   "tourWelcomeTitle": {
     "message": "Velkommen til Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Mærker i højre kant af en chat, ét for hver besked du har sendt. Klik på et for at hoppe til det."
   },
-  "sessionNotUsedYet": {
-    "message": "ikke brugt endnu"
+  "sessionStartsOnSend": {
+    "message": "starter, når du sender · nulstilles ~$1"
   },
   "introNew": {
     "message": "Nyt i Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Lært tempomarkør"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Den ugentlige tempomarkør følger de timer, hvor du plejer at bruge Claude, i stedet for en lige linje. Den er lige, indtil der er lært en uge."
-  },
-  "setBetaCompact": {
-    "message": "Komprimér-knap"
-  },
-  "setBetaCompactDesc": {
-    "message": "Når en chat passerer 250K tokens, og dens cache er udløbet, skriver en Komprimér-knap en anmodning om et overdragelsesresumé til at starte en ny chat med."
-  },
-  "setSecLegacy": {
-    "message": "Ældre funktioner"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Gemmer prompts, som du kan indsætte i skrivefeltet fra en ⌘-knap ved siden af forbrugsbjælken."
-  },
-  "compactButton": {
-    "message": "Komprimér"
-  },
-  "compactAria": {
-    "message": "Komprimér denne chat: skriv et overdragelsesresumé til en ny chat"
-  },
-  "compactPrompt": {
-    "message": "Opsummer denne samtale som en kompakt overdragelse, jeg kan indsætte i en ny chat: målet, vigtige beslutninger, nuværende status, åbne spørgsmål og al kode eller fakta, jeg stadig får brug for. Hold det kort."
-  },
-  "compactTitleUpdate": {
-    "message": "Start med en titel til den nye chat på sin egen linje: denne chat hedder “$1”, så opdater titlen, så den passer til, hvor tingene står nu."
-  },
-  "compactTitleNew": {
-    "message": "Start med en kort titel til den nye chat på sin egen linje, ud fra hvor tingene står nu."
-  },
-  "compactTooltip": {
-    "message": "Cachen er udløbet, så din næste besked genlæser alle $1 tokens til fuld pris. Dette skriver en anmodning om et overdragelsesresumé, du kan tage med til en ny chat."
   }
 }

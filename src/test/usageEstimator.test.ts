@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeUsageMetadata } from "../content/usageProbeBridge";
+import { messageToOrganizationId, sanitizeUsageMetadata } from "../content/usageProbeBridge";
+import { MESSAGE_TYPES } from "../shared/constants";
 import { readClaudeDomSnapshot, readSelectedModelLabel } from "../content/claudeDom";
 import { extractOrganizationId, normalizeUsagePayload } from "../shared/claudeUsageApi";
 import { buildChatUsageFromConversationPayload } from "../shared/claudeConversationContext";
@@ -8,7 +9,6 @@ import {
   buildChatUsage,
   deriveDailyIncrement,
   estimateAttachmentTokens,
-  estimateCumulativeContextTokens,
   estimateTokensFromText,
   rollDailyUsageForward,
 } from "../content/usageEstimator";
@@ -45,12 +45,7 @@ describe("applyConservativeTokenBias", () => {
   });
 });
 
-describe("estimateCumulativeContextTokens", () => {
-  it("adds each message to the running context before accumulating total usage", () => {
-    // Base 15000 + (4 + ceil(11 / 3.4)) per message: (15008) + (15016).
-    expect(estimateCumulativeContextTokens(["hello world", "hello world"])).toBe(30024);
-  });
-
+describe("buildChatUsage", () => {
   it("uses ordered user and assistant transcript parts", () => {
     const messageTexts = ["Hello how are you", "I'm doing well, thanks for asking!"];
     const chatUsage = buildChatUsage(messageTexts, 123);
@@ -325,6 +320,24 @@ describe("real usage sanitizer", () => {
   it("rejects unsafe private fields", () => {
     expect(sanitizeUsageMetadata({ remainingText: "10 left", content: "private response" })).toBeNull();
     expect(sanitizeUsageMetadata({ headers: { authorization: "secret" } })).toBeNull();
+  });
+});
+
+describe("organization messages from the page probe", () => {
+  const event = (data: unknown, source: unknown = window) => ({ data, source }) as MessageEvent;
+  const org = "0F6B9C1E-8D2A-4C3B-9E7F-1A2B3C4D5E6F";
+
+  it("takes a well-formed id posted by the page, lowercased", () => {
+    expect(messageToOrganizationId(event({ type: MESSAGE_TYPES.organization, organizationId: org }))).toBe(
+      org.toLowerCase(),
+    );
+  });
+
+  it("ignores other senders, other messages and anything that isn't an id", () => {
+    expect(messageToOrganizationId(event({ type: MESSAGE_TYPES.organization, organizationId: org }, null))).toBeNull();
+    expect(messageToOrganizationId(event({ type: MESSAGE_TYPES.realUsage, organizationId: org }))).toBeNull();
+    expect(messageToOrganizationId(event({ type: MESSAGE_TYPES.organization, organizationId: "../usage" }))).toBeNull();
+    expect(messageToOrganizationId(event({ type: MESSAGE_TYPES.organization }))).toBeNull();
   });
 });
 

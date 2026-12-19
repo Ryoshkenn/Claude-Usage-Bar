@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Prompt-cachens tid är inte tillgänglig"
-  },
-  "cacheUnknown": {
-    "message": "cache okänd"
-  },
-  "cacheExpired": {
-    "message": "Prompt-cachen har gått ut"
-  },
-  "cacheExpiresIn": {
-    "message": "Prompt-cachen går ut om $1"
-  },
-  "expiredShort": {
-    "message": "utgått"
-  },
-  "cacheHasExpired": {
-    "message": "Prompt-cachen har gått ut"
-  },
-  "cacheSavings": {
-    "message": "Cachade token sparar ~90% i indatakostnad"
-  },
   "ringSession": {
     "message": "5-timmarssession"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Kontextfönster"
-  },
-  "setSecCacheTimer": {
-    "message": "Cache-timer"
   },
   "setShowOverlay": {
     "message": "Visa överlägg"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Hur full den aktuella chatten är."
   },
-  "setCacheTimerDesc": {
-    "message": "Nedräkning i chatthuvudet medan prompt-cachen är aktiv."
-  },
   "setPacing": {
     "message": "Visa taktprognoser"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Efter 3 dagar"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt-urklipp fasas ut"
-  },
-  "clipRetiringBody": {
-    "message": "Den tas bort i en framtida uppdatering."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Skills kan göra samma sak och mer."
-  },
-  "clipConvertToSkills": {
-    "message": "Konvertera mina prompts till skills"
-  },
   "tourWelcomeTitle": {
     "message": "Välkommen till Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Markeringar längs chattens högerkant, en för varje meddelande du har skickat. Klicka på en för att hoppa dit."
   },
-  "sessionNotUsedYet": {
-    "message": "inte använd än"
+  "sessionStartsOnSend": {
+    "message": "startar när du skickar · nollställs ~$1"
   },
   "introNew": {
     "message": "Nytt i Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Inlärd tempomarkering"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Den veckovisa tempomarkeringen följer de timmar du brukar använda Claude i stället för en rak linje. Den är rak tills en vecka har lärts in."
-  },
-  "setBetaCompact": {
-    "message": "Komprimera-knapp"
-  },
-  "setBetaCompactDesc": {
-    "message": "När en chatt passerar 250K tokens och dess cache har gått ut skriver en Komprimera-knapp en begäran om en överlämningssammanfattning att starta en ny chatt med."
-  },
-  "setSecLegacy": {
-    "message": "Äldre funktioner"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt-urklipp"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Sparar prompter som du kan klistra in i skrivfältet från en ⌘-knapp bredvid användningsfältet."
-  },
-  "compactButton": {
-    "message": "Komprimera"
-  },
-  "compactAria": {
-    "message": "Komprimera den här chatten: skriv en överlämningssammanfattning för en ny chatt"
-  },
-  "compactPrompt": {
-    "message": "Sammanfatta den här konversationen som en kompakt överlämning jag kan klistra in i en ny chatt: målet, viktiga beslut, nuvarande läge, öppna frågor och all kod eller fakta jag fortfarande behöver. Håll det kortfattat."
-  },
-  "compactTitleUpdate": {
-    "message": "Börja med en titel för den nya chatten på en egen rad: den här chatten heter ”$1”, så uppdatera titeln efter hur läget är nu."
-  },
-  "compactTitleNew": {
-    "message": "Börja med en kort titel för den nya chatten på en egen rad, utifrån hur läget är nu."
-  },
-  "compactTooltip": {
-    "message": "Cachen har gått ut, så ditt nästa meddelande läser om alla $1 tokens till fullt pris. Detta skriver en begäran om en överlämningssammanfattning att ta med till en ny chatt."
   }
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { UsageLogEntry } from "../shared/types";
+import type { UsageLogEntry, WeeklyProjectionOptions } from "../shared/types";
 import {
   computeEvenPacePercent,
-  computeLearnedWeeklyPacePercent,
+  computeWeeklyPacePercent,
   SESSION_WINDOW_MS,
   WEEKLY_WINDOW_MS,
   buildWeeklyUsageMetrics,
@@ -547,13 +547,18 @@ describe("computeEvenPacePercent", () => {
     expect(computeEvenPacePercent(undefined, SESSION_WINDOW_MS, NOW)).toBeNull();
   });
 });
-describe("computeLearnedWeeklyPacePercent", () => {
+describe("computeWeeklyPacePercent", () => {
+  const HOUR = 60 * 60_000;
   // Monday 1 June 2026, local midnight: a week with no DST change.
   const start = new Date(2026, 5, 1, 0, 0, 0).getTime();
   const resetsAt = start + WEEKLY_WINDOW_MS;
   const at = (day: number, hour: number, minute = 0) => new Date(2026, 5, 1 + day, hour, minute).getTime();
-  const metrics = (confidence: "ready" | "learning", buckets: Record<string, number>) => ({
-    startedAt: start - WEEKLY_WINDOW_MS,
+  const metrics = (
+    confidence: "ready" | "learning",
+    buckets: Record<string, number>,
+    learnedFor = WEEKLY_WINDOW_MS,
+  ) => ({
+    startedAt: start - learnedFor,
     lastUpdatedAt: start,
     sampleCount: 40,
     activeDayBuckets: {},
@@ -564,14 +569,22 @@ describe("computeLearnedWeeklyPacePercent", () => {
     modelVersion: 2 as const,
     slotUsage: buckets,
   });
+  // What ContentApp passes the forecast and the marker alike.
+  const options = (m?: ReturnType<typeof metrics>): WeeklyProjectionOptions => ({
+    mode: m ? "smart" : "manual",
+    metrics: m,
+    manualWorkDays: [1, 2, 3, 4, 5],
+    manualActiveHoursPerDay: 5,
+    manualStartHour: 9,
+  });
 
   it("advances mostly through the hours you usually use Claude", () => {
     // Active Monday 10:00 and Wednesday 10:00, equally.
-    const m = metrics("ready", { "1:10": 3, "3:10": 3 });
-    const midMonday = computeLearnedWeeklyPacePercent(resetsAt, at(0, 10, 30), m)!;
-    const mondayNight = computeLearnedWeeklyPacePercent(resetsAt, at(0, 23), m)!;
-    const tuesdayEvening = computeLearnedWeeklyPacePercent(resetsAt, at(1, 18), m)!;
-    const wednesdayNoon = computeLearnedWeeklyPacePercent(resetsAt, at(2, 12), m)!;
+    const o = options(metrics("ready", { "1:10": 3, "3:10": 3 }));
+    const midMonday = computeWeeklyPacePercent(resetsAt, at(0, 10, 30), o)!;
+    const mondayNight = computeWeeklyPacePercent(resetsAt, at(0, 23), o)!;
+    const tuesdayEvening = computeWeeklyPacePercent(resetsAt, at(1, 18), o)!;
+    const wednesdayNoon = computeWeeklyPacePercent(resetsAt, at(2, 12), o)!;
 
     expect(midMonday).toBeGreaterThan(15);
     expect(midMonday).toBeLessThan(30);
@@ -583,15 +596,49 @@ describe("computeLearnedWeeklyPacePercent", () => {
   });
 
   it("weights hours by how much usage they carried", () => {
-    const m = metrics("ready", { "1:10": 1, "3:10": 3 });
-    const tuesday = computeLearnedWeeklyPacePercent(resetsAt, at(1, 0), m)!;
+    const tuesday = computeWeeklyPacePercent(resetsAt, at(1, 0), options(metrics("ready", { "1:10": 1, "3:10": 3 })))!;
     expect(tuesday).toBeGreaterThan(18);
     expect(tuesday).toBeLessThan(32);
   });
 
-  it("gives way to the even marker until learning is ready", () => {
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(1, 0), metrics("learning", { "1:10": 3 }))).toBeNull();
-    expect(computeLearnedWeeklyPacePercent(resetsAt, at(1, 0), metrics("ready", {}))).toBeNull();
-    expect(computeLearnedWeeklyPacePercent(undefined, at(1, 0), metrics("ready", { "1:10": 3 }))).toBeNull();
+  it("follows the forecast's blended profile while learning instead of a straight line", () => {
+    const learning = metrics("learning", { "1:10": 3 }, 3 * 24 * HOUR);
+    const mondayNight = at(0, 23);
+    const marker = computeWeeklyPacePercent(resetsAt, mondayNight, options(learning))!;
+    const straight = computeEvenPacePercent(resetsAt, WEEKLY_WINDOW_MS, mondayNight)!;
+    const ready = computeWeeklyPacePercent(resetsAt, mondayNight, options({ ...learning, confidence: "ready" }))!;
+    // Ahead of the calendar (Monday is a work day), short of the fully learned shape.
+    expect(marker).toBeGreaterThan(straight + 5);
+    expect(marker).toBeLessThan(ready);
+  });
+
+  it("is plain calendar pacing with no profile, and null without a reset time", () => {
+    const now = at(3, 12);
+    expect(computeWeeklyPacePercent(resetsAt, now)).toBeCloseTo(
+      computeEvenPacePercent(resetsAt, WEEKLY_WINDOW_MS, now)!,
+      6,
+    );
+    expect(computeWeeklyPacePercent(undefined, now, options(metrics("ready", { "1:10": 3 })))).toBeNull();
+  });
+
+  it("agrees with the weekly forecast: under the marker lasts, over it runs out", () => {
+    const cases = [
+      options(metrics("ready", { "1:10": 3, "3:10": 3, "4:14": 2 })),
+      options(metrics("learning", { "2:20": 4, "5:9": 1 }, 2 * 24 * HOUR)),
+      options(),
+    ];
+    let checked = 0;
+    for (const o of cases) {
+      for (const now of [at(1, 15), at(3, 12), at(4, 20), at(5, 9)]) {
+        const marker = computeWeeklyPacePercent(resetsAt, now, o)!;
+        if (marker < 5 || marker > 90) continue;
+        const under = computeWeeklyProjection([], marker * 0.85, resetsAt, now, o);
+        const over = computeWeeklyProjection([], Math.min(99, marker * 1.15), resetsAt, now, o);
+        expect(under.status).toBe("lasting_to_reset");
+        expect(over.status).toBe("projected_empty");
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThanOrEqual(8);
   });
 });

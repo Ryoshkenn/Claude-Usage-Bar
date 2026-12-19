@@ -3,8 +3,8 @@
 Claude Usage Bar is a Chrome extension that adds compact Claude usage indicators
 directly inside `claude.ai`.
 
-It is designed for people who want a quick view of usage, reset timing, context,
-cache, and pacing information without leaving the Claude page.
+It is designed for people who want a quick view of usage, reset timing, context
+and pacing information without leaving the Claude page.
 
 Claude Usage Bar is not affiliated with Anthropic.
 
@@ -12,9 +12,8 @@ Claude Usage Bar is not affiliated with Anthropic.
 
 - View Claude usage and reset information while using Claude.
 - See estimated context usage for the active conversation.
-- Track cache and pacing indicators in the same compact overlay.
-- Optionally enable local weekly learning for smarter pace estimates.
-- Keep weekly learning off by default unless you choose to enable it.
+- See whether you're on pace for each window, with forecasts that learn how you
+  use Claude (locally; turn Pacing off to stop it).
 
 ## Privacy
 

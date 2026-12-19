@@ -6,12 +6,17 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
 
 ### Added
 - A thin marker on the 5-hour and weekly tracks shows where an even pace would put you by now. It follows the Pacing switch.
-- The usage bar breathes slowly once it reaches 80%, so getting close to a limit is noticed without reading the number. It stops at 100%, and with reduced motion on.
-- A Beta section in Usage Bar settings. Beta features are off until you turn them on there:
-  - Learned pace marker: the weekly marker follows the hours you usually use Claude instead of a straight line, once a week of learning is in.
-  - Compact button: once a chat passes 250K tokens and its cache has expired, a Compact chip beside the context ring drafts a request for a handoff summary to carry into a new chat. The summary starts with a title for the new chat: the current chat's name, updated to where things stand.
+- The weekly pace marker follows the hours you usually use Claude instead of a straight line, and moves in step with the weekly estimate: below the marker, the estimate says your usage lasts to the reset. In the first week it starts from a typical schedule and shifts toward your own pattern as it learns.
+- The usage bar turns red and breathes slowly once it reaches 80%, so getting close to a limit is noticed without reading the number. The breathing stops at 100%, and with reduced motion on.
+- Before you've used the 5-hour window, the usage panel says when it would reset if you started now ("starts when you send · resets ~8:40 PM") instead of "not used yet".
+- A Beta section in Usage Bar settings, for features still being tried out. They're off until you turn them on there.
 
 ### Fixed
+- In chats, Usage Bar could hide Claude's whole composer toolbar (attach, voice, the model picker) when Claude placed its disclaimer directly in that row.
+- The usage bar sat 1–4px above Claude's composer buttons, most in chats once you'd typed or in a narrow window. It's now centred on them in every composer.
+- The usage bar no longer lags behind for a second when you show or hide Claude's sidebar.
+- People in more than one Claude organization (say, a personal plan and a Team seat) could see another organization's usage, and context counts could fail. Usage Bar now asks about the organization Claude is showing, and follows a switch straight away.
+- A message sent while a background refresh was running could go uncounted in the "messages left" estimate.
 - The thread view works with Claude's current sidebar. Status lines no longer overlap the titles, threads waiting on you or still running show as cards again, the nav links fold into the icon row, pinned Code projects and the Pinned heading are back, project chats line up with the rest, and the date headers no longer show a lighter band.
 - The usage details panel and the context breakdown no longer run off the edge of the screen when the composer sits near it, for example in a narrow window or beside an artifact panel.
 - The thread view now lists chats that belong to a project. Claude keeps them out of its recents and shows them only under their project, so they never appeared before. They show for projects that are expanded in Claude's sidebar, labelled with the project's name.
@@ -26,15 +31,17 @@ All notable changes since the 1.0.0 Chrome Web Store release are documented here
   - Projects, Artifacts, Scheduled and the other links sit in one row of icons, each with its name on hover, instead of folding under "Projects & tools".
   - The thread view only changes the chat sidebar. Claude's Code tab already lists sessions this way, so it's left as it is.
   - Open threads with nothing going on settle by themselves after a day. Change it to three days or off under Beta → Thread view → Auto-settle.
-- The Prompt Clipboard and the cache timer are off for everyone and have moved to a new Legacy section in Usage Bar settings, where they can be turned back on until they're removed. Saved prompts are kept. The tour no longer offers the cache timer.
 - Pace estimates are rebuilt on a new forecasting model and are much more accurate in testing against simulated usage.
   - 5-hour window: the pace now counts the time you spend away (it used to skip it), so the estimate settles down while you're idle instead of warning that you'll run out. Readings in whole percents no longer get treated as sudden spikes, and the first minutes of a window lean on your usual pace from earlier windows.
   - Messages left and the model-aware estimate no longer price every message as if it cost a full percent, so they stop undercounting cheap messages. Switching models rescales the current pace right away.
   - Weekly window: the estimate learns how much of your weekly usage typically lands in each hour of the week, not just how often you send messages, and early in the week it leans on how your past weeks ended. It no longer takes the higher of two estimates, which made it consistently pessimistic.
   - Weekly learning now builds up over time instead of being recalculated from the last 100 readings, which for frequent users never covered a full week, so learning never finished.
-- The prompt clipboard button and the context chip in the composer now match the height and corner rounding of Claude's own buttons beside them, instead of sitting smaller.
+- The context chip in the composer now matches the height and corner rounding of Claude's own buttons beside them, instead of sitting smaller.
 - The message navigator stays short in long chats. Past 15 messages it shows the 11 around the one you're reading, with an arrow at each end that has more. Clicking an arrow opens a compact strip of every message that magnifies under the pointer and previews each one's opening words, so you can jump anywhere in the chat.
 - The message navigator stays over the chat when an artifact or document is open beside it, and follows the chat's edge as that panel is opened, closed or resized. Where the chat is too narrow for the dashes to clear the text, they shrink to dots that open back into dashes when you point at them.
+
+### Removed
+- The Prompt Clipboard and the prompt-cache timer. Prompts you saved stay in the extension's storage in your browser, but Usage Bar no longer opens them.
 
 ## [1.7.0] - 2026-10-31
 

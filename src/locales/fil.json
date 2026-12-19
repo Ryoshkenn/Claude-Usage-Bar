@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Hindi available ang oras ng prompt cache"
-  },
-  "cacheUnknown": {
-    "message": "hindi alam ang cache"
-  },
-  "cacheExpired": {
-    "message": "Nag-expire na ang prompt cache"
-  },
-  "cacheExpiresIn": {
-    "message": "Mag-e-expire ang prompt cache sa $1"
-  },
-  "expiredShort": {
-    "message": "nag-expire na"
-  },
-  "cacheHasExpired": {
-    "message": "Nag-expire na ang prompt cache"
-  },
-  "cacheSavings": {
-    "message": "Nakakatipid ang naka-cache na token ng ~90% sa input cost"
-  },
   "ringSession": {
     "message": "5-oras na session"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Context window"
-  },
-  "setSecCacheTimer": {
-    "message": "Timer ng cache"
   },
   "setShowOverlay": {
     "message": "Ipakita ang overlay"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Kung gaano na kapuno ang kasalukuyang chat."
   },
-  "setCacheTimerDesc": {
-    "message": "Countdown sa header ng chat habang aktibo pa ang prompt cache."
-  },
   "setPacing": {
     "message": "Ipakita ang mga tantya sa bilis ng paggamit"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Pagkalipas ng 3 araw"
   },
-  "clipRetiringTitle": {
-    "message": "Ireretiro na ang Prompt Clipboard"
-  },
-  "clipRetiringBody": {
-    "message": "Aalisin ito sa susunod na update."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Kayang gawin ng Skills ang parehong bagay at higit pa."
-  },
-  "clipConvertToSkills": {
-    "message": "I-convert ang mga prompt ko sa skills"
-  },
   "tourWelcomeTitle": {
     "message": "Maligayang pagdating sa Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Mga marka sa kanang gilid ng chat, isa para sa bawat mensaheng ipinadala mo. I-click ang isa para pumunta roon."
   },
-  "sessionNotUsedYet": {
-    "message": "hindi pa nagagamit"
+  "sessionStartsOnSend": {
+    "message": "magsisimula kapag nagpadala ka · magre-reset ~$1"
   },
   "introNew": {
     "message": "Bago sa Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Natutunang marka ng bilis"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Sinusundan ng lingguhang marka ng bilis ang mga oras na karaniwan mong ginagamit ang Claude sa halip na tuwid na linya. Tuwid ito hanggang may isang linggong natutunan."
-  },
-  "setBetaCompact": {
-    "message": "Button na I-compact"
-  },
-  "setBetaCompactDesc": {
-    "message": "Kapag lumampas ang chat sa 250K token at nag-expire na ang cache nito, gagawa ang button na I-compact ng kahilingan para sa buod ng pagpapasa upang magsimula ng bagong chat."
-  },
-  "setSecLegacy": {
-    "message": "Mga lumang feature"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Nagse-save ng mga prompt na maaari mong i-paste sa composer mula sa ⌘ button sa tabi ng usage bar."
-  },
-  "compactButton": {
-    "message": "I-compact"
-  },
-  "compactAria": {
-    "message": "I-compact ang chat na ito: gumawa ng buod ng pagpapasa para sa bagong chat"
-  },
-  "compactPrompt": {
-    "message": "Ibuod ang usapang ito bilang maikling pagpapasa na mai-paste ko sa bagong chat: ang layunin, mahahalagang desisyon, kasalukuyang kalagayan, mga bukas na tanong, at anumang code o impormasyong kakailanganin ko pa. Panatilihing maikli."
-  },
-  "compactTitleUpdate": {
-    "message": "Magsimula sa pamagat para sa bagong chat sa sarili nitong linya: “$1” ang pangalan ng chat na ito, kaya i-update ang pamagat na iyon ayon sa kasalukuyang kalagayan."
-  },
-  "compactTitleNew": {
-    "message": "Magsimula sa maikling pamagat para sa bagong chat sa sarili nitong linya, batay sa kasalukuyang kalagayan."
-  },
-  "compactTooltip": {
-    "message": "Nag-expire na ang cache, kaya babasahin muli ng susunod mong mensahe ang lahat ng $1 token sa buong halaga. Gagawa ito ng kahilingan para sa buod ng pagpapasa na madadala mo sa bagong chat."
   }
 }

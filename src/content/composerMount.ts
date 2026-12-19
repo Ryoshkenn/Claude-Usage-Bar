@@ -124,10 +124,9 @@ export const findToolbarSlot = (): ChinSlot | null => {
 // (that pushed the composer up and ate the transcript):
 //   0 everything
 //   1 the meter shrinks to its percentage
-//   2 …and the prompt clipboard (and the beta Compact button) go
-//   3 …and the context wheel goes
-//   4 nothing: not even the percentage fits
-export const FIT_LEVEL_HIDDEN = 4;
+//   2 …and the context wheel goes
+//   3 nothing: not even the percentage fits
+export const FIT_LEVEL_HIDDEN = 3;
 
 export const pickFitLevel = (available: number, widthAt: (level: number) => number): number => {
   for (let level = 0; level < FIT_LEVEL_HIDDEN; level += 1) {
@@ -138,9 +137,16 @@ export const pickFitLevel = (available: number, widthAt: (level: number) => numb
   return FIT_LEVEL_HIDDEN;
 };
 
-// The chin's own disclaimer (not the band copy above the composer).
-export const findChinDisclaimer = (row: HTMLElement): HTMLElement | null =>
-  row.querySelector<HTMLElement>('[data-disclaimer="true"]')?.parentElement ?? null;
+// The chin's own disclaimer (not the band copy above the composer): its wrapper,
+// or the disclaimer itself when it sits straight in the row. Hiding the parent
+// then would hide the whole row, Claude's controls with it (issue #7).
+export const findChinDisclaimer = (row: HTMLElement): HTMLElement | null => {
+  const disclaimer = row.querySelector<HTMLElement>('[data-disclaimer="true"]');
+  if (!disclaimer) {
+    return null;
+  }
+  return disclaimer.parentElement === row ? disclaimer : disclaimer.parentElement;
+};
 
 const CHIN_CONTROL_SELECTOR = 'button, [role="button"], a, input, select';
 
@@ -172,9 +178,36 @@ export const findLargestGap = (
   return best;
 };
 
+const MIN_CONTROL_PX = 16;
+const MAX_CONTROL_PX = 48;
+
+// The line Claude's own controls in a row are centred on (the median of their
+// centres, so a stray link or chip can't pull it), or null with none to go by.
+// The bar is centred on this line, not on the box of the row or strip it sits
+// in: those boxes carry space the controls don't fill (the /new strip reserves
+// the control height plus 0.125rem, a chat's in-card strip 8px more, both with
+// the buttons pinned to the bottom), so centring on the box put the bar 1–4px
+// above Claude's buttons.
+export const controlsCenterY = (rects: Iterable<{ top: number; height: number }>): number | null => {
+  const centres = [...rects]
+    .filter((rect) => rect.height >= MIN_CONTROL_PX && rect.height <= MAX_CONTROL_PX)
+    .map((rect) => rect.top + rect.height / 2)
+    .sort((a, b) => a - b);
+  if (centres.length === 0) {
+    return null;
+  }
+  const mid = Math.floor(centres.length / 2);
+  return centres.length % 2 === 1 ? centres[mid] : (centres[mid - 1] + centres[mid]) / 2;
+};
+
 // Free space between the chin's controls, ignoring the disclaimer (we replace
-// it) and anything inside our own host.
-export const measureChinGap = (row: HTMLElement): HorizontalGap | null => {
+// it) and anything inside our own host, plus the line those controls are
+// centred on.
+export interface ChinGap extends HorizontalGap {
+  centerY: number | null;
+}
+
+export const measureChinGap = (row: HTMLElement): ChinGap | null => {
   const rowRect = row.getBoundingClientRect();
   if (rowRect.width <= 0) {
     return null;
@@ -183,7 +216,8 @@ export const measureChinGap = (row: HTMLElement): HorizontalGap | null => {
     .filter((el) => !el.closest('[data-disclaimer="true"], #claude-usage-bar-root'))
     .map((el) => el.getBoundingClientRect())
     .filter((rect) => rect.width > 0 && rect.height > 0);
-  return findLargestGap(rowRect.left, rowRect.right, spans);
+  const gap = findLargestGap(rowRect.left, rowRect.right, spans);
+  return gap ? { ...gap, centerY: controlsCenterY(spans) } : null;
 };
 
 // The size of Claude's own buttons in the row the bar sits in, so ours can
@@ -193,9 +227,6 @@ export interface ControlSize {
   height: number;
   radius: number | null;
 }
-
-const MIN_CONTROL_PX = 16;
-const MAX_CONTROL_PX = 48;
 
 export const pickControlSize = (controls: Iterable<HTMLElement>): ControlSize | null => {
   const byHeight = new Map<number, { count: number; el: HTMLElement }>();
@@ -232,6 +263,9 @@ export interface CardActionStrip {
   top: number;
   height: number;
   gap: HorizontalGap | null;
+  // The line the strip's buttons are centred on (see controlsCenterY); they sit
+  // at the strip's bottom, not its middle.
+  centerY: number | null;
 }
 
 const MIN_ACTION_STRIP_PX = 20;
@@ -250,83 +284,16 @@ export const measureCardActionStrip = (composer: HTMLElement): CardActionStrip |
         .filter((el) => !el.closest('[data-cds="ChatComposerChin"], #claude-usage-bar-root'))
         .map((el) => el.getBoundingClientRect())
         .filter((r) => r.width > 0 && r.height > 0 && r.bottom > top && r.top < rect.bottom);
-      return { top, height: paddingBottom, gap: findLargestGap(rect.left, rect.right, spans) };
+      return {
+        top,
+        height: paddingBottom,
+        gap: findLargestGap(rect.left, rect.right, spans),
+        centerY: controlsCenterY(spans),
+      };
     }
     wrapper = wrapper.parentElement;
   }
   return null;
-};
-
-const NEW_CHAT_ACTIONS_SELECTOR = 'div[data-cds="ChatComposerActions"]';
-
-// On claude.ai/new the composer has no disclaimer row. The composer card is the
-// flex-col ancestor of the ChatComposerActions wrapper (the card carries the
-// rounded-composer surface and the ChatComposerEditor). The bar mounts as its
-// own row directly underneath the entire card: parent.insertBefore(host,
-// card.nextSibling).
-export const findNewChatActions = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>(NEW_CHAT_ACTIONS_SELECTOR);
-
-export const findNewChatComposerCard = (): HTMLElement | null => {
-  const actions = findNewChatActions();
-  const card = actions?.parentElement ?? null;
-  if (!(card instanceof HTMLElement)) {
-    return null;
-  }
-  // Guard against DOM reshuffles: only treat the parent as the composer card
-  // when it actually contains the composer editor.
-  if (!card.querySelector('[data-cds="ChatComposerEditor"]')) {
-    return null;
-  }
-  return card;
-};
-
-export interface NewChatInsertionPoint {
-  parent: HTMLElement;
-  anchor: Element | null;
-}
-
-// The visible composer card is the rounded-composer surface: an ancestor of
-// the inner card (ChatComposerActions' parent) that draws the bordered box.
-// Verified live on claude.ai/new: actions(div.contents) > inner card
-// (div.relative.w-full, borderless) > surface (div.rounded-composer, 14px
-// radius) > flex-col grandparent. Mounting inside the surface stretches the
-// composer taller, so the bar belongs *below* the surface, outside the card.
-export const findNewChatComposerSurface = (): HTMLElement | null => {
-  const card = findNewChatComposerCard();
-  if (!card) {
-    return null;
-  }
-  const surface = card.closest('[class*="rounded-composer"]');
-  if (
-    surface instanceof HTMLElement &&
-    surface.querySelector('[data-cds="ChatComposerEditor"]')
-  ) {
-    return surface;
-  }
-  return null;
-};
-
-export const findNewChatInsertionPoint = (): NewChatInsertionPoint | null => {
-  // Preferred: own row directly below the whole composer surface (outside the
-  // bordered card, so the composer never grows).
-  const surface = findNewChatComposerSurface();
-  if (surface) {
-    const parent = surface.parentElement;
-    if (!(parent instanceof HTMLElement)) {
-      return null;
-    }
-    return { parent, anchor: surface.nextElementSibling };
-  }
-
-  // Fallback when no rounded surface exists (older markup): directly below the
-  // inner card, the previous behavior.
-  const card = findNewChatComposerCard();
-  const parent = card?.parentElement ?? null;
-  if (!card || !(parent instanceof HTMLElement)) {
-    return null;
-  }
-  return { parent, anchor: card.nextElementSibling };
 };
 
 // Claude Design's home composer (claude.ai/design): a chip row with + /
@@ -355,74 +322,3 @@ export const findDesignSlot = (): ChinSlot | null => {
   }
   return { composer, row };
 };
-
-const ADD_FILES_BUTTON_SELECTOR = 'button[aria-label="Add files, connectors, and more"]';const COMPOSER_INPUT_SELECTOR =
-  'form textarea:not(#conversation-preferences), form [contenteditable="true"][role="textbox"], form [role="textbox"]';
-const SEND_BUTTON_SELECTOR = 'button[type="submit"], button[aria-label*="Send" i]';
-
-// On /design the composer uses styled-components (no stable Tailwind classes).
-// Navigate up from the send button to the outer composer card:
-// button -> right-controls div -> toolbar row -> card.
-export const findDesignComposer = (): HTMLElement | null => {
-  const sendBtn = document.querySelector<HTMLElement>('[data-testid="chat-send-button"]');
-  return sendBtn?.parentElement?.parentElement?.parentElement ?? null;
-};
-
-// Mount the bar as its own row between the prompt input and the toolbar:
-// insert before the card's direct child that contains the send button.
-export const findDesignInsertionPoint = (composer: HTMLElement): Element | null => {
-  let row = composer.querySelector<HTMLElement>('[data-testid="chat-send-button"]')?.parentElement ?? null;
-  while (row && row.parentElement !== composer) {
-    row = row.parentElement;
-  }
-  return row;
-};
-
-export const findComposerControls = (): HTMLElement | null => {
-  const addButton = document.querySelector<HTMLElement>(ADD_FILES_BUTTON_SELECTOR);
-  if (!addButton) {
-    return null;
-  }
-
-  const currentControls = addButton.closest<HTMLElement>(
-    "div.relative.flex.gap-2.w-full.items-center",
-  );
-  if (currentControls) {
-    return currentControls;
-  }
-
-  return (
-    addButton.closest<HTMLElement>(
-      "div.relative.flex-1.flex.items-center.shrink.min-w-0.gap-1",
-    ) ?? null
-  );
-};
-
-export const isPreferencesComposer = (element: HTMLElement): boolean =>
-  Boolean(
-    element.querySelector("#conversation-preferences") ||
-      element.closest('[data-testid*="preferences"], [aria-label*="preferences" i]'),
-  );
-
-export const findComposer = (): HTMLElement | null => {
-  const controls = findComposerControls();
-  if (controls && !isPreferencesComposer(controls)) {
-    return controls;
-  }
-
-  const input = document.querySelector<HTMLElement>(COMPOSER_INPUT_SELECTOR);
-  const form = input?.closest("form");
-
-  if (
-    form instanceof HTMLElement &&
-    !isPreferencesComposer(form) &&
-    form.querySelector(SEND_BUTTON_SELECTOR)
-  ) {
-    return form;
-  }
-
-  return null;
-};
-
-export const findComposerInsertionPoint = (composer: HTMLElement): Element | null =>
-  composer.children[1] ?? null;

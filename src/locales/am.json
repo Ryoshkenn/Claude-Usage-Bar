@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "የፕሮምፕት መሸጎጫ ጊዜ አይገኝም"
-  },
-  "cacheUnknown": {
-    "message": "መሸጎጫ አይታወቅም"
-  },
-  "cacheExpired": {
-    "message": "የፕሮምፕት መሸጎጫ ጊዜው አልፏል"
-  },
-  "cacheExpiresIn": {
-    "message": "የፕሮምፕት መሸጎጫ በ$1 ውስጥ ያበቃል"
-  },
-  "expiredShort": {
-    "message": "ጊዜው አልፏል"
-  },
-  "cacheHasExpired": {
-    "message": "የፕሮምፕት መሸጎጫው ጊዜው አልፏል"
-  },
-  "cacheSavings": {
-    "message": "የተሸጎጡ ቶከኖች ~90% የግብዓት ወጪ ይቆጥባሉ"
-  },
   "ringSession": {
     "message": "የ5-ሰዓት ክፍለ-ጊዜ"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "የዐውደ-ጽሑፍ መስኮት"
-  },
-  "setSecCacheTimer": {
-    "message": "የመሸጎጫ ሰዓት ቆጣሪ"
   },
   "setShowOverlay": {
     "message": "ተደራቢ አሳይ"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "የአሁኑ ውይይት ምን ያህል እንደሞላ።"
   },
-  "setCacheTimerDesc": {
-    "message": "የፕሮምፕት መሸጎጫው ንቁ ሆኖ ሳለ በውይይቱ ራስጌ ላይ የሚታይ የጊዜ ቆጣሪ።"
-  },
   "setPacing": {
     "message": "የፍጥነት ግምቶችን አሳይ"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "ከ3 ቀናት በኋላ"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard ሊቋረጥ ነው"
-  },
-  "clipRetiringBody": {
-    "message": "ወደፊት በሚመጣ ማሻሻያ ውስጥ ይወገዳል።"
-  },
-  "clipRetiringPs": {
-    "message": "ማስታወሻ፦ ክህሎቶች (Skills) ተመሳሳይ እና ተጨማሪ ነገሮችን ማድረግ ይችላሉ።"
-  },
-  "clipConvertToSkills": {
-    "message": "የእኔን መጠየቂያዎች ወደ ክህሎቶች ቀይር"
-  },
   "tourWelcomeTitle": {
     "message": "ወደ Claude Usage Bar እንኳን ደህና መጡ!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "በውይይቱ ቀኝ ጠርዝ ላይ ለላኩት እያንዳንዱ መልእክት አንድ ምልክት ያሳያል። ወደዚያ ለመዝለል አንዱን ጠቅ ያድርጉ።"
   },
-  "sessionNotUsedYet": {
-    "message": "ገና አልተጠቀሙበትም"
+  "sessionStartsOnSend": {
+    "message": "ሲልኩ ይጀምራል · ~$1 ላይ ዳግም ይጀምራል"
   },
   "introNew": {
     "message": "በUsage Bar ውስጥ አዲስ"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "ቤታ"
-  },
-  "setBetaLearnedPace": {
-    "message": "የተማረ የፍጥነት ምልክት"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "ሳምንታዊው የፍጥነት ምልክት ከቀጥታ መስመር ይልቅ Claudeን በብዛት የሚጠቀሙባቸውን ሰዓቶች ይከተላል። የአንድ ሳምንት ትምህርት እስኪሞላ ድረስ ቀጥ ያለ ነው።"
-  },
-  "setBetaCompact": {
-    "message": "የማሳጠሪያ ቁልፍ"
-  },
-  "setBetaCompactDesc": {
-    "message": "ውይይት ከ250K ቶከን ሲያልፍና መሸጎጫው ጊዜው ሲያልፍ፣ የማሳጠሪያ ቁልፍ አዲስ ውይይት ለመጀመር የማስረከቢያ ማጠቃለያ ጥያቄ ያዘጋጃል።"
-  },
-  "setSecLegacy": {
-    "message": "የቆዩ ባህሪያት"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "ከአጠቃቀም አሞሌው አጠገብ ባለው ⌘ አዝራር ወደ መጻፊያው የሚለጥፏቸውን prompts ያስቀምጣል።"
-  },
-  "compactButton": {
-    "message": "አሳጥር"
-  },
-  "compactAria": {
-    "message": "ይህን ውይይት አሳጥር፦ ለአዲስ ውይይት የማስረከቢያ ማጠቃለያ አዘጋጅ"
-  },
-  "compactPrompt": {
-    "message": "ይህን ውይይት በአዲስ ውይይት ውስጥ መለጠፍ የምችለው አጭር የማስረከቢያ ማጠቃለያ አድርገህ አጠቃልለው፦ ግቡ፣ ዋና ውሳኔዎች፣ አሁን ያለበት ሁኔታ፣ ያልተመለሱ ጥያቄዎች፣ እና አሁንም የሚያስፈልገኝ ማንኛውም ኮድ ወይም መረጃ። አጭር አድርገው።"
-  },
-  "compactTitleUpdate": {
-    "message": "ለአዲሱ ውይይት ርዕስ በራሱ መስመር ጀምር፦ ይህ ውይይት “$1” ይባላል፣ ስለዚህ ያንን ርዕስ አሁን ካለበት ሁኔታ ጋር እንዲስማማ አዘምነው።"
-  },
-  "compactTitleNew": {
-    "message": "ለአዲሱ ውይይት አሁን ባለበት ሁኔታ ላይ የተመሠረተ አጭር ርዕስ በራሱ መስመር ጀምር።"
-  },
-  "compactTooltip": {
-    "message": "መሸጎጫው ጊዜው አልፏል፣ ስለዚህ ቀጣዩ መልዕክትዎ ሁሉንም $1 ቶከኖች በሙሉ ዋጋ እንደገና ያነባል። ይህ ወደ አዲስ ውይይት የሚወስዱትን የማስረከቢያ ማጠቃለያ ጥያቄ ያዘጋጃል።"
   }
 }

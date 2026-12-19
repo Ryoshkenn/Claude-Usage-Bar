@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "İstem önbelleği süresi kullanılamıyor"
-  },
-  "cacheUnknown": {
-    "message": "önbellek bilinmiyor"
-  },
-  "cacheExpired": {
-    "message": "İstem önbelleği süresi doldu"
-  },
-  "cacheExpiresIn": {
-    "message": "İstem önbelleği $1 içinde doluyor"
-  },
-  "expiredShort": {
-    "message": "süresi doldu"
-  },
-  "cacheHasExpired": {
-    "message": "İstem önbelleğinin süresi doldu"
-  },
-  "cacheSavings": {
-    "message": "Önbellek token'ları girdi maliyetinde ~%90 tasarruf sağlar"
-  },
   "ringSession": {
     "message": "5 saatlik oturum"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Bağlam penceresi"
-  },
-  "setSecCacheTimer": {
-    "message": "Önbellek sayacı"
   },
   "setShowOverlay": {
     "message": "Arayüzü göster"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Mevcut sohbetin ne kadar dolu olduğu."
   },
-  "setCacheTimerDesc": {
-    "message": "İstem önbelleği aktifken sohbet başlığındaki geri sayım."
-  },
   "setPacing": {
     "message": "Hız tahminlerini göster"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 gün sonra"
   },
-  "clipRetiringTitle": {
-    "message": "İstem Panosu kullanımdan kaldırılıyor"
-  },
-  "clipRetiringBody": {
-    "message": "Gelecekteki bir güncellemede kaldırılacaktır."
-  },
-  "clipRetiringPs": {
-    "message": "Not: Beceriler (Skills) aynı işi ve daha fazlasını yapabilir."
-  },
-  "clipConvertToSkills": {
-    "message": "İstemlerimi becerilere dönüştür"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar'a hoş geldiniz!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Sohbetin sağ kenarında, gönderdiğiniz her mesaj için bir işaret yer alır. Bir mesaja atlamak için işaretine tıklayın."
   },
-  "sessionNotUsedYet": {
-    "message": "henüz kullanılmadı"
+  "sessionStartsOnSend": {
+    "message": "gönderince başlar · ~$1 sıfırlanır"
   },
   "introNew": {
     "message": "Usage Bar'da yeni"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Öğrenilmiş tempo işareti"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Haftalık tempo işareti düz bir çizgi yerine Claude'u genelde kullandığınız saatleri izler. Bir haftalık öğrenme tamamlanana kadar düz kalır."
-  },
-  "setBetaCompact": {
-    "message": "Sıkıştır düğmesi"
-  },
-  "setBetaCompactDesc": {
-    "message": "Bir sohbet 250K tokeni geçtiğinde ve önbelleğinin süresi dolduğunda, Sıkıştır düğmesi yeni bir sohbete başlamak için devir özeti isteği hazırlar."
-  },
-  "setSecLegacy": {
-    "message": "Eski özellikler"
-  },
-  "setLegacyClipboard": {
-    "message": "İstem Panosu"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Kullanım çubuğunun yanındaki ⌘ düğmesinden yazma alanına yapıştırabileceğiniz istemleri kaydeder."
-  },
-  "compactButton": {
-    "message": "Sıkıştır"
-  },
-  "compactAria": {
-    "message": "Bu sohbeti sıkıştır: yeni bir sohbet için devir özeti hazırla"
-  },
-  "compactPrompt": {
-    "message": "Bu konuşmayı yeni bir sohbete yapıştırabileceğim kısa bir devir notu olarak özetle: amaç, önemli kararlar, mevcut durum, açık sorular ve hâlâ ihtiyaç duyacağım tüm kod veya bilgiler. Kısa tut."
-  },
-  "compactTitleUpdate": {
-    "message": "Yeni sohbet için ayrı bir satırda bir başlıkla başla: bu sohbetin adı “$1”, bu yüzden o başlığı şu anki duruma göre güncelle."
-  },
-  "compactTitleNew": {
-    "message": "Yeni sohbet için şu anki duruma göre ayrı bir satırda kısa bir başlıkla başla."
-  },
-  "compactTooltip": {
-    "message": "Önbelleğin süresi doldu, bu yüzden sonraki mesajınız $1 tokenin tamamını tam fiyattan yeniden okur. Bu, yeni bir sohbete taşıyabileceğiniz bir devir özeti isteği hazırlar."
   }
 }

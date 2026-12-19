@@ -1,20 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   pickControlSize,
-  findComposer,
-  findComposerControls,
-  findComposerInsertionPoint,
+  controlsCenterY,
+  findChinDisclaimer,
   findCoworkControlsAnchor,
   findChinSlot,
   findDesignSlot,
   findLargestGap,
   findToolbarSlot,
   measureCardActionStrip,
+  measureChinGap,
   findDisclaimerMount,
-  findNewChatActions,
-  findNewChatComposerCard,
-  findNewChatComposerSurface,
-  findNewChatInsertionPoint,
   FIT_LEVEL_HIDDEN,
   pickFitLevel,
 } from "../content/composerMount";
@@ -24,8 +20,8 @@ afterEach(() => {
 });
 
 describe("folding the bar to fit the composer row", () => {
-  // Widths per level: full, meter as number, no clipboard, no context wheel.
-  const widths = [260, 120, 84, 40];
+  // Widths per level: full, meter as number, no context wheel.
+  const widths = [260, 84, 40];
   const widthAt = (level: number) => widths[level];
 
   it("keeps everything when it fits", () => {
@@ -33,10 +29,10 @@ describe("folding the bar to fit the composer row", () => {
     expect(pickFitLevel(260, widthAt)).toBe(0);
   });
 
-  it("drops the meter first, then the clipboard, then the context wheel", () => {
+  it("drops the meter first, then the context wheel", () => {
     expect(pickFitLevel(259, widthAt)).toBe(1);
-    expect(pickFitLevel(100, widthAt)).toBe(2);
-    expect(pickFitLevel(60, widthAt)).toBe(3);
+    expect(pickFitLevel(84, widthAt)).toBe(1);
+    expect(pickFitLevel(60, widthAt)).toBe(2);
   });
 
   it("hides the bar when not even the percentage fits", () => {
@@ -46,7 +42,7 @@ describe("folding the bar to fit the composer row", () => {
 
   it("measures levels in order and stops at the first that fits", () => {
     const measured: number[] = [];
-    pickFitLevel(100, (level) => {
+    pickFitLevel(60, (level) => {
       measured.push(level);
       return widths[level];
     });
@@ -189,7 +185,14 @@ describe("composer mounting", () => {
       }
 
       const composer = document.querySelector('[data-cds="ChatComposer"]') as HTMLElement;
-      expect(measureCardActionStrip(composer)).toEqual({ top: 484, height: 34, gap: { left: 267, right: 772 } });
+      // The buttons sit at the strip's bottom: the bar centres on them (502),
+      // not on the strip's middle (501).
+      expect(measureCardActionStrip(composer)).toEqual({
+        top: 484,
+        height: 34,
+        gap: { left: 267, right: 772 },
+        centerY: 502,
+      });
     });
 
     it("reports no strip when the editor wrapper reserves no bottom padding", () => {
@@ -199,140 +202,67 @@ describe("composer mounting", () => {
       expect(measureCardActionStrip(document.querySelector('[data-cds="ChatComposer"]') as HTMLElement)).toBeNull();
     });
 
+    it("centres on Claude's controls, not on the row's box", () => {
+      document.body.innerHTML = `
+        <div data-testid="row">
+          <button data-testid="add">+</button>
+          <div data-disclaimer="true"><a>Claude is AI</a></div>
+          <button data-testid="model">Opus</button>
+          <a data-testid="tiny">x</a>
+        </div>
+      `;
+      const rects: Record<string, [number, number, number, number]> = {
+        row: [100, 860, 700, 900],
+        add: [100, 866.5, 128, 894.5],
+        model: [600, 868.5, 700, 892.5],
+        tiny: [300, 870, 310, 878],
+      };
+      for (const [testId, [left, top, right, bottom]] of Object.entries(rects)) {
+        const el = document.querySelector(`[data-testid="${testId}"]`) as HTMLElement;
+        vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+          left, top, right, bottom, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}),
+        } as DOMRect);
+      }
+      // Row middle 880; the + and model picker are centred on 880.5. The 8px
+      // link is too small to be a control and doesn't count.
+      expect(measureChinGap(document.querySelector('[data-testid="row"]') as HTMLElement)).toEqual({
+        left: 310,
+        right: 600,
+        centerY: 880.5,
+      });
+    });
+
+    it("takes the median control centre, and none without controls", () => {
+      expect(controlsCenterY([{ top: 10, height: 28 }, { top: 12, height: 24 }, { top: 40, height: 28 }])).toBe(24);
+      expect(controlsCenterY([{ top: 10, height: 28 }, { top: 14, height: 28 }])).toBe(26);
+      expect(controlsCenterY([{ top: 10, height: 8 }, { top: 0, height: 200 }])).toBeNull();
+      expect(controlsCenterY([])).toBeNull();
+    });
+
+    it("hides the disclaimer's wrapper, or the disclaimer itself when it sits straight in the row", () => {
+      document.body.innerHTML = `
+        <div data-testid="row"><button>+</button><div data-testid="wrap"><a data-disclaimer="true">AI</a></div></div>
+      `;
+      const wrappedRow = document.querySelector('[data-testid="row"]') as HTMLElement;
+      expect(findChinDisclaimer(wrappedRow)).toBe(document.querySelector('[data-testid="wrap"]'));
+
+      // Issue #7: the link is a direct child of the chin row; its parent is the
+      // row itself, and hiding that hid every control in it.
+      document.body.innerHTML = `
+        <div data-cds="ChatComposerChin" data-testid="row"><button>+</button><a data-disclaimer="true">AI</a><button>Opus</button></div>
+      `;
+      const row = document.querySelector('[data-testid="row"]') as HTMLElement;
+      expect(findChinDisclaimer(row)).toBe(row.querySelector('[data-disclaimer="true"]'));
+
+      document.body.innerHTML = `<div data-testid="row"><button>+</button></div>`;
+      expect(findChinDisclaimer(document.querySelector('[data-testid="row"]') as HTMLElement)).toBeNull();
+    });
+
     it("treats the row edges as gap bounds", () => {
       expect(findLargestGap(0, 500, [{ left: 0, right: 50 }])).toEqual({ left: 50, right: 500 });
       expect(findLargestGap(0, 100, [])).toEqual({ left: 0, right: 100 });
       expect(findLargestGap(0, 100, [{ left: 0, right: 100 }])).toBeNull();
     });
-  });
-
-  it("targets Claude's current composer toolbar row from the add-files button", () => {
-    document.body.innerHTML = `
-      <form>
-        <div class="relative flex gap-2 w-full items-center" data-testid="current-toolbar">
-          <div class="relative shrink-0 flex items-center gap-1">
-            <button type="button" aria-label="Add files, connectors, and more"></button>
-          </div>
-          <div class="flex flex-row items-center min-w-0 gap-1"></div>
-          <div class="grow"></div>
-          <div class="flex items-center gap-2 min-w-0 transition-all duration-200 ease-out"></div>
-          <button aria-label="Press and hold to record"></button>
-          <button aria-label="Use voice mode"></button>
-        </div>
-      </form>
-    `;
-
-    const toolbar = document.querySelector<HTMLElement>('[data-testid="current-toolbar"]');
-
-    expect(findComposerControls()).toBe(toolbar);
-    expect(findComposer()).toBe(toolbar);
-    expect(findComposerInsertionPoint(toolbar!)).toBe(toolbar!.children[1]);
-  });
-
-  it("keeps supporting Claude's previous composer toolbar row", () => {
-    document.body.innerHTML = `
-      <form>
-        <div class="relative flex-1 flex items-center shrink min-w-0 gap-1" data-testid="legacy-toolbar">
-          <div>
-            <button type="button" aria-label="Add files, connectors, and more"></button>
-          </div>
-          <div></div>
-        </div>
-      </form>
-    `;
-
-    const toolbar = document.querySelector<HTMLElement>('[data-testid="legacy-toolbar"]');
-
-    expect(findComposerControls()).toBe(toolbar);
-    expect(findComposer()).toBe(toolbar);
-  });
-
-  it("falls back to the chat form when toolbar controls are unavailable", () => {
-    document.body.innerHTML = `
-      <form data-testid="chat-form">
-        <div contenteditable="true" role="textbox"></div>
-        <button type="submit" aria-label="Send message"></button>
-      </form>
-    `;
-
-    expect(findComposer()).toBe(document.querySelector('[data-testid="chat-form"]'));
-  });
-
-  it("ignores conversation preferences forms", () => {
-    document.body.innerHTML = `
-      <form data-testid="preferences-form">
-        <textarea id="conversation-preferences"></textarea>
-        <button type="submit" aria-label="Send preferences"></button>
-      </form>
-    `;
-
-    expect(findComposer()).toBeNull();
-  });
-
-  it("targets a row directly below the /new composer card", () => {
-    document.body.innerHTML = `
-      <div data-testid="composer-wrap">
-        <div data-testid="composer-card">
-          <div data-cds="ChatComposerEditor"></div>
-          <div data-cds="ChatComposerActions" class="contents">
-            <div class="absolute bottom-0 left-0"></div>
-            <div class="contents"></div>
-          </div>
-          <div class="absolute bottom-0 right-0" data-testid="right-actions"></div>
-        </div>
-        <div data-testid="below-card"></div>
-      </div>
-    `;
-
-    const card = document.querySelector<HTMLElement>('[data-testid="composer-card"]');
-    expect(findNewChatActions()).toBe(
-      document.querySelector('div[data-cds="ChatComposerActions"]'),
-    );
-    expect(findNewChatComposerCard()).toBe(card);
-
-    const insertion = findNewChatInsertionPoint();
-    expect(insertion?.parent).toBe(document.querySelector('[data-testid="composer-wrap"]'));
-    expect(insertion?.anchor).toBe(document.querySelector('[data-testid="below-card"]'));
-  });
-
-  it("returns null for the /new slot when the actions wrapper is missing", () => {
-    document.body.innerHTML = `<div><div class="absolute bottom-0 right-0"></div></div>`;
-
-    expect(findNewChatActions()).toBeNull();
-    expect(findNewChatComposerCard()).toBeNull();
-    expect(findNewChatInsertionPoint()).toBeNull();
-  });
-
-  it("returns null for the /new slot when the parent has no composer editor", () => {
-    document.body.innerHTML = `
-      <div data-testid="not-a-card">
-        <div data-cds="ChatComposerActions" class="contents"></div>
-      </div>
-    `;
-
-    expect(findNewChatComposerCard()).toBeNull();
-    expect(findNewChatInsertionPoint()).toBeNull();
-  });
-
-  // Live claude.ai/new shape: the bar must mount OUTSIDE the bordered surface
-  // (below it), never inside it — inside placement stretches the composer.
-  it("targets a row below the rounded composer surface, not inside it", () => {
-    document.body.innerHTML = `
-      <div data-testid="composer-stack" style="display: flex; flex-direction: column;">
-        <div data-testid="composer-surface" class="bg-surface-3 rounded-composer">
-          <div data-testid="composer-card" class="relative w-full">
-            <div data-cds="ChatComposerEditor"></div>
-            <div data-cds="ChatComposerActions" class="contents"></div>
-          </div>
-        </div>
-        <div data-testid="chin-slot"></div>
-      </div>
-    `;
-
-    expect(findNewChatComposerSurface()).toBe(document.querySelector('[data-testid="composer-surface"]'));
-    const insertion = findNewChatInsertionPoint();
-    expect(insertion?.parent).toBe(document.querySelector('[data-testid="composer-stack"]'));
-    expect(insertion?.anchor).toBe(document.querySelector('[data-testid="chin-slot"]'));
   });
 
   describe("cowork chin-trail rows", () => {

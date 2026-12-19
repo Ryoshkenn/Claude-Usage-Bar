@@ -1,7 +1,5 @@
-export type OverlayMode = "compact" | "expanded";
 export type UsageSource = "estimated" | "real";
 export type MetricTarget = "session" | "weekly" | "weekly_fable" | "context";
-export type RingTarget = MetricTarget | "hidden";
 // How the context window indicator renders: a filling ring or the percentage as text.
 export type ContextDisplay = "ring" | "text";
 export type PaceSurplusFormat = "percent" | "time" | "messages";
@@ -14,25 +12,12 @@ export type WeeklyUsageConfidence = "learning" | "ready";
 // Sonnet stops at "high"; Haiku has no levels (handled as on/off in modelUsage).
 export type ThinkingLevel = "off" | "low" | "medium" | "high" | "extra" | "max";
 
-export interface PromptEntry {
-  id: string;
-  title: string;
-  content: string;
-  tags: string[];
-  pinned: boolean;
-  createdAt: number;
-  updatedAt: number;
-}
-
 export interface Settings {
   showOverlay: boolean;
-  mode: OverlayMode;
   barMetric: MetricTarget;
-  ringTarget: RingTarget;
   showBar: boolean;
   showBarLabel: boolean;
   showWheel: boolean;
-  showWheelLabel: boolean;
   contextDisplay: ContextDisplay;
   showPace: boolean;
   // Marks on the right edge of a chat, one per message you sent, to jump between them.
@@ -64,17 +49,6 @@ export interface Settings {
   // How long an open thread with nothing going on stays open before it's shown
   // with the settled ones again.
   threadAutoSettle: ThreadAutoSettle;
-  // Beta (Settings → Beta). Beta features stay off until turned on there.
-  // The weekly pace marker follows the learned week instead of a straight line.
-  betaLearnedPace: boolean;
-  // A Compact chip beside the context ring once a chat is past 250K tokens and
-  // its prompt cache has expired; it drafts a handoff-summary request.
-  betaCompactButton: boolean;
-  // Legacy (Settings → Legacy): features on their way out, off until turned
-  // back on there. The prompt clipboard's ⌘ button beside the bar.
-  legacyPromptClipboard: boolean;
-  // The prompt-cache countdown in the chat header.
-  legacyCacheTimer: boolean;
 }
 
 export type ThreadSort = "edited" | "created";
@@ -234,6 +208,8 @@ export interface UsageProjection {
 export interface ApiUsageResponse {
   ok: boolean;
   snapshot?: RealUsageSnapshot;
+  // This fetch moved the worker onto the organization the page is using.
+  switchedOrganization?: boolean;
   error?: string;
   status?: number;
 }

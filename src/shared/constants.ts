@@ -15,7 +15,6 @@ export const STORAGE_KEYS = {
   // Claude's UI language tag (e.g. "en-US") as last seen on a claude.ai page, so
   // the popup, grant page and worker can follow the language they can't read.
   claudeLanguage: "claudeLanguage",
-  prompts: "prompts",
   openSettingsOnLoad: "openSettingsOnLoad",
   // Reset timestamps the alarm has already fired for, so a rollover banners once
   // rather than on every wake-up until the next fetch moves the timestamp.
@@ -44,6 +43,10 @@ export const MESSAGE_TYPES = {
   // Page probe → content script: thread ids with created / updated times seen in
   // Claude's own API responses. Hardcoded again in public/pageProbe.js.
   threadTimes: "CLAUDE_USAGE_BAR_THREAD_TIMES",
+  // Page probe → content script: the organization id in the path of Claude's own
+  // requests, so the worker asks about the organization the page is using.
+  // Hardcoded again in public/pageProbe.js.
+  organization: "CLAUDE_USAGE_BAR_ORGANIZATION",
   // Content script → worker: the thread view's shared state, which only the
   // worker writes (see src/shared/threadStore.ts).
   threadActivityPatch: "CLAUDE_USAGE_BAR_THREAD_ACTIVITY_PATCH",

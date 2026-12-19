@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "પ્રોમ્પ્ટ કૅશ સમય ઉપલબ્ધ નથી"
-  },
-  "cacheUnknown": {
-    "message": "કૅશ અજ્ઞાત"
-  },
-  "cacheExpired": {
-    "message": "પ્રોમ્પ્ટ કૅશની સમયમર્યાદા સમાપ્ત"
-  },
-  "cacheExpiresIn": {
-    "message": "પ્રોમ્પ્ટ કૅશ $1માં સમાપ્ત થશે"
-  },
-  "expiredShort": {
-    "message": "સમાપ્ત"
-  },
-  "cacheHasExpired": {
-    "message": "પ્રોમ્પ્ટ કૅશની સમયમર્યાદા સમાપ્ત થઈ ગઈ છે"
-  },
-  "cacheSavings": {
-    "message": "કૅશ કરેલા ટોકન્સ ~90% ઇનપુટ ખર્ચ બચાવે છે"
-  },
   "ringSession": {
     "message": "5-કલાકનું સત્ર"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "સંદર્ભ વિન્ડો"
-  },
-  "setSecCacheTimer": {
-    "message": "કૅશ ટાઇમર"
   },
   "setShowOverlay": {
     "message": "ઓવરલે બતાવો"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "હાલની ચેટ કેટલી ભરેલી છે."
   },
-  "setCacheTimerDesc": {
-    "message": "જ્યારે પ્રોમ્પ્ટ કૅશ સક્રિય હોય ત્યારે ચેટ હેડરમાં કાઉન્ટડાઉન."
-  },
   "setPacing": {
     "message": "ગતિના અંદાજો બતાવો"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 દિવસ પછી"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard બંધ કરવામાં આવી રહ્યું છે"
-  },
-  "clipRetiringBody": {
-    "message": "ભવિષ્યના અપડેટમાં તેને દૂર કરવામાં આવશે."
-  },
-  "clipRetiringPs": {
-    "message": "તા.ક.: સ્કિલ્સ (Skills) આ જ કામ અને તેનાથી વધુ કરી શકે છે."
-  },
-  "clipConvertToSkills": {
-    "message": "મારા પ્રોમ્પ્ટ્સને સ્કિલ્સમાં રૂપાંતરિત કરો"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar માં સ્વાગત છે!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "ચેટના જમણા કાંઠે નિશાનો, તમે મોકલેલા દરેક મેસેજ માટે એક. કોઈપણ નિશાન પર ક્લિક કરીને સીધા ત્યાં પહોંચો."
   },
-  "sessionNotUsedYet": {
-    "message": "હજી વપરાયું નથી"
+  "sessionStartsOnSend": {
+    "message": "મોકલતાં શરૂ થશે · ~$1 એ રીસેટ"
   },
   "introNew": {
     "message": "Usage Bar માં નવું"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "બીટા"
-  },
-  "setBetaLearnedPace": {
-    "message": "શીખેલું ગતિ ચિહ્ન"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "સાપ્તાહિક ગતિ ચિહ્ન સીધી રેખાને બદલે તમે સામાન્ય રીતે Claude વાપરો છો તે કલાકોને અનુસરે છે. એક અઠવાડિયાનું શીખવાનું પૂરું થાય ત્યાં સુધી તે સીધું રહે છે."
-  },
-  "setBetaCompact": {
-    "message": "સંક્ષિપ્ત બટન"
-  },
-  "setBetaCompactDesc": {
-    "message": "ચેટ 250K ટોકન વટાવે અને તેનું કેશ સમાપ્ત થાય ત્યારે, સંક્ષિપ્ત બટન નવી ચેટ શરૂ કરવા માટે હેન્ડઓફ સારાંશની વિનંતી તૈયાર કરે છે."
-  },
-  "setSecLegacy": {
-    "message": "જૂની સુવિધાઓ"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "વપરાશ બારની બાજુના ⌘ બટનથી પ્રોમ્પ્ટ સાચવે છે, જેને તમે કમ્પોઝરમાં પેસ્ટ કરી શકો છો."
-  },
-  "compactButton": {
-    "message": "સંક્ષિપ્ત કરો"
-  },
-  "compactAria": {
-    "message": "આ ચેટ સંક્ષિપ્ત કરો: નવી ચેટ માટે હેન્ડઓફ સારાંશ તૈયાર કરો"
-  },
-  "compactPrompt": {
-    "message": "આ વાતચીતનો સંક્ષિપ્ત હેન્ડઓફ તરીકે સારાંશ આપો જે હું નવી ચેટમાં પેસ્ટ કરી શકું: ધ્યેય, મુખ્ય નિર્ણયો, હાલની સ્થિતિ, ખુલ્લા પ્રશ્નો અને મને હજુ જરૂર પડશે તેવો કોઈપણ કોડ કે તથ્યો. ટૂંકું રાખો."
-  },
-  "compactTitleUpdate": {
-    "message": "શરૂઆતમાં અલગ લાઇનમાં નવી ચેટ માટે શીર્ષક આપો: આ ચેટનું નામ “$1” છે, તેથી હાલની સ્થિતિ મુજબ તે શીર્ષક અપડેટ કરો."
-  },
-  "compactTitleNew": {
-    "message": "શરૂઆતમાં અલગ લાઇનમાં હાલની સ્થિતિ મુજબ નવી ચેટ માટે ટૂંકું શીર્ષક આપો."
-  },
-  "compactTooltip": {
-    "message": "કેશ સમાપ્ત થઈ ગયું છે, તેથી તમારો આગળનો સંદેશ બધા $1 ટોકન પૂરી કિંમતે ફરી વાંચશે. આ નવી ચેટમાં લઈ જવા માટે હેન્ડઓફ સારાંશની વિનંતી તૈયાર કરે છે."
   }
 }

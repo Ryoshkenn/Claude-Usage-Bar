@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "প্রম্পট ক্যাশ টাইমিং উপলব্ধ নয়"
-  },
-  "cacheUnknown": {
-    "message": "ক্যাশ অজানা"
-  },
-  "cacheExpired": {
-    "message": "প্রম্পট ক্যাশের মেয়াদ শেষ"
-  },
-  "cacheExpiresIn": {
-    "message": "প্রম্পট ক্যাশের মেয়াদ শেষ হবে $1 পরে"
-  },
-  "expiredShort": {
-    "message": "মেয়াদ শেষ"
-  },
-  "cacheHasExpired": {
-    "message": "প্রম্পট ক্যাশের মেয়াদ শেষ হয়ে গেছে"
-  },
-  "cacheSavings": {
-    "message": "ক্যাশড টোকেন ~90% ইনপুট খরচ বাঁচায়"
-  },
   "ringSession": {
     "message": "৫-ঘণ্টার সেশন"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "কনটেক্সট উইন্ডো"
-  },
-  "setSecCacheTimer": {
-    "message": "ক্যাশ টাইমার"
   },
   "setShowOverlay": {
     "message": "ওভারলে দেখান"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "বর্তমান চ্যাটটি কতটুকু পূর্ণ।"
   },
-  "setCacheTimerDesc": {
-    "message": "প্রম্পট ক্যাশ সক্রিয় থাকাকালীন চ্যাট হেডারে কাউন্টডাউন।"
-  },
   "setPacing": {
     "message": "গতির অনুমান দেখান"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "৩ দিন পরে"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard বন্ধ করা হচ্ছে"
-  },
-  "clipRetiringBody": {
-    "message": "ভবিষ্যতের আপডেটে এটি সরিয়ে ফেলা হবে।"
-  },
-  "clipRetiringPs": {
-    "message": "পুনশ্চ: স্কিলস (Skills) একই কাজ এবং আরও অনেক কিছু করতে পারে।"
-  },
-  "clipConvertToSkills": {
-    "message": "আমার প্রম্পটগুলোকে স্কিলে রূপান্তর করুন"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar-এ স্বাগতম!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "চ্যাটের ডান প্রান্তে আপনার পাঠানো প্রতিটি মেসেজের জন্য একটি করে চিহ্ন থাকে। যেকোনোটিতে ক্লিক করে সরাসরি সেখানে যান।"
   },
-  "sessionNotUsedYet": {
-    "message": "এখনও ব্যবহৃত হয়নি"
+  "sessionStartsOnSend": {
+    "message": "পাঠালে শুরু হবে · ~$1-এ রিসেট"
   },
   "introNew": {
     "message": "Usage Bar-এ নতুন"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "বিটা"
-  },
-  "setBetaLearnedPace": {
-    "message": "শেখা গতির চিহ্ন"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "সাপ্তাহিক গতির চিহ্ন সরলরেখার বদলে আপনি সাধারণত যে সময়ে Claude ব্যবহার করেন তা অনুসরণ করে। এক সপ্তাহের শেখা পূর্ণ না হওয়া পর্যন্ত এটি সরল থাকে।"
-  },
-  "setBetaCompact": {
-    "message": "সংক্ষেপ বোতাম"
-  },
-  "setBetaCompactDesc": {
-    "message": "কোনো চ্যাট 250K টোকেন পেরোলে এবং তার ক্যাশের মেয়াদ শেষ হলে, সংক্ষেপ বোতাম নতুন চ্যাট শুরু করার জন্য হস্তান্তর সারাংশের অনুরোধ তৈরি করে।"
-  },
-  "setSecLegacy": {
-    "message": "পুরোনো ফিচার"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "ব্যবহার বারের পাশের ⌘ বোতাম থেকে প্রম্পট সংরক্ষণ করে, যা কম্পোজারে পেস্ট করা যায়।"
-  },
-  "compactButton": {
-    "message": "সংক্ষেপ করুন"
-  },
-  "compactAria": {
-    "message": "এই চ্যাট সংক্ষেপ করুন: নতুন চ্যাটের জন্য হস্তান্তর সারাংশ তৈরি করুন"
-  },
-  "compactPrompt": {
-    "message": "এই কথোপকথনটি একটি সংক্ষিপ্ত হস্তান্তর হিসেবে সারাংশ করুন যা আমি নতুন চ্যাটে পেস্ট করতে পারি: লক্ষ্য, মূল সিদ্ধান্ত, বর্তমান অবস্থা, খোলা প্রশ্ন, এবং যেকোনো কোড বা তথ্য যা আমার এখনও লাগবে। সংক্ষিপ্ত রাখুন।"
-  },
-  "compactTitleUpdate": {
-    "message": "শুরুতে আলাদা লাইনে নতুন চ্যাটের একটি শিরোনাম দিন: এই চ্যাটের নাম “$1”, তাই এখনকার অবস্থা অনুযায়ী সেই শিরোনামটি হালনাগাদ করুন।"
-  },
-  "compactTitleNew": {
-    "message": "শুরুতে আলাদা লাইনে নতুন চ্যাটের জন্য এখনকার অবস্থা অনুযায়ী একটি ছোট শিরোনাম দিন।"
-  },
-  "compactTooltip": {
-    "message": "ক্যাশের মেয়াদ শেষ, তাই আপনার পরের বার্তা সব $1 টোকেন পূর্ণ মূল্যে আবার পড়বে। এটি নতুন চ্যাটে নিয়ে যাওয়ার জন্য একটি হস্তান্তর সারাংশের অনুরোধ তৈরি করে।"
   }
 }

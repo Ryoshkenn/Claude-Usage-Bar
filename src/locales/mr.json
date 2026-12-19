@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "प्रॉम्प्ट कॅशे वेळ उपलब्ध नाही"
-  },
-  "cacheUnknown": {
-    "message": "कॅशे अज्ञात"
-  },
-  "cacheExpired": {
-    "message": "प्रॉम्प्ट कॅशे कालबाह्य"
-  },
-  "cacheExpiresIn": {
-    "message": "प्रॉम्प्ट कॅशे $1 मध्ये कालबाह्य होईल"
-  },
-  "expiredShort": {
-    "message": "कालबाह्य"
-  },
-  "cacheHasExpired": {
-    "message": "प्रॉम्प्ट कॅशे कालबाह्य झाली आहे"
-  },
-  "cacheSavings": {
-    "message": "कॅश केलेले टोकन्स ~90% इनपुट खर्च वाचवतात"
-  },
   "ringSession": {
     "message": "5-तास सत्र"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "संदर्भ विंडो"
-  },
-  "setSecCacheTimer": {
-    "message": "कॅशे टायमर"
   },
   "setShowOverlay": {
     "message": "ओव्हरले दर्शवा"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "सध्याचे चॅट किती भरले आहे."
   },
-  "setCacheTimerDesc": {
-    "message": "प्रॉम्प्ट कॅशे सक्रिय असताना चॅट हेडरमध्ये काउंटडाउन."
-  },
   "setPacing": {
     "message": "वापराच्या वेगाचे अंदाज दर्शवा"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 दिवसांनंतर"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard बंद केले जात आहे"
-  },
-  "clipRetiringBody": {
-    "message": "पुढील अपडेटमध्ये ते काढून टाकले जाईल."
-  },
-  "clipRetiringPs": {
-    "message": "ता.क. स्किल्स (Skills) हेच काम आणि याहून अधिक करू शकतात."
-  },
-  "clipConvertToSkills": {
-    "message": "माझे प्रॉम्प्ट्स स्किल्समध्ये रूपांतरित करा"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar मध्ये स्वागत आहे!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "चॅटच्या उजव्या कडेला तुम्ही पाठवलेल्या प्रत्येक मेसेजसाठी खुणा. त्या मेसेजवर जाण्यासाठी खुणेवर क्लिक करा."
   },
-  "sessionNotUsedYet": {
-    "message": "अजून वापरलेले नाही"
+  "sessionStartsOnSend": {
+    "message": "पाठवताच सुरू होईल · ~$1 ला रीसेट"
   },
   "introNew": {
     "message": "Usage Bar मध्ये नवीन"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "बीटा"
-  },
-  "setBetaLearnedPace": {
-    "message": "शिकलेली गती खूण"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "साप्ताहिक गती खूण सरळ रेषेऐवजी तुम्ही साधारणपणे Claude वापरता त्या तासांनुसार चालते. एका आठवड्याचे शिकणे पूर्ण होईपर्यंत ती सरळ राहते."
-  },
-  "setBetaCompact": {
-    "message": "संक्षिप्त बटण"
-  },
-  "setBetaCompactDesc": {
-    "message": "चॅट 250K टोकनपेक्षा जास्त झाल्यावर आणि तिचा कॅश संपल्यावर, संक्षिप्त बटण नवीन चॅट सुरू करण्यासाठी हस्तांतरण सारांशाची विनंती तयार करते."
-  },
-  "setSecLegacy": {
-    "message": "जुनी वैशिष्ट्ये"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "वापर बारशेजारील ⌘ बटणातून कंपोझरमध्ये पेस्ट करता येतील असे प्रॉम्प्ट जतन करते."
-  },
-  "compactButton": {
-    "message": "संक्षिप्त करा"
-  },
-  "compactAria": {
-    "message": "ही चॅट संक्षिप्त करा: नवीन चॅटसाठी हस्तांतरण सारांश तयार करा"
-  },
-  "compactPrompt": {
-    "message": "हे संभाषण नवीन चॅटमध्ये पेस्ट करता येईल अशा संक्षिप्त हस्तांतरणाच्या रूपात सारांशित करा: उद्दिष्ट, मुख्य निर्णय, सध्याची स्थिती, खुले प्रश्न आणि मला अजूनही लागणारा कोणताही कोड किंवा तथ्ये. थोडक्यात ठेवा."
-  },
-  "compactTitleUpdate": {
-    "message": "सुरुवातीला वेगळ्या ओळीत नव्या चॅटचे शीर्षक द्या: या चॅटचे नाव “$1” आहे, म्हणून सध्याच्या स्थितीनुसार ते शीर्षक अद्ययावत करा."
-  },
-  "compactTitleNew": {
-    "message": "सुरुवातीला वेगळ्या ओळीत सध्याच्या स्थितीनुसार नव्या चॅटसाठी छोटे शीर्षक द्या."
-  },
-  "compactTooltip": {
-    "message": "कॅश संपला आहे, म्हणून तुमचा पुढील संदेश सर्व $1 टोकन पूर्ण किमतीत पुन्हा वाचेल. हे नवीन चॅटमध्ये नेण्यासाठी हस्तांतरण सारांशाची विनंती तयार करते."
   }
 }

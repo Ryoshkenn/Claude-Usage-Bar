@@ -1,5 +1,5 @@
 import { MESSAGE_TYPES } from "../shared/constants";
-import { parseResetMetadata } from "../shared/claudeUsageApi";
+import { isOrganizationId, parseResetMetadata } from "../shared/claudeUsageApi";
 import type { RealUsageSnapshot, UsageMetadata } from "../shared/types";
 
 const allowedStringKeys = new Set([
@@ -99,4 +99,17 @@ export const messageToSnapshot = (event: MessageEvent, now = Date.now()): RealUs
     capturedAt: now,
     ...metadata,
   };
+};
+
+// The organization id the page probe saw in the path of one of Claude's own
+// requests, or null for any other message.
+export const messageToOrganizationId = (event: MessageEvent): string | null => {
+  if (event.source !== window) {
+    return null;
+  }
+  const data = event.data as { type?: unknown; organizationId?: unknown } | undefined;
+  if (!data || data.type !== MESSAGE_TYPES.organization || !isOrganizationId(data.organizationId)) {
+    return null;
+  }
+  return data.organizationId.toLowerCase();
 };

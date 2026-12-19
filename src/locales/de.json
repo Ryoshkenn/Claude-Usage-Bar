@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Prompt-Cache-Zeit nicht verfügbar"
-  },
-  "cacheUnknown": {
-    "message": "Cache unbekannt"
-  },
-  "cacheExpired": {
-    "message": "Prompt-Cache abgelaufen"
-  },
-  "cacheExpiresIn": {
-    "message": "Prompt-Cache läuft ab in $1"
-  },
-  "expiredShort": {
-    "message": "abgelaufen"
-  },
-  "cacheHasExpired": {
-    "message": "Prompt-Cache ist abgelaufen"
-  },
-  "cacheSavings": {
-    "message": "Gecachte Tokens sparen ~90 % der Eingabekosten"
-  },
   "ringSession": {
     "message": "5-Stunden-Sitzung"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Kontextfenster"
-  },
-  "setSecCacheTimer": {
-    "message": "Cache-Timer"
   },
   "setShowOverlay": {
     "message": "Overlay anzeigen"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Wie voll der aktuelle Chat ist."
   },
-  "setCacheTimerDesc": {
-    "message": "Countdown im Chat-Kopf, solange der Prompt-Cache warm ist."
-  },
   "setPacing": {
     "message": "Tempo-Schätzungen anzeigen"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Nach 3 Tagen"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard wird eingestellt"
-  },
-  "clipRetiringBody": {
-    "message": "Es wird in einem zukünftigen Update entfernt."
-  },
-  "clipRetiringPs": {
-    "message": "PS: Skills können dasselbe und noch mehr."
-  },
-  "clipConvertToSkills": {
-    "message": "Meine Prompts in Skills umwandeln"
-  },
   "tourWelcomeTitle": {
     "message": "Willkommen bei Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Markierungen am rechten Rand eines Chats, eine pro gesendeter Nachricht. Klicke auf eine, um dorthin zu springen."
   },
-  "sessionNotUsedYet": {
-    "message": "noch nicht genutzt"
+  "sessionStartsOnSend": {
+    "message": "startet beim Senden · zurückgesetzt ~$1"
   },
   "introNew": {
     "message": "Neu in Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Gelernte Tempomarke"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Die wöchentliche Tempomarke folgt den Stunden, in denen du Claude meist nutzt, statt einer geraden Linie. Bis eine Woche gelernt ist, bleibt sie gerade."
-  },
-  "setBetaCompact": {
-    "message": "Kompakt-Schaltfläche"
-  },
-  "setBetaCompactDesc": {
-    "message": "Sobald ein Chat 250K Tokens überschreitet und sein Cache abgelaufen ist, entwirft eine Kompakt-Schaltfläche eine Bitte um eine Übergabe-Zusammenfassung für einen neuen Chat."
-  },
-  "setSecLegacy": {
-    "message": "Ältere Funktionen"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Speichert Prompts, die du über eine ⌘-Schaltfläche neben der Nutzungsleiste ins Eingabefeld einfügen kannst."
-  },
-  "compactButton": {
-    "message": "Kompakt"
-  },
-  "compactAria": {
-    "message": "Chat kompakt machen: Übergabe-Zusammenfassung für einen neuen Chat entwerfen"
-  },
-  "compactPrompt": {
-    "message": "Fasse dieses Gespräch als kompakte Übergabe zusammen, die ich in einen neuen Chat einfügen kann: Ziel, wichtige Entscheidungen, aktueller Stand, offene Fragen und jeglicher Code oder Fakten, die ich noch brauche. Halte es knapp."
-  },
-  "compactTitleUpdate": {
-    "message": "Beginne mit einem Titel für den neuen Chat in einer eigenen Zeile: Dieser Chat heißt „$1“, passe den Titel also an den aktuellen Stand an."
-  },
-  "compactTitleNew": {
-    "message": "Beginne mit einem kurzen Titel für den neuen Chat in einer eigenen Zeile, passend zum aktuellen Stand."
-  },
-  "compactTooltip": {
-    "message": "Der Cache ist abgelaufen, daher liest deine nächste Nachricht alle $1 Tokens zum vollen Preis neu. Dies entwirft eine Bitte um eine Übergabe-Zusammenfassung für einen neuen Chat."
   }
 }

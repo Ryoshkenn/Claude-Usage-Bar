@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Kehotevälimuistin aika ei saatavilla"
-  },
-  "cacheUnknown": {
-    "message": "välimuisti tuntematon"
-  },
-  "cacheExpired": {
-    "message": "Kehotevälimuisti vanhentui"
-  },
-  "cacheExpiresIn": {
-    "message": "Kehotevälimuisti vanhenee $1 kuluttua"
-  },
-  "expiredShort": {
-    "message": "vanhentunut"
-  },
-  "cacheHasExpired": {
-    "message": "Kehotevälimuisti on vanhentunut"
-  },
-  "cacheSavings": {
-    "message": "Välimuistissa olevat tokenit säästävät ~90% syötekustannuksista"
-  },
   "ringSession": {
     "message": "5 tunnin istunto"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Konteksti-ikkuna"
-  },
-  "setSecCacheTimer": {
-    "message": "Välimuistiajastin"
   },
   "setShowOverlay": {
     "message": "Näytä käyttöliittymä"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Kuinka täynnä nykyinen keskustelu on."
   },
-  "setCacheTimerDesc": {
-    "message": "Lähtölaskenta keskustelun ylätunnisteessa kehotevälimuistin ollessa aktiivinen."
-  },
   "setPacing": {
     "message": "Näytä tahtiarviot"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 päivän jälkeen"
   },
-  "clipRetiringTitle": {
-    "message": "Kehoteleikepöytä poistuu käytöstä"
-  },
-  "clipRetiringBody": {
-    "message": "Se poistetaan tulevassa päivityksessä."
-  },
-  "clipRetiringPs": {
-    "message": "PS. Taidot (Skills) pystyvät samaan ja vielä enempään."
-  },
-  "clipConvertToSkills": {
-    "message": "Muunna kehotteeni taidoiksi"
-  },
   "tourWelcomeTitle": {
     "message": "Tervetuloa Claude Usage Bariin!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Merkit keskustelun oikeassa reunassa, yksi kullekin lähettämällesi viestille. Siirry viestiin napsauttamalla merkkiä."
   },
-  "sessionNotUsedYet": {
-    "message": "ei vielä käytetty"
+  "sessionStartsOnSend": {
+    "message": "alkaa, kun lähetät · nollautuu ~$1"
   },
   "introNew": {
     "message": "Uutta Usage Barissa"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Opittu tahtimerkki"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Viikoittainen tahtimerkki seuraa tunteja, joina yleensä käytät Claudea, suoran viivan sijaan. Se on suora, kunnes viikko on opittu."
-  },
-  "setBetaCompact": {
-    "message": "Tiivistä-painike"
-  },
-  "setBetaCompactDesc": {
-    "message": "Kun keskustelu ylittää 250K tokenia ja sen välimuisti on vanhentunut, Tiivistä-painike laatii pyynnön siirtoyhteenvedosta uuden keskustelun aloittamiseen."
-  },
-  "setSecLegacy": {
-    "message": "Vanhat ominaisuudet"
-  },
-  "setLegacyClipboard": {
-    "message": "Kehoteleikepöytä"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Tallentaa kehotteita, jotka voit liittää kirjoituskenttään käyttöpalkin vieressä olevasta ⌘-painikkeesta."
-  },
-  "compactButton": {
-    "message": "Tiivistä"
-  },
-  "compactAria": {
-    "message": "Tiivistä tämä keskustelu: laadi siirtoyhteenveto uutta keskustelua varten"
-  },
-  "compactPrompt": {
-    "message": "Tiivistä tämä keskustelu siirtoyhteenvedoksi, jonka voin liittää uuteen keskusteluun: tavoite, keskeiset päätökset, nykytilanne, avoimet kysymykset sekä kaikki koodi tai tiedot, joita vielä tarvitsen. Pidä se lyhyenä."
-  },
-  "compactTitleUpdate": {
-    "message": "Aloita omalla rivillään uuden keskustelun otsikolla: tämän keskustelun nimi on ”$1”, joten päivitä otsikko vastaamaan nykytilannetta."
-  },
-  "compactTitleNew": {
-    "message": "Aloita omalla rivillään lyhyellä otsikolla uudelle keskustelulle nykytilanteen pohjalta."
-  },
-  "compactTooltip": {
-    "message": "Välimuisti on vanhentunut, joten seuraava viestisi lukee kaikki $1 tokenia uudelleen täyteen hintaan. Tämä laatii pyynnön siirtoyhteenvedosta, jonka voit viedä uuteen keskusteluun."
   }
 }

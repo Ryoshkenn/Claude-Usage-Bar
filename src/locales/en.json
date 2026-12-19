@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Prompt cache timing unavailable"
-  },
-  "cacheUnknown": {
-    "message": "cache unknown"
-  },
-  "cacheExpired": {
-    "message": "Prompt cache expired"
-  },
-  "cacheExpiresIn": {
-    "message": "Prompt cache expires in $1"
-  },
-  "expiredShort": {
-    "message": "expired"
-  },
-  "cacheHasExpired": {
-    "message": "Prompt cache has expired"
-  },
-  "cacheSavings": {
-    "message": "Cached tokens save ~90% input cost"
-  },
   "ringSession": {
     "message": "5-hour session"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Context window"
-  },
-  "setSecCacheTimer": {
-    "message": "Cache timer"
   },
   "setShowOverlay": {
     "message": "Show overlay"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "How full the current chat is."
   },
-  "setCacheTimerDesc": {
-    "message": "Countdown in the chat header while the prompt cache is warm."
-  },
   "setPacing": {
     "message": "Show pace estimates"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "After 3 days"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard is being retired"
-  },
-  "clipRetiringBody": {
-    "message": "It will be removed in a future update."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Skills can do the same and more."
-  },
-  "clipConvertToSkills": {
-    "message": "Convert my prompts to skills"
-  },
   "tourWelcomeTitle": {
     "message": "Welcome to Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Marks on the right edge of a chat, one for each message you sent. Click one to jump to it."
   },
-  "sessionNotUsedYet": {
-    "message": "not used yet"
+  "sessionStartsOnSend": {
+    "message": "starts when you send · resets ~$1"
   },
   "introNew": {
     "message": "New in Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Learned pace marker"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "The weekly pace marker follows the hours you usually use Claude instead of a straight line. Uses a straight line until a week of learning is in."
-  },
-  "setBetaCompact": {
-    "message": "Compact button"
-  },
-  "setBetaCompactDesc": {
-    "message": "Once a chat passes 250K tokens and its cache has expired, a Compact button drafts a request for a handoff summary to start a new chat with."
-  },
-  "setSecLegacy": {
-    "message": "Legacy"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Saves prompts you can paste into the composer from a ⌘ button beside the usage bar."
-  },
-  "compactButton": {
-    "message": "Compact"
-  },
-  "compactAria": {
-    "message": "Compact this chat: draft a handoff summary for a new chat"
-  },
-  "compactPrompt": {
-    "message": "Summarize this conversation as a compact handoff I can paste into a new chat: the goal, key decisions, current state, open questions, and any code or facts I'll still need. Keep it concise."
-  },
-  "compactTitleUpdate": {
-    "message": "Begin with a title for the new chat on its own line: this chat is called “$1”, so update that title to where things stand now."
-  },
-  "compactTitleNew": {
-    "message": "Begin with a short title for the new chat on its own line, based on where things stand now."
-  },
-  "compactTooltip": {
-    "message": "The cache has expired, so your next message re-reads all $1 tokens at full cost. This drafts a request for a handoff summary you can carry into a new chat."
   }
 }

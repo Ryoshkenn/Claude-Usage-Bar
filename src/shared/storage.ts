@@ -4,7 +4,6 @@ import type {
   ChatUsage,
   DailyModelUsage,
   DailyUsage,
-  PromptEntry,
   RealUsageSnapshot,
   Settings,
   StorageShape,
@@ -65,17 +64,12 @@ const safeStorageRemove = async (
 
 export const DEFAULT_SETTINGS: Settings = {
   showOverlay: true,
-  mode: "compact",
   barMetric: "session",
-  ringTarget: "context",
   showBar: true,
   showBarLabel: false,
   showWheel: true,
-  showWheelLabel: false,
   contextDisplay: "ring",
   showPace: true,
-  // The cache timer defaults off (the tour offers it); the bar defaults on.
-  // Either choice sticks (reads honor the stored value).
   showMessageRail: true,
   paceSurplusFormat: "percent",
   weeklyMetricsEnabled: true,
@@ -91,12 +85,6 @@ export const DEFAULT_SETTINGS: Settings = {
   threadSidebar: false,
   threadSidebarSort: "edited",
   threadAutoSettle: "1d",
-  // Beta features are always off until turned on under Settings → Beta.
-  betaLearnedPace: false,
-  betaCompactButton: false,
-  // Legacy features stay off until turned back on under Settings → Legacy.
-  legacyPromptClipboard: false,
-  legacyCacheTimer: false,
 };
 
 // Rewrite settings persisted by older versions onto the current schema. The
@@ -117,11 +105,23 @@ interface RemovedSettings {
   threadSidebarRecentCount?: unknown;
   // UI language picker — the UI now follows Claude's own language.
   language?: unknown;
-  // The prompt clipboard's on/off (on by default). It moved to Legacy as
-  // legacyPromptClipboard, off for everyone; saved prompts are kept.
+  // The prompt clipboard and the cache timer: their old on/off switches, then
+  // their Legacy ones. Both features are gone. Saved prompts are left where
+  // they were in storage, unread.
   showClipboard?: unknown;
-  // The cache timer's on/off, likewise moved to Legacy as legacyCacheTimer, off.
   showCacheTimer?: unknown;
+  legacyPromptClipboard?: unknown;
+  legacyCacheTimer?: unknown;
+  // The beta Compact button, removed.
+  betaCompactButton?: unknown;
+  // Beta learned pace marker — the weekly marker now always follows the learned week.
+  betaLearnedPace?: unknown;
+  // Compact / expanded overlay mode — never implemented; the overlay folds to fit.
+  mode?: unknown;
+  // What the wheel showed and whether it had a label — it's only ever the context
+  // window now, unlabelled.
+  ringTarget?: unknown;
+  showWheelLabel?: unknown;
 }
 
 const migrateSettings = (stored: Settings & RemovedSettings): Settings => {
@@ -132,6 +132,13 @@ const migrateSettings = (stored: Settings & RemovedSettings): Settings => {
     language: _language,
     showClipboard: _showClipboard,
     showCacheTimer: _showCacheTimer,
+    legacyPromptClipboard: _legacyPromptClipboard,
+    legacyCacheTimer: _legacyCacheTimer,
+    betaCompactButton: _betaCompactButton,
+    betaLearnedPace: _betaLearnedPace,
+    mode: _mode,
+    ringTarget: _ringTarget,
+    showWheelLabel: _showWheelLabel,
     resetBannerSession,
     resetBannerWeekly,
     ...settings
@@ -143,14 +150,9 @@ const migrateSettings = (stored: Settings & RemovedSettings): Settings => {
     (value as unknown) === "design" ? "weekly" : value;
   // "context" is not a valid bar metric; an older bar set to it falls back to session.
   const bar = remapDesign(settings.barMetric);
-  // The ring is now just the context window indicator with a single on/off
-  // toggle, so any stored ring metric or extra label is normalized away — reads
-  // always match what the panel offers.
   return {
     ...settings,
     barMetric: bar === "context" ? "session" : bar,
-    ringTarget: "context",
-    showWheelLabel: false,
     resetBannerScope,
   };
 };
@@ -407,17 +409,4 @@ export const appendDailyModelUsage = async (
   const trimmed =
     history.length > DAILY_HISTORY_CAP ? history.slice(history.length - DAILY_HISTORY_CAP) : history;
   await saveDailyModelHistory(trimmed, adapter);
-};
-
-export const getPrompts = async (adapter: StorageAdapter = chromeStorageAdapter): Promise<PromptEntry[]> => {
-  const data = await safeStorageGet(adapter, STORAGE_KEYS.prompts);
-  const raw = data[STORAGE_KEYS.prompts];
-  return Array.isArray(raw) ? (raw as PromptEntry[]) : [];
-};
-
-export const savePrompts = async (
-  prompts: PromptEntry[],
-  adapter: StorageAdapter = chromeStorageAdapter,
-): Promise<void> => {
-  await safeStorageSet(adapter, { [STORAGE_KEYS.prompts]: prompts });
 };

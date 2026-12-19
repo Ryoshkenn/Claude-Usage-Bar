@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Muda wa kache ya dokezo haupatikani"
-  },
-  "cacheUnknown": {
-    "message": "kache haijulikani"
-  },
-  "cacheExpired": {
-    "message": "Muda wa kache ya dokezo umeisha"
-  },
-  "cacheExpiresIn": {
-    "message": "Kache ya dokezo itaisha baada ya $1"
-  },
-  "expiredShort": {
-    "message": "imeisha"
-  },
-  "cacheHasExpired": {
-    "message": "Muda wa kache ya dokezo umeisha"
-  },
-  "cacheSavings": {
-    "message": "Tokeni zilizohifadhiwa huokoa ~90% ya gharama ya uingizaji"
-  },
   "ringSession": {
     "message": "Kipindi cha saa 5"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Dirisha la muktadha"
-  },
-  "setSecCacheTimer": {
-    "message": "Kipima muda cha kache"
   },
   "setShowOverlay": {
     "message": "Onyesha wekeleo"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Kiasi ambacho gumzo la sasa limejaa."
   },
-  "setCacheTimerDesc": {
-    "message": "Kipima muda katika kichwa cha gumzo wakati kache ya dokezo bado inafanya kazi."
-  },
   "setPacing": {
     "message": "Onyesha makadirio ya kasi"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Baada ya siku 3"
   },
-  "clipRetiringTitle": {
-    "message": "Prompt Clipboard inaondolewa"
-  },
-  "clipRetiringBody": {
-    "message": "Itaondolewa katika sasisho lijalo."
-  },
-  "clipRetiringPs": {
-    "message": "P.S. Skills inaweza kufanya vivyo hivyo na zaidi."
-  },
-  "clipConvertToSkills": {
-    "message": "Badilisha vidokezo vyangu kuwa skills"
-  },
   "tourWelcomeTitle": {
     "message": "Karibu kwenye Claude Usage Bar!"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Alama kwenye ukingo wa kulia wa gumzo, moja kwa kila ujumbe uliotuma. Bofya moja ili kurukia ujumbe huo."
   },
-  "sessionNotUsedYet": {
-    "message": "haijatumika bado"
+  "sessionStartsOnSend": {
+    "message": "itaanza ukituma · itawekwa upya ~$1"
   },
   "introNew": {
     "message": "Mpya kwenye Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Beta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Alama ya kasi iliyojifunzwa"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Alama ya kasi ya kila wiki hufuata saa unazotumia Claude kwa kawaida badala ya mstari ulionyooka. Inabaki imenyooka hadi wiki moja ya kujifunza ikamilike."
-  },
-  "setBetaCompact": {
-    "message": "Kitufe cha Fupisha"
-  },
-  "setBetaCompactDesc": {
-    "message": "Gumzo likipita tokeni 250K na akiba yake ikiisha muda, kitufe cha Fupisha huandaa ombi la muhtasari wa makabidhiano ili kuanza gumzo jipya."
-  },
-  "setSecLegacy": {
-    "message": "Vipengele vya zamani"
-  },
-  "setLegacyClipboard": {
-    "message": "Prompt Clipboard"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Huhifadhi prompts unazoweza kubandika kwenye kisanduku cha kuandika kutoka kitufe cha ⌘ kando ya upau wa matumizi."
-  },
-  "compactButton": {
-    "message": "Fupisha"
-  },
-  "compactAria": {
-    "message": "Fupisha gumzo hili: andaa muhtasari wa makabidhiano kwa gumzo jipya"
-  },
-  "compactPrompt": {
-    "message": "Fupisha mazungumzo haya kama makabidhiano mafupi ninayoweza kubandika kwenye gumzo jipya: lengo, maamuzi muhimu, hali ya sasa, maswali yaliyobaki, na msimbo au ukweli wowote nitakaouhitaji bado. Iwe fupi."
-  },
-  "compactTitleUpdate": {
-    "message": "Anza na kichwa cha gumzo jipya kwenye mstari wake: gumzo hili linaitwa “$1”, kwa hivyo sasisha kichwa hicho kulingana na hali ilivyo sasa."
-  },
-  "compactTitleNew": {
-    "message": "Anza na kichwa kifupi cha gumzo jipya kwenye mstari wake, kulingana na hali ilivyo sasa."
-  },
-  "compactTooltip": {
-    "message": "Akiba imeisha muda, kwa hiyo ujumbe wako unaofuata utasoma tena tokeni zote $1 kwa bei kamili. Hii huandaa ombi la muhtasari wa makabidhiano utakaoupeleka kwenye gumzo jipya."
   }
 }

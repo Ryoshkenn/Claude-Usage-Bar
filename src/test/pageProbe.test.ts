@@ -152,4 +152,21 @@ describe("pageProbe", () => {
     await Promise.resolve();
     expect(posted.filter((message) => (message as { type?: string }).type === MESSAGE_TYPES.threadTimes)).toEqual([]);
   });
+  it("reports the organization in the path of Claude's own requests, and nothing else about them", async () => {
+    const posted = captureProbe({});
+    const org = "0f6b9c1e-8d2a-4c3b-9e7f-1a2b3c4d5e6f";
+    await window.fetch(`/api/organizations/${org}/chat_conversations_v2?limit=30`);
+    await window.fetch(`/api/organizations/${org}/usage`);
+    await window.fetch(`/api/organizations/${org}/members`);
+    await window.fetch("https://example.com/api/organizations/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee/usage");
+    await Promise.resolve();
+
+    const reported = posted.filter(
+      (message) => (message as { type?: string }).type === MESSAGE_TYPES.organization,
+    );
+    expect(reported).toEqual([
+      { type: MESSAGE_TYPES.organization, organizationId: org },
+      { type: MESSAGE_TYPES.organization, organizationId: org },
+    ]);
+  });
 });

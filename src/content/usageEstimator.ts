@@ -80,18 +80,6 @@ export const estimateTokensFromText = (text: string): number => {
   return Math.ceil(text.length / DOM_CHARS_PER_TOKEN);
 };
 
-export const estimateCumulativeContextTokens = (messageTexts: string[]): number => {
-  let runningContextTokens = DOM_BASE_OVERHEAD_TOKENS;
-  let cumulativeContextTokens = 0;
-
-  messageTexts.forEach((messageText) => {
-    runningContextTokens += DOM_MESSAGE_OVERHEAD_TOKENS + estimateTokensFromText(messageText);
-    cumulativeContextTokens += runningContextTokens;
-  });
-
-  return cumulativeContextTokens;
-};
-
 export const getLocalDateKey = (date = new Date()): string => date.toLocaleDateString("en-CA");
 
 export const rollDailyUsageForward = (

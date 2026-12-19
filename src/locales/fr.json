@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "Délai du cache de prompt indisponible"
-  },
-  "cacheUnknown": {
-    "message": "cache inconnu"
-  },
-  "cacheExpired": {
-    "message": "Cache de prompt expiré"
-  },
-  "cacheExpiresIn": {
-    "message": "Le cache de prompt expire dans $1"
-  },
-  "expiredShort": {
-    "message": "expiré"
-  },
-  "cacheHasExpired": {
-    "message": "Le cache de prompt a expiré"
-  },
-  "cacheSavings": {
-    "message": "Les tokens en cache économisent ~90 % du coût d'entrée"
-  },
   "ringSession": {
     "message": "Session de 5 heures"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "Fenêtre de contexte"
-  },
-  "setSecCacheTimer": {
-    "message": "Minuteur de cache"
   },
   "setShowOverlay": {
     "message": "Afficher l'overlay"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "Le remplissage du chat actuel."
   },
-  "setCacheTimerDesc": {
-    "message": "Compte à rebours dans l'en-tête du chat tant que le cache de prompt est actif."
-  },
   "setPacing": {
     "message": "Afficher les estimations de rythme"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "Après 3 jours"
   },
-  "clipRetiringTitle": {
-    "message": "Le Presse-papiers de prompts va être retiré"
-  },
-  "clipRetiringBody": {
-    "message": "Il sera supprimé dans une prochaine mise à jour."
-  },
-  "clipRetiringPs": {
-    "message": "P.-S. : Les compétences (Skills) font la même chose et bien plus."
-  },
-  "clipConvertToSkills": {
-    "message": "Convertir mes prompts en compétences"
-  },
   "tourWelcomeTitle": {
     "message": "Bienvenue dans Claude Usage Bar !"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "Repères sur le bord droit d'une conversation, un pour chaque message envoyé. Cliquez sur l'un d'eux pour y accéder."
   },
-  "sessionNotUsedYet": {
-    "message": "pas encore utilisé"
+  "sessionStartsOnSend": {
+    "message": "démarre à l'envoi · réinitialisation ~$1"
   },
   "introNew": {
     "message": "Nouveau dans Usage Bar"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "Bêta"
-  },
-  "setBetaLearnedPace": {
-    "message": "Repère de rythme appris"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "Le repère de rythme hebdomadaire suit les heures où vous utilisez Claude d'habitude au lieu d'une ligne droite. Il reste droit tant qu'une semaine d'apprentissage n'est pas faite."
-  },
-  "setBetaCompact": {
-    "message": "Bouton Compacter"
-  },
-  "setBetaCompactDesc": {
-    "message": "Quand une discussion dépasse 250K tokens et que son cache a expiré, un bouton Compacter rédige une demande de résumé de passation pour démarrer une nouvelle discussion."
-  },
-  "setSecLegacy": {
-    "message": "Fonctions héritées"
-  },
-  "setLegacyClipboard": {
-    "message": "Presse-papiers de prompts"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "Enregistre des prompts à coller dans la zone de saisie depuis un bouton ⌘ à côté de la barre d’utilisation."
-  },
-  "compactButton": {
-    "message": "Compacter"
-  },
-  "compactAria": {
-    "message": "Compacter cette discussion : rédiger un résumé de passation pour une nouvelle discussion"
-  },
-  "compactPrompt": {
-    "message": "Résume cette conversation sous forme de passation compacte que je peux coller dans une nouvelle discussion : l'objectif, les décisions clés, l'état actuel, les questions ouvertes et tout code ou fait dont j'aurai encore besoin. Reste concis."
-  },
-  "compactTitleUpdate": {
-    "message": "Commence par un titre pour la nouvelle discussion, sur sa propre ligne : cette discussion s’appelle « $1 », alors mets ce titre à jour selon où en sont les choses."
-  },
-  "compactTitleNew": {
-    "message": "Commence par un titre court pour la nouvelle discussion, sur sa propre ligne, selon où en sont les choses."
-  },
-  "compactTooltip": {
-    "message": "Le cache a expiré : votre prochain message relira les $1 tokens au plein tarif. Ceci rédige une demande de résumé de passation à reprendre dans une nouvelle discussion."
   }
 }

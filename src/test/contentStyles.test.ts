@@ -20,9 +20,8 @@ describe("content styles", () => {
     expect(contentScript).not.toContain("ensureChinSpacer");
     expect(contentScript).toContain('host.setAttribute("data-cub-fit"');
     expect(styles).toContain("#claude-usage-bar-root[data-cub-fit] .cub-meter-number {\n  display: inline;");
-    expect(styles).toContain('#claude-usage-bar-root[data-cub-fit="2"] .cub-prompt-button,');
-    expect(styles).toContain('#claude-usage-bar-root[data-cub-fit="3"] .cub-wheel-wrap {');
-    expect(styles).toContain("#claude-usage-bar-root.cub-theme-light .cub-meter-number,");
+    expect(styles).toContain('#claude-usage-bar-root[data-cub-fit="2"] .cub-wheel-wrap {');
+    expect(styles).toContain("#claude-usage-bar-root.cub-theme-light .cub-meter-number {");
   });
 
   it("uses a thicker rounded-rectangle main meter", () => {
@@ -45,13 +44,8 @@ describe("content styles", () => {
 
   it("uses readable dark text for inline labels in light mode", () => {
     expect(styles).toContain(
-      "#claude-usage-bar-root.cub-theme-light .cub-bar-label,\n#claude-usage-bar-root.cub-theme-light .cub-meter-number,\n#claude-usage-bar-root.cub-theme-light .cub-wheel-label {\n  color: rgb(80 78 72);",
+      "#claude-usage-bar-root.cub-theme-light .cub-bar-label,\n#claude-usage-bar-root.cub-theme-light .cub-meter-number {\n  color: rgb(80 78 72);",
     );
-  });
-
-  it("applies light mode treatment to the header cache timer", () => {
-    expect(contentScript).toContain('cacheTimerHost?.classList.toggle("cub-theme-light", light);');
-    expect(styles).toContain("#claude-cache-timer-host.cub-theme-light .cub-cache-timer-tooltip");
   });
 
   it("uses warm Claude light tracks for the bar, context percent, and usage rows", () => {
@@ -163,7 +157,5 @@ describe("content styles", () => {
     expect(contentScript).toContain("location.pathname.startsWith(\"/designs/\")");
     expect(contentScript).toContain("barMetric: \"session\" as const");
     expect(contentScript).toContain("showWheel: false");
-    expect(contentScript).toContain("legacyPromptClipboard: false");
-    expect(contentScript).toContain("ringTarget: \"hidden\" as const");
   });
 });

@@ -1,25 +1,4 @@
 {
-  "cacheTimingUnavailable": {
-    "message": "プロンプトキャッシュの残り時間は利用できません"
-  },
-  "cacheUnknown": {
-    "message": "キャッシュ不明"
-  },
-  "cacheExpired": {
-    "message": "プロンプトキャッシュの有効期限切れ"
-  },
-  "cacheExpiresIn": {
-    "message": "プロンプトキャッシュはあと $1 で期限切れ"
-  },
-  "expiredShort": {
-    "message": "期限切れ"
-  },
-  "cacheHasExpired": {
-    "message": "プロンプトキャッシュの有効期限が切れました"
-  },
-  "cacheSavings": {
-    "message": "キャッシュされたトークンは入力コストを約90%節約します"
-  },
   "ringSession": {
     "message": "5時間セッション"
   },
@@ -184,9 +163,6 @@
   },
   "setSecWheel": {
     "message": "コンテキストウィンドウ"
-  },
-  "setSecCacheTimer": {
-    "message": "キャッシュタイマー"
   },
   "setShowOverlay": {
     "message": "オーバーレイを表示"
@@ -359,9 +335,6 @@
   "setContextDesc": {
     "message": "現在のチャットの使用量。"
   },
-  "setCacheTimerDesc": {
-    "message": "プロンプトキャッシュが有効な間、チャットのヘッダーにカウントダウンを表示します。"
-  },
   "setPacing": {
     "message": "ペース予測を表示"
   },
@@ -503,18 +476,6 @@
   "setOptAfterThreeDays": {
     "message": "3 日後"
   },
-  "clipRetiringTitle": {
-    "message": "プロンプトクリップボードは提供終了となります"
-  },
-  "clipRetiringBody": {
-    "message": "今後のアップデートで削除されます。"
-  },
-  "clipRetiringPs": {
-    "message": "追伸：スキル（Skills）を使えば、同じこと以上に多くのことができます。"
-  },
-  "clipConvertToSkills": {
-    "message": "プロンプトをスキルに変換"
-  },
   "tourWelcomeTitle": {
     "message": "Claude Usage Bar へようこそ！"
   },
@@ -620,8 +581,8 @@
   "setMessageRailDesc": {
     "message": "チャットの右端に送信メッセージごとの目印を表示します。クリックするとそのメッセージへ移動できます。"
   },
-  "sessionNotUsedYet": {
-    "message": "未使用"
+  "sessionStartsOnSend": {
+    "message": "送信すると開始 · ~$1にリセット"
   },
   "introNew": {
     "message": "Usage Bar の新機能"
@@ -634,44 +595,5 @@
   },
   "setSecBeta": {
     "message": "ベータ"
-  },
-  "setBetaLearnedPace": {
-    "message": "学習したペースマーカー"
-  },
-  "setBetaLearnedPaceDesc": {
-    "message": "週間ペースマーカーが直線ではなく、普段Claudeを使う時間帯に沿って進みます。1週間分の学習がたまるまでは直線です。"
-  },
-  "setBetaCompact": {
-    "message": "圧縮ボタン"
-  },
-  "setBetaCompactDesc": {
-    "message": "チャットが250Kトークンを超え、キャッシュが切れると、圧縮ボタンが新しいチャットを始めるための引き継ぎ要約の依頼文を作成します。"
-  },
-  "setSecLegacy": {
-    "message": "レガシー"
-  },
-  "setLegacyClipboard": {
-    "message": "プロンプトクリップボード"
-  },
-  "setLegacyClipboardDesc": {
-    "message": "使用量バーの横にある⌘ボタンから、入力欄に貼り付けられるプロンプトを保存します。"
-  },
-  "compactButton": {
-    "message": "圧縮"
-  },
-  "compactAria": {
-    "message": "このチャットを圧縮：新しいチャット用の引き継ぎ要約を作成"
-  },
-  "compactPrompt": {
-    "message": "この会話を、新しいチャットに貼り付けられる簡潔な引き継ぎとして要約してください：目的、主な決定事項、現在の状況、未解決の質問、そして今後も必要なコードや事実。簡潔にまとめてください。"
-  },
-  "compactTitleUpdate": {
-    "message": "最初の行に新しいチャットのタイトルを書いてください。このチャットの名前は「$1」なので、現在の状況に合わせてそのタイトルを更新してください。"
-  },
-  "compactTitleNew": {
-    "message": "最初の行に、現在の状況に合わせた新しいチャットの短いタイトルを書いてください。"
-  },
-  "compactTooltip": {
-    "message": "キャッシュが切れたため、次のメッセージでは$1トークンすべてを通常料金で読み直します。新しいチャットに持ち込める引き継ぎ要約の依頼文を作成します。"
   }
 }

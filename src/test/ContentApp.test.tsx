@@ -1,17 +1,15 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildCompactPrompt, CacheTimer, ContentApp, currentChatTitle } from "../content/ContentApp";
+import { ContentApp } from "../content/ContentApp";
 import type { ChatUsage, Settings } from "../shared/types";
+import { computeWeeklyPacePercent } from "../shared/usageProjection";
 
 const settings: Settings = {
   showOverlay: true,
-  mode: "compact",
   barMetric: "session",
-  ringTarget: "context",
   showBar: true,
   showBarLabel: false,
   showWheel: true,
-  showWheelLabel: false,
   contextDisplay: "text",
   showPace: true,
   showMessageRail: true,
@@ -27,10 +25,6 @@ const settings: Settings = {
   threadSidebar: false,
   threadSidebarSort: "edited",
   threadAutoSettle: "1d",
-  betaLearnedPace: false,
-  betaCompactButton: false,
-  legacyPromptClipboard: false,
-  legacyCacheTimer: false,
 };
 
 const hoverContext = () => {
@@ -48,17 +42,10 @@ const baseChatUsage: ChatUsage = {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("ContentApp", () => {
-  it("leaves the prompt clipboard out unless it's turned back on under Legacy", () => {
-    const { unmount } = render(<ContentApp settings={settings} chatUsage={baseChatUsage} />);
-    expect(screen.queryByRole("button", { name: "Prompt clipboard" })).toBeNull();
-    unmount();
-    render(<ContentApp settings={{ ...settings, legacyPromptClipboard: true }} chatUsage={baseChatUsage} />);
-    expect(screen.getByRole("button", { name: "Prompt clipboard" })).toBeInTheDocument();
-  });
-
   it("opens the breakdown panel on hover even before a breakdown exists", () => {
     render(<ContentApp settings={settings} chatUsage={baseChatUsage} />);
 
@@ -131,7 +118,8 @@ describe("ContentApp", () => {
     expect(screen.getByText("Calculating context usage...")).toBeInTheDocument();
   });
 
-  it("says not used yet when the session is at zero with no session reset", () => {
+  it("says when an unused 5-hour window would reset if you started now", () => {
+    vi.spyOn(Date, "now").mockReturnValue(new Date(2026, 11, 18, 15, 40).getTime());
     render(
       <ContentApp
         settings={settings}
@@ -149,7 +137,11 @@ describe("ContentApp", () => {
     );
 
     const sessionRow = screen.getByText("5-hour limit").closest(".cub-usage-row");
-    expect(sessionRow).toHaveTextContent("not used yet");
+    const inFiveHours = new Date(Date.now() + 5 * 60 * 60_000).toLocaleTimeString("en", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+    expect(sessionRow).toHaveTextContent(`starts when you send · resets ~${inFiveHours}`);
     expect(sessionRow).not.toHaveTextContent("resets in 7d");
   });
 
@@ -206,8 +198,9 @@ describe("ContentApp", () => {
     expect(screen.getByText("3%")).toBeInTheDocument();
   });
 
-  it("marks even pace on the 5-hour and weekly tracks but not per-model rows", () => {
+  it("marks pace on the 5-hour and weekly tracks but not per-model rows", () => {
     const now = Date.now();
+    const weeklyResetsAt = now + 3.5 * 24 * 60 * 60_000;
     render(
       <ContentApp
         settings={settings}
@@ -216,10 +209,10 @@ describe("ContentApp", () => {
           source: "real",
           capturedAt: now,
           percentageUsed: 12,
-          // 2.5h into the 5-hour window, 3.5 days into the week: both halfway.
+          // 2.5h into the 5-hour window: halfway.
           sessionResetsAt: now + 150 * 60_000,
           weeklyAllModelsPercentageUsed: 4,
-          weeklyAllModelsResetsAt: now + 3.5 * 24 * 60 * 60_000,
+          weeklyAllModelsResetsAt: weeklyResetsAt,
           weeklyScopedLimits: [{ modelLabel: "Fable", percentageUsed: 0, resetText: "resets in 6d" }],
         }}
       />,
@@ -231,7 +224,16 @@ describe("ContentApp", () => {
       const marker = track.querySelector<HTMLElement>(".cub-usage-pace");
       return marker ? Math.round(parseFloat(marker.style.left)) : null;
     });
-    expect(lefts).toEqual([50, 50, null]);
+    // The weekly marker sits on the forecast's profile: with nothing learned yet,
+    // the fallback schedule, so where it lands depends on the day the test runs.
+    const weekly = computeWeeklyPacePercent(weeklyResetsAt, now, {
+      mode: "smart",
+      display: settings.weeklyEstimateDisplay,
+      manualWorkDays: settings.weeklyManualWorkDays,
+      manualActiveHoursPerDay: settings.weeklyManualActiveHoursPerDay,
+      manualStartHour: settings.weeklyManualStartHour,
+    })!;
+    expect(lefts).toEqual([50, Math.round(weekly), null]);
   });
 
   it("hides the even-pace markers when pacing is off", () => {
@@ -272,58 +274,6 @@ describe("ContentApp", () => {
     expect(nearLimit()).toBe("true");
     rerender(<ContentApp settings={settings} chatUsage={baseChatUsage} realUsageSnapshot={snapshot(100)} />);
     expect(nearLimit()).toBeNull();
-  });
-
-  it("offers Compact (beta) only past 250K tokens once the cache has expired", () => {
-    const bigChat = (cacheExpiresAt: number | undefined, tokens = 300_000): ChatUsage => ({
-      ...baseChatUsage,
-      estimatedTokens: tokens,
-      currentContextTokens: tokens,
-      cacheExpiresAt,
-    });
-    const compact = () => screen.queryByRole("button", { name: /Compact this chat/ });
-    const beta = { ...settings, betaCompactButton: true };
-
-    const { rerender } = render(<ContentApp settings={beta} chatUsage={bigChat(Date.now() - 1_000)} />);
-    expect(compact()).toBeInTheDocument();
-
-    rerender(<ContentApp settings={beta} chatUsage={bigChat(Date.now() + 60_000)} />);
-    expect(compact()).toBeNull();
-    rerender(<ContentApp settings={beta} chatUsage={bigChat(Date.now() - 1_000, 200_000)} />);
-    expect(compact()).toBeNull();
-    rerender(<ContentApp settings={beta} chatUsage={bigChat(undefined)} />);
-    expect(compact()).toBeNull();
-    rerender(<ContentApp settings={settings} chatUsage={bigChat(Date.now() - 1_000)} />);
-    expect(compact()).toBeNull();
-  });
-
-  it("asks Claude to update the chat's title for the new chat", () => {
-    const original = document.title;
-    document.title = "Oaxaca radish festival practice - Claude";
-    expect(currentChatTitle()).toBe("Oaxaca radish festival practice");
-    expect(buildCompactPrompt(currentChatTitle())).toMatch(
-      /Keep it concise\. Begin with a title for the new chat on its own line: this chat is called “Oaxaca radish festival practice”, so update that title/,
-    );
-    // No chat name (a new chat's tab just says Claude): ask for a fresh title.
-    document.title = "Claude";
-    expect(currentChatTitle()).toBeNull();
-    expect(buildCompactPrompt(null)).toMatch(/Begin with a short title for the new chat/);
-    document.title = original;
-  });
-
-  it("shows Compact when the cache lapses while the chat is open", () => {
-    vi.useFakeTimers();
-    const chat: ChatUsage = {
-      ...baseChatUsage,
-      currentContextTokens: 300_000,
-      cacheExpiresAt: Date.now() + 30_000,
-    };
-    render(<ContentApp settings={{ ...settings, betaCompactButton: true }} chatUsage={chat} />);
-    expect(screen.queryByRole("button", { name: /Compact this chat/ })).toBeNull();
-    act(() => {
-      vi.advanceTimersByTime(31_000);
-    });
-    expect(screen.getByRole("button", { name: /Compact this chat/ })).toBeInTheDocument();
   });
 
   it("fills the bar from the Fable weekly-scoped limit when barMetric is weekly_fable", () => {
@@ -538,37 +488,5 @@ describe("ContentApp", () => {
     );
 
     expect(screen.getByText("100% at reset")).toHaveAttribute("data-kind", "bad");
-  });
-});
-
-describe("CacheTimer", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("uses the exact cache expiry when available", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-05-25T12:00:00.000Z"));
-
-    render(<CacheTimer cacheExpiresAt={Date.now() + 90_000} fallbackStartedAt={Date.now() - 30_000} />);
-
-    expect(screen.getByRole("timer")).toHaveAttribute("aria-label", "Prompt cache expires in 1:30");
-    expect(screen.getByText("1:30")).toBeInTheDocument();
-  });
-
-  it("falls back to the stop-button timer when no exact expiry is available", () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-05-25T12:00:00.000Z"));
-
-    render(<CacheTimer fallbackStartedAt={Date.now() - 30_000} />);
-
-    expect(screen.getByRole("timer")).toHaveAttribute("aria-label", "Prompt cache expires in 4:30");
-    expect(screen.getByText("4:30")).toBeInTheDocument();
-  });
-
-  it("shows a placeholder when no timer source is available", () => {
-    render(<CacheTimer />);
-
-    expect(screen.getByRole("status")).toHaveTextContent("cache unknown");
   });
 });

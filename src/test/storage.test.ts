@@ -6,7 +6,6 @@ import {
   containsUnsafeConversationFields,
   getClaudeLanguage,
   getDailyModelHistory,
-  getPrompts,
   getStorage,
   getUsageHistory,
   isExtensionContextInvalidatedError,
@@ -76,13 +75,10 @@ describe("storage helpers", () => {
     const state = await getStorage(createAdapter());
     expect(state.settings).toEqual({
       showOverlay: true,
-      mode: "compact",
       barMetric: "session",
-      ringTarget: "context",
       showBar: true,
       showBarLabel: false,
       showWheel: true,
-      showWheelLabel: false,
       contextDisplay: "ring",
       showPace: true,
       showMessageRail: true,
@@ -98,10 +94,6 @@ describe("storage helpers", () => {
       threadSidebar: false,
       threadSidebarSort: "edited",
       threadAutoSettle: "1d",
-      betaLearnedPace: false,
-      betaCompactButton: false,
-      legacyPromptClipboard: false,
-      legacyCacheTimer: false,
     });
     expect(state.dailyUsage.messagesUsed).toBe(0);
     expect(state.chatUsage.estimatedTokens).toBe(0);
@@ -109,38 +101,51 @@ describe("storage helpers", () => {
   });
 
   it("migrates the removed \"design\" metric to weekly", async () => {
-    const adapter = createAdapter({ settings: { barMetric: "design", ringTarget: "design" } });
+    const adapter = createAdapter({ settings: { barMetric: "design" } });
     const state = await getStorage(adapter);
     expect(state.settings.barMetric).toBe("weekly");
-    // The ring is now context-only, so any stored ring metric normalizes to context.
-    expect(state.settings.ringTarget).toBe("context");
   });
 
-  it("moves the prompt clipboard to Legacy, off, even for people who had it on", async () => {
+  it("drops the removed clipboard, cache timer and Compact switches, leaving saved prompts alone", async () => {
     const saved = [{ id: "a", title: "Review", content: "Review this", createdAt: 1 }];
-    const adapter = createAdapter({ settings: { showClipboard: true }, prompts: saved });
-    const state = await getStorage(adapter);
-    expect(state.settings.legacyPromptClipboard).toBe(false);
-    expect("showClipboard" in state.settings).toBe(false);
-    // Writing settings drops the old field; saved prompts stay for anyone who
-    // turns the clipboard back on.
+    const adapter = createAdapter({
+      settings: {
+        showClipboard: true,
+        showCacheTimer: true,
+        legacyPromptClipboard: true,
+        legacyCacheTimer: true,
+        betaCompactButton: true,
+      },
+      prompts: saved,
+    });
+    const { settings } = await getStorage(adapter);
+    for (const key of ["showClipboard", "showCacheTimer", "legacyPromptClipboard", "legacyCacheTimer", "betaCompactButton"]) {
+      expect(settings).not.toHaveProperty(key);
+    }
     await updateSettings({ showBar: true }, adapter);
-    expect("showClipboard" in (adapter.data.settings as object)).toBe(false);
-    expect(await getPrompts(adapter)).toEqual(saved);
+    expect(adapter.data.settings).not.toHaveProperty("legacyPromptClipboard");
+    expect(adapter.data.prompts).toEqual(saved);
   });
 
-  it("moves the cache timer to Legacy, off, even for people who had it on", async () => {
-    const adapter = createAdapter({ settings: { showCacheTimer: true } });
-    const state = await getStorage(adapter);
-    expect(state.settings.legacyCacheTimer).toBe(false);
-    expect("showCacheTimer" in state.settings).toBe(false);
+  it("drops the beta learned pace switch; the weekly marker always follows the learned week", async () => {
+    const adapter = createAdapter({ settings: { betaLearnedPace: true } });
+    const { settings } = await getStorage(adapter);
+    expect(settings).not.toHaveProperty("betaLearnedPace");
+
+    await updateSettings({ showPace: true }, adapter);
+    expect(adapter.data.settings).not.toHaveProperty("betaLearnedPace");
   });
 
-  it("normalizes the ring to the context window indicator", async () => {
-    const adapter = createAdapter({ settings: { ringTarget: "session", showWheelLabel: true } });
-    const state = await getStorage(adapter);
-    expect(state.settings.ringTarget).toBe("context");
-    expect(state.settings.showWheelLabel).toBe(false);
+  it("drops the unused overlay mode and the wheel's metric and label", async () => {
+    const adapter = createAdapter({ settings: { mode: "expanded", ringTarget: "session", showWheelLabel: true } });
+    const { settings } = await getStorage(adapter);
+    expect(settings).not.toHaveProperty("mode");
+    expect(settings).not.toHaveProperty("ringTarget");
+    expect(settings).not.toHaveProperty("showWheelLabel");
+
+    await updateSettings({ showPace: true }, adapter);
+    expect(adapter.data.settings).not.toHaveProperty("mode");
+    expect(adapter.data.settings).not.toHaveProperty("ringTarget");
   });
 
   it("honors stored bar and navigator toggles instead of forcing defaults", async () => {
@@ -175,7 +180,7 @@ describe("storage helpers", () => {
     expect(state.settings.resetBannerScope).toBe("claude");
 
     // The next write persists the cleaned-up object.
-    await updateSettings({ mode: "expanded" }, adapter);
+    await updateSettings({ showPace: true }, adapter);
     expect(adapter.data.settings).not.toHaveProperty("weeklyPaceMode");
   });
 
@@ -206,7 +211,7 @@ describe("storage helpers", () => {
     expect(settings).not.toHaveProperty("language");
     expect(settings.showOverlay).toBe(false);
 
-    await updateSettings({ mode: "expanded" }, adapter);
+    await updateSettings({ showPace: true }, adapter);
     expect(adapter.data.settings).not.toHaveProperty("language");
   });
 
@@ -217,17 +222,14 @@ describe("storage helpers", () => {
   });
 
   it("merges settings", async () => {
-    const adapter = createAdapter({ settings: { showOverlay: false, mode: "compact" } });
-    const settings = await updateSettings({ mode: "expanded" }, adapter);
+    const adapter = createAdapter({ settings: { showOverlay: false, showBar: true } });
+    const settings = await updateSettings({ showBar: false }, adapter);
     expect(settings).toEqual({
       showOverlay: false,
-      mode: "expanded",
       barMetric: "session",
-      ringTarget: "context",
-      showBar: true,
+      showBar: false,
       showBarLabel: false,
       showWheel: true,
-      showWheelLabel: false,
       contextDisplay: "ring",
       showPace: true,
       showMessageRail: true,
@@ -243,10 +245,6 @@ describe("storage helpers", () => {
       threadSidebar: false,
       threadSidebarSort: "edited",
       threadAutoSettle: "1d",
-      betaLearnedPace: false,
-      betaCompactButton: false,
-      legacyPromptClipboard: false,
-      legacyCacheTimer: false,
     });
     expect(adapter.data.settings).toEqual(settings);
   });
