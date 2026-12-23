@@ -36,6 +36,14 @@ const mutationFor = (target: Node, addedNodes: Node[] = [], removedNodes: Node[]
   }) as unknown as MutationRecord;
 
 describe("content lifecycle helpers", () => {
+  it("ignores the feature tour's own animations", () => {
+    const tour = document.createElement("div");
+    tour.id = "claude-usage-bar-tour";
+    const card = tour.appendChild(document.createElement("div"));
+
+    expect(mutationsContainPageChanges([mutationFor(card, [document.createElement("span")])])).toBe(false);
+  });
+
   it("ignores mutations that only add or remove extension-owned nodes", () => {
     const composer = document.createElement("div");
     const host = document.createElement("div");

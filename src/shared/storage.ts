@@ -69,7 +69,7 @@ export const DEFAULT_SETTINGS: Settings = {
   barMetric: "session",
   ringTarget: "context",
   showBar: true,
-  showBarLabel: false,
+  showBarLabel: true,
   showWheel: true,
   showWheelLabel: false,
   contextDisplay: "ring",

@@ -79,7 +79,7 @@ describe("storage helpers", () => {
       barMetric: "session",
       ringTarget: "context",
       showBar: true,
-      showBarLabel: false,
+      showBarLabel: true,
       showWheel: true,
       showWheelLabel: false,
       contextDisplay: "ring",
@@ -102,6 +102,11 @@ describe("storage helpers", () => {
     expect(state.dailyUsage.messagesUsed).toBe(0);
     expect(state.chatUsage.estimatedTokens).toBe(0);
     expect(state.weeklyUsageMetrics.confidence).toBe("learning");
+  });
+
+  it("keeps the bar's percentage off for someone who had turned it off", async () => {
+    const state = await getStorage(createAdapter({ settings: { showBarLabel: false } }));
+    expect(state.settings.showBarLabel).toBe(false);
   });
 
   it("migrates the removed \"design\" metric to weekly", async () => {
@@ -202,7 +207,7 @@ describe("storage helpers", () => {
       barMetric: "session",
       ringTarget: "context",
       showBar: true,
-      showBarLabel: false,
+      showBarLabel: true,
       showWheel: true,
       showWheelLabel: false,
       contextDisplay: "ring",

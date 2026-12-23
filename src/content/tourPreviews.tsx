@@ -8,7 +8,7 @@ import { CacheTimer } from "./ContentApp";
 
 const CACHE_TTL_MS = 5 * 60_000;
 
-const prefersReducedMotion = (): boolean =>
+export const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 // A chat header with the real cache timer in it, counting down from five
@@ -103,6 +103,8 @@ export const ThreadViewPreview = () => {
   ];
   const showFresh = phase !== "idle";
   const freshCard = phase === "started" || phase === "working" || phase === "done";
+  // A settled card keeps its done look while it folds away.
+  const finished = phase === "done" || phase === "settled";
   const settledCount = others.length - 1 + (phase === "settled" ? 1 : 0);
   const steps: [ThreadPhase, string][] = [
     ["started", t("tourThreadStepStart", "Started")],
@@ -138,15 +140,15 @@ export const ThreadViewPreview = () => {
               <span className="cub-tour-thread-meta">
                 <ChatChip />
                 <span>{t("threadKindChat", "Chat")}</span>
-                <span className="cub-tour-thread-when" data-state={phase === "done" ? "done" : "working"}>
-                  {phase === "done" ? <Check /> : <Spinner />}
-                  {phase === "done"
+                <span className="cub-tour-thread-when" data-state={finished ? "done" : "working"}>
+                  {finished ? <Check /> : <Spinner />}
+                  {finished
                     ? t("threadStatusDone", "Done")
                     : t("threadWorkingFor", "Working $1", t("threadAgoSeconds", "$1s", workingFor))}
                 </span>
               </span>
               <span className="cub-tour-thread-title">{fresh}</span>
-              {phase === "done" && (
+              {finished && (
                 <span className="cub-tour-thread-settle">
                   <Check />
                   {t("threadSettle", "Settle")}
