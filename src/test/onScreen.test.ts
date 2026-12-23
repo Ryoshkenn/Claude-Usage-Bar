@@ -38,6 +38,14 @@ describe("isShownOnScreen", () => {
     expect(isShownOnScreen(composer)).toBe(true);
   });
 
+  it("is still shown while the tour marks <body> with a class of ours", () => {
+    const { composer, card, bar } = setup();
+    document.body.classList.add("cub-tour-bar-open");
+    document.elementsFromPoint = () => [bar, card, composer, document.body];
+    expect(isShownOnScreen(composer)).toBe(true);
+    document.body.classList.remove("cub-tour-bar-open");
+  });
+
   it("is hidden under a doc panel drawn over it, though it keeps its box", () => {
     const { composer, card, doc } = setup();
     document.elementsFromPoint = () => [doc, card, composer, document.body];

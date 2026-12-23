@@ -7,8 +7,10 @@
 // the viewport) and count it as shown when any lands inside it; a menu over one
 // side doesn't hide it. Our own overlays (the bar and its panels, the tour, the
 // message rail, anything else `cub-`) can sit over it and don't count as
-// covering it.
-const OWN_OVERLAY_SELECTOR = '#claude-usage-bar-root, #claude-usage-bar-tour, [id^="cub-"], [class*="cub-"]';
+// covering it. Not <body>, though: the tour puts a `cub-` class on it, which
+// would make the whole page ours and nothing on it ever shown.
+const OWN_OVERLAY_SELECTOR =
+  '#claude-usage-bar-root, #claude-usage-bar-tour, [id^="cub-"], [class*="cub-"]:not(body)';
 
 export const isShownOnScreen = (el: HTMLElement): boolean => {
   const rect = el.getBoundingClientRect();

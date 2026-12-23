@@ -1164,12 +1164,12 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   pointer-events: none;
 }
 
-/* Full-screen click blocker; background set via inline style */
+/* Full-screen click blocker. In the tour the spotlight does the dimming; a card
+   on its own (ThreadViewIntro) dims with this one's inline background. */
 .cub-tour-backdrop {
   position: absolute;
   inset: 0;
   pointer-events: all;
-  transition: background 200ms ease;
 }
 
 /* Interactive step: let clicks pass through the backdrop so users can
@@ -1178,30 +1178,51 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   pointer-events: none;
 }
 
-/* Spotlight: punches a bright hole through the dim overlay.
+/* Spotlight: punches a bright hole through the dim overlay. It's always there —
+   closed to a point when a step has no target — so it's the tour's only dimming
+   and never doubles up or drops out between steps. The ring is a layer of its
+   own (::before) so it can fade while the dimming stays.
    Dark mode uses Claude's off-white as the aura glow;
    light mode uses Claude's grey-brown primary text color. */
 .cub-tour-spotlight {
   position: absolute;
   border-radius: 8px;
   pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.52);
+}
+
+.cub-tour-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
   box-shadow:
     0 0 0 3px rgba(245, 245, 241, 0.45),
-    0 0 12px 4px rgba(245, 245, 241, 0.15),
-    0 0 0 9999px rgba(0, 0, 0, 0.52);
+    0 0 12px 4px rgba(245, 245, 241, 0.15);
+  transition: opacity 200ms ease;
+}
+
+.cub-tour-spotlight--closed::before {
+  opacity: 0;
+}
+
+/* Only from step to step; a target that moves is followed without lag. */
+.cub-tour-spotlight--glide {
   transition:
     top 340ms cubic-bezier(0.4, 0, 0.2, 1),
     left 340ms cubic-bezier(0.4, 0, 0.2, 1),
     width 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    height 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 200ms ease;
+    height 340ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .cub-tour-light .cub-tour-spotlight {
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.38);
+}
+
+.cub-tour-light .cub-tour-spotlight::before {
   box-shadow:
     0 0 0 3px rgba(80, 78, 72, 0.4),
-    0 0 12px 4px rgba(80, 78, 72, 0.12),
-    0 0 0 9999px rgba(0, 0, 0, 0.38);
+    0 0 12px 4px rgba(80, 78, 72, 0.12);
 }
 
 /* Tour card */
@@ -1215,18 +1236,20 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   padding: 18px 18px 16px;
   pointer-events: all;
   box-sizing: border-box;
-  transition:
-    top 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    left 340ms cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 200ms ease;
+  transition: opacity 200ms ease;
 }
 
-/* Fade-out state during page navigation */
-.cub-tour-fading .cub-tour-spotlight,
+/* Between steps: the card fades out where it was and in where it's going, so its
+   new text, size and place are never seen changing. */
 .cub-tour-fading .cub-tour-card,
 .cub-tour-fading .cub-tour-demo-rail {
   opacity: 0;
-  transition: opacity 180ms ease;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.cub-tour-fading .cub-tour-card button {
+  pointer-events: none;
 }
 
 /* Entry animation for fake rail markers */
@@ -1237,6 +1260,19 @@ body.cub-tour-bar-open .cub-usage-tooltip {
 
 .cub-tour-demo-rail .cub-message-rail-marker {
   animation: cub-rail-dot-in 250ms ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cub-tour-card,
+  .cub-tour-spotlight,
+  .cub-tour-spotlight::before,
+  .cub-tour-fading .cub-tour-card,
+  .cub-tour-fading .cub-tour-demo-rail {
+    transition: none;
+  }
+  .cub-tour-demo-rail .cub-message-rail-marker {
+    animation: none;
+  }
 }
 
 /* Arrow pointer */
@@ -1554,6 +1590,7 @@ body.cub-tour-bar-open .cub-usage-tooltip {
   align-items: center;
   gap: 4px;
   margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

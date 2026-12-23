@@ -4,6 +4,7 @@ const EXTENSION_NODE_SELECTOR = [
   "#claude-usage-bar-root",
   "#claude-cache-timer-host",
   "#claude-user-message-rail",
+  "#claude-usage-bar-tour",
   "#cub-settings-panel",
   "#cub-thread-settled-toggle",
   "#cub-thread-nav-toggle",

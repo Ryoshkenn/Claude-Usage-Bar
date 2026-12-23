@@ -120,6 +120,7 @@ export const openSettingsOverlay = (): void => {
 };
 
 export const closeSettingsOverlay = (): void => {
+  openingUntil = 0;
   if (!isSettingsOverlayOpen()) return;
   document.dispatchEvent(
     new KeyboardEvent("keydown", {
@@ -144,6 +145,18 @@ let navLi: HTMLLIElement | null = null;
 // never by the URL, so we never navigate to a fake /settings route that would
 // expose Claude's old settings page behind the overlay.
 let panelActive = false;
+
+// While we're opening settings ourselves (until this time), the overlay going
+// away isn't someone closing it: Claude opens a skeleton dialog, then swaps in
+// the real one, and its sections load after that. Our panel stays wanted and is
+// put back in whichever container ends up on screen.
+let openingUntil = 0;
+const OPEN_TIMEOUT_MS = 6_000;
+const OPEN_POLL_MS = 50;
+// How long the panel has to stay put before the overlay counts as open.
+const OPEN_SETTLE_MS = 350;
+// A late swap after that is still ours to recover from for this long.
+const OPEN_GRACE_MS = 1_500;
 
 // Claude's nav-button class strings, copied exactly from the DOM. The base set
 // is shared by every item; the active/inactive sets toggle per current route.
@@ -308,6 +321,7 @@ const activatePanel = () => {
 };
 
 const deactivatePanel = () => {
+  openingUntil = 0;
   panelActive = false;
   unmountPanel();
   updateNavActiveState();
@@ -319,7 +333,7 @@ const syncSettingsPanel = () => {
     // Overlay closed/dismissed — its DOM is gone. Drop all refs so reopening
     // starts clean (panel inactive, nav re-injected fresh).
     teardownPanel();
-    panelActive = false;
+    if (Date.now() >= openingUntil) panelActive = false;
     navLi = null;
     return;
   }
@@ -1100,17 +1114,29 @@ const SettingsPage = () => {
 // ── Init ─────────────────────────────────────────────────────────────────────
 
 // Open the overlay (if needed) and make our panel its active section. Used by
-// the in-bar settings shortcut and the onboarding tour. Polls for the overlay
-// to mount after the shortcut fires, then activates.
+// the in-bar settings shortcut and the onboarding tour. Resolves once the panel
+// has stayed on screen for a moment, so callers can point at things in it; or
+// when it's given up on, or closed meanwhile.
 export const openUsageBarSettings = async (): Promise<void> => {
-  if (!isSettingsOverlayOpen()) {
-    openSettingsOverlay();
-    for (let i = 0; i < 25 && !isSettingsOverlayOpen(); i++) {
-      await new Promise((r) => setTimeout(r, 60));
+  const deadline = Date.now() + OPEN_TIMEOUT_MS;
+  openingUntil = deadline;
+  panelActive = true;
+  openSettingsOverlay();
+
+  let shown: HTMLElement | null = null;
+  let shownAt = 0;
+  // openingUntil is cleared by closing settings or picking another section.
+  while (openingUntil > 0 && Date.now() < deadline) {
+    syncSettingsPanel();
+    const panel = isSettingsOverlayOpen() ? panelEl : null;
+    if (panel !== shown) {
+      shown = panel;
+      shownAt = Date.now();
     }
+    if (shown && Date.now() - shownAt >= OPEN_SETTLE_MS) break;
+    await new Promise((r) => setTimeout(r, OPEN_POLL_MS));
   }
-  injectNavItem();
-  activatePanel();
+  if (openingUntil > 0) openingUntil = shown ? Date.now() + OPEN_GRACE_MS : 0;
 };
 
 // The overlay opens as a modal with no URL change, so a debounced refresh tick
@@ -1135,6 +1161,15 @@ export const initSettingsPage = () => {
 
   const observer = new MutationObserver(scheduleSync);
   observer.observe(document.body, { childList: true, subtree: true });
+
+  // Escape is someone closing settings, even while we're still opening them.
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape") openingUntil = 0;
+    },
+    true,
+  );
 
   // Clicking any settings nav item other than ours deactivates our panel and
   // lets Claude show its own section. Delegated + capture so it survives

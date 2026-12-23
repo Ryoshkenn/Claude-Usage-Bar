@@ -1,6 +1,6 @@
 import { act } from "@testing-library/react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { initSettingsPage, tickSettingsPage } from "../content/settingsPage";
+import { closeSettingsOverlay, initSettingsPage, openUsageBarSettings, tickSettingsPage } from "../content/settingsPage";
 
 // Claude's settings modal as of Oct 2026: grouped <ul>s of
 // <li data-testid="…-settings"><button><icon/><span truncate>Label</span></button>,
@@ -88,5 +88,58 @@ describe("settings nav item", () => {
     expect(ourItem()!.hasAttribute("aria-current")).toBe(false);
     expect(nav.hasAttribute("data-cub-panel-active")).toBe(false);
     expect(document.getElementById("cub-settings-panel")).toBeNull();
+  });
+});
+
+describe("openUsageBarSettings", () => {
+  const panel = () => document.getElementById("cub-settings-panel");
+  const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    closeSettingsOverlay();
+    vi.useRealTimers();
+  });
+
+  it("keeps our panel when Claude swaps its settings dialog while it loads", async () => {
+    const done = vi.fn();
+    void openUsageBarSettings().then(done);
+    await wait(100);
+    mountSettingsModal();
+    await wait(150);
+    expect(panel()).not.toBeNull();
+
+    // The first dialog goes, and for a moment there's none.
+    document.body.innerHTML = "";
+    await wait(100);
+    expect(done).not.toHaveBeenCalled();
+    mountSettingsModal();
+    await wait(500);
+    expect(panel()).not.toBeNull();
+    expect(done).toHaveBeenCalled();
+  });
+
+  it("waits for settings that are slow to load", async () => {
+    void openUsageBarSettings();
+    await wait(3_000);
+    mountSettingsModal();
+    await wait(500);
+    expect(panel()).not.toBeNull();
+  });
+
+  it("lets go when settings are closed, so they reopen on Claude's own section", async () => {
+    void openUsageBarSettings();
+    mountSettingsModal();
+    await wait(200);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    document.body.innerHTML = "";
+    tickSettingsPage();
+    await wait(200);
+    mountSettingsModal();
+    tickSettingsPage();
+    await wait(500);
+    expect(panel()).toBeNull();
   });
 });

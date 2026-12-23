@@ -66,7 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   showOverlay: true,
   barMetric: "session",
   showBar: true,
-  showBarLabel: false,
+  showBarLabel: true,
   showWheel: true,
   contextDisplay: "ring",
   showPace: true,

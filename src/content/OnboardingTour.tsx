@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react
 import { t } from "../shared/i18n";
 import { updateSettings } from "../shared/storage";
 import { closeSettingsOverlay, isSettingsOverlayOpen, openUsageBarSettings } from "./settingsPage";
-import { ThreadViewPreview } from "./tourPreviews";
+import { prefersReducedMotion, ThreadViewPreview } from "./tourPreviews";
+import { keepInViewport } from "./viewportClamp";
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -42,7 +43,6 @@ interface TourStep {
   title: () => string;
   body: () => string;
   forceShowBar?: boolean;
-  postNavDelay?: number;
   scrollIntoView?: boolean;
   allowInteraction?: boolean;
   // Card width; steps with a preview in the card need more room.
@@ -74,7 +74,8 @@ const STEPS: TourStep[] = [
   {
     id: "usageBar",
     navigateTo: "/new",
-    selector: ".cub-meter",
+    // The whole cell, so the percentage beside the bar is lit too.
+    selector: ".cub-bar-cell",
     title: () => t("tourBarTitle", "Usage bar"),
     body: () =>
       t(
@@ -101,7 +102,6 @@ const STEPS: TourStep[] = [
         "tourRailBody",
         "In a chat, these marks on the right edge stand for your messages, and the bright one is where you are. Click any mark to jump to it.",
       ),
-    postNavDelay: 400,
   },
   {
     id: "threadView",
@@ -139,7 +139,6 @@ const STEPS: TourStep[] = [
         "tourPacingBody",
         "Usage Bar learns your 5-hour and weekly usage patterns to estimate your pace. Samples stay in this browser, and no prompts, responses or raw data are stored. Turn pacing off here if you'd rather not.",
       ),
-    postNavDelay: 650,
     scrollIntoView: true,
     allowInteraction: true,
   },
@@ -158,69 +157,93 @@ const STEPS: TourStep[] = [
 
 const PAD = 10;
 const ARROW_H = 9; // height of the CSS arrow pointer
+const EDGE = 8; // least gap between the card and the window's edge
 const CARD_WIDTH = 280;
 const CARD_HEIGHT_APPROX = 210;
 
-// Try to find element with up to maxAttempts retries (250ms each)
-async function findElement(
-  selector: string | null,
-  maxAttempts = 5,
-  cancelRef?: React.MutableRefObject<boolean>,
-): Promise<TargetRect | null> {
+// Kept in step with styles.css: the card's 140ms fade (and a frame or two, so
+// it's fully out before it moves), and the spotlight's glide.
+const CARD_FADE_MS = 175;
+const GLIDE_MS = 340;
+const NAV_SETTLE_MS = 700;
+const OVERLAY_CLOSE_MS = 240;
+const TARGET_POLL_MS = 50;
+const TARGET_TIMEOUT_MS = 1_500;
+const TRACK_INTERVAL_MS = 250;
+
+const measureTarget = (selector: string | null): TargetRect | null => {
+  const el = selector ? document.querySelector<HTMLElement>(selector) : null;
+  if (!el) return null;
+  const { top, left, width, height } = el.getBoundingClientRect();
+  return width > 0 || height > 0 ? { top, left, width, height } : null;
+};
+
+const sameRect = (a: TargetRect | null, b: TargetRect | null): boolean =>
+  a === b ||
+  (a !== null &&
+    b !== null &&
+    Math.abs(a.top - b.top) < 0.5 &&
+    Math.abs(a.left - b.left) < 0.5 &&
+    Math.abs(a.width - b.width) < 0.5 &&
+    Math.abs(a.height - b.height) < 0.5);
+
+// The target's rect once it's on the page and has stopped moving (panels slide
+// in, the bar settles into the composer), or its last one when time runs out.
+async function waitForTarget(selector: string | null, cancelled: () => boolean): Promise<TargetRect | null> {
   if (!selector) return null;
-  for (let i = 0; i < maxAttempts; i++) {
-    const el = document.querySelector<HTMLElement>(selector);
-    if (el) {
-      const r = el.getBoundingClientRect();
-      if (r.width > 0 || r.height > 0) {
-        return { top: r.top, left: r.left, width: r.width, height: r.height };
-      }
-    }
-    if (i < maxAttempts - 1) {
-      await sleep(250);
-      if (cancelRef?.current) return null;
-    }
+  const deadline = Date.now() + TARGET_TIMEOUT_MS;
+  let previous = measureTarget(selector);
+  while (Date.now() < deadline) {
+    await sleep(TARGET_POLL_MS);
+    if (cancelled()) return null;
+    const rect = measureTarget(selector);
+    if (rect && sameRect(rect, previous)) return rect;
+    previous = rect;
   }
-  return null;
+  return previous;
 }
 
-// Compute card position in viewport space (preferring above the target), from
-// the card's measured size.
-function computeCardPos(
-  rect: TargetRect | null,
-  card: { width: number; height: number },
-): { top: number; left: number; arrowSide: "top" | "bottom" | "none"; arrowLeft: number } {
+interface CardPos {
+  top: number;
+  left: number;
+  arrowSide: "top" | "bottom" | "none";
+  arrowLeft: number;
+}
+
+// Compute card position in viewport space, from the card's measured size: above
+// the target if it fits there, else below, else beside it. Only when nothing
+// fits does the card overlap the target.
+export function computeCardPos(rect: TargetRect | null, card: { width: number; height: number }): CardPos {
+  const maxTop = Math.max(EDGE, window.innerHeight - card.height - EDGE);
+  const maxLeft = Math.max(EDGE, window.innerWidth - card.width - EDGE);
+  const clampTop = (top: number) => Math.min(Math.max(EDGE, top), maxTop);
+  const clampLeft = (left: number) => Math.min(Math.max(EDGE, left), maxLeft);
+
   if (!rect) {
     return {
-      top: Math.max(8, (window.innerHeight - card.height) / 2),
-      left: Math.max(8, (window.innerWidth - card.width) / 2),
+      top: clampTop((window.innerHeight - card.height) / 2),
+      left: clampLeft((window.innerWidth - card.width) / 2),
       arrowSide: "none",
       arrowLeft: card.width / 2,
     };
   }
 
-  // Prefer above; fall back to below only if very little space above
-  const spaceAbove = rect.top - PAD;
-  let top: number;
-  let arrowSide: "top" | "bottom";
-  if (spaceAbove >= 80) {
-    top = Math.max(8, rect.top - PAD - ARROW_H - card.height);
-    arrowSide = "bottom";
-  } else {
-    top = rect.top + rect.height + PAD + ARROW_H;
-    arrowSide = "top";
-  }
-
-  // Safety net: keep the card on-screen even if the target is tall or partly
-  // scrolled out of view, so the step is never positioned where it can't be seen.
-  const maxTop = Math.max(8, window.innerHeight - card.height - 8);
-  top = Math.min(Math.max(8, top), maxTop);
-
-  const idealLeft = rect.left + rect.width / 2 - card.width / 2;
-  const left = Math.max(8, Math.min(idealLeft, window.innerWidth - card.width - 8));
+  const left = clampLeft(rect.left + rect.width / 2 - card.width / 2);
   const arrowLeft = Math.max(16, Math.min(rect.left + rect.width / 2 - left, card.width - 16));
 
-  return { top, left, arrowSide, arrowLeft };
+  const above = rect.top - PAD - ARROW_H - card.height;
+  if (above >= EDGE) return { top: above, left, arrowSide: "bottom", arrowLeft };
+  const below = rect.top + rect.height + PAD + ARROW_H;
+  if (below <= maxTop) return { top: below, left, arrowSide: "top", arrowLeft };
+
+  const besideTop = clampTop(rect.top + rect.height / 2 - card.height / 2);
+  const toRight = rect.left + rect.width + PAD + ARROW_H;
+  if (toRight <= maxLeft) return { top: besideTop, left: toRight, arrowSide: "none", arrowLeft };
+  const toLeft = rect.left - PAD - ARROW_H - card.width;
+  if (toLeft >= EDGE) return { top: besideTop, left: toLeft, arrowSide: "none", arrowLeft };
+
+  const roomierAbove = rect.top > window.innerHeight - rect.top - rect.height;
+  return { top: roomierAbove ? EDGE : maxTop, left, arrowSide: "none", arrowLeft };
 }
 
 // Claude marks its theme with data-mode on <html> (older builds: a class,
@@ -280,32 +303,34 @@ interface OnboardingTourProps {
 }
 
 export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
+  // The step asked for, and the one on screen. They differ while the page is
+  // being got ready for the next step; the card is faded out meanwhile, then its
+  // content, its place and the spotlight all change at once.
   const [step, setStep] = useState(0);
+  const [shownStep, setShownStep] = useState(0);
   const [targetRect, setTargetRect] = useState<TargetRect | null>(null);
-  const [fading, setFading] = useState(false);
+  const [cardVisible, setCardVisible] = useState(false);
+  // The spotlight glides from step to step, but sticks to a target that moves.
+  const [gliding, setGliding] = useState(false);
+  const glideUntilRef = useRef(0);
   const light = useLightTheme();
   const [hostOffset, setHostOffset] = useState({ top: 0, left: 0 });
+  const [viewport, setViewport] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }));
   const [demoRailDots, setDemoRailDots] = useState(0);
   const [demoRailActive, setDemoRailActive] = useState(0);
   const [cardSize, setCardSize] = useState({ width: CARD_WIDTH, height: CARD_HEIGHT_APPROX });
-  const cancelRef = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const totalSteps = STEPS.length;
-  const current = STEPS[step];
-  const isLast = step === totalSteps - 1;
-  const cardWidth = Math.min(current.width ?? CARD_WIDTH, window.innerWidth - 16);
+  const current = STEPS[shownStep];
+  const isLast = shownStep === totalSteps - 1;
+  const cardWidth = Math.min(current.width ?? CARD_WIDTH, viewport.width - EDGE * 2);
 
   // Recompute host offset (handles CSS transforms on ancestor elements)
   const syncHostOffset = useCallback(() => {
-    setHostOffset(getHostOffset());
+    const next = getHostOffset();
+    setHostOffset((previous) => (previous.top === next.top && previous.left === next.left ? previous : next));
   }, []);
-
-  useEffect(() => {
-    syncHostOffset();
-    window.addEventListener("resize", syncHostOffset);
-    return () => window.removeEventListener("resize", syncHostOffset);
-  }, [syncHostOffset]);
 
   // The card's real size places it; previews make some steps much taller.
   useLayoutEffect(() => {
@@ -321,94 +346,81 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(el);
     return () => observer?.disconnect();
-  }, [step]);
+  }, [shownStep]);
 
-  // Main step execution effect
+  // Get the page ready for the step, then show it.
   useEffect(() => {
-    cancelRef.current = false;
-    const cancelled = () => cancelRef.current;
+    // Each run has its own flag, so a step that was left can't finish late and
+    // move the spotlight of the one after it.
+    let stale = false;
+    const cancelled = () => stale;
+
+    const moveSpotlight = (rect: TargetRect | null) => {
+      syncHostOffset();
+      setGliding(true);
+      glideUntilRef.current = Date.now() + GLIDE_MS;
+      setTargetRect(rect);
+    };
 
     const runStep = async () => {
       const s = STEPS[step];
 
+      setCardVisible(false);
+      await sleep(CARD_FADE_MS);
+      if (cancelled()) return;
+
+      document.body.classList.toggle("cub-tour-bar-open", Boolean(s.forceShowBar));
+      // Hovering the bar does this; the tour opens the panel without a hover.
+      if (s.forceShowBar) keepInViewport(document.querySelector<HTMLElement>(".cub-usage-tooltip"));
+
       if (s.openSettings) {
         // Settings is a modal overlay opened via Claude's shortcut — not a
         // route. Open it and activate our panel as the visible section.
-        setFading(true);
-        await sleep(180);
-        if (cancelled()) return;
-
-        document.body.classList.remove("cub-tour-bar-open");
+        moveSpotlight(null);
         await openUsageBarSettings();
-
-        await sleep(s.postNavDelay ?? 650);
         if (cancelled()) return;
-
-        syncHostOffset();
-        setFading(false);
       } else {
         // Page step — make sure the settings overlay is dismissed first, so it
         // doesn't sit on top of the page we're about to highlight.
         if (isSettingsOverlayOpen()) {
-          setFading(true);
+          moveSpotlight(null);
           closeSettingsOverlay();
-          await sleep(240);
+          await sleep(OVERLAY_CLOSE_MS);
           if (cancelled()) return;
         }
 
         if (s.navigateTo && window.location.pathname !== s.navigateTo) {
-          setFading(true);
-          await sleep(180);
-          if (cancelled()) return;
-
-          document.body.classList.remove("cub-tour-bar-open");
+          moveSpotlight(null);
           history.pushState(null, "", s.navigateTo);
           window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
-
-          await sleep(s.postNavDelay ?? 700);
+          await sleep(NAV_SETTLE_MS);
           if (cancelled()) return;
         }
-
-        syncHostOffset();
-        setFading(false);
       }
 
-      // Force bar tooltip visible if needed
-      if (s.forceShowBar) {
-        document.body.classList.add("cub-tour-bar-open");
-        await sleep(160);
+      let rect = await waitForTarget(s.selector, cancelled);
+      if (cancelled()) return;
+      if (rect && s.scrollIntoView && s.selector) {
+        // Nothing is lit yet, so there's no scroll to watch: jump straight there.
+        document.querySelector<HTMLElement>(s.selector)?.scrollIntoView({ behavior: "auto", block: "center" });
+        rect = await waitForTarget(s.selector, cancelled);
         if (cancelled()) return;
-      } else {
-        document.body.classList.remove("cub-tour-bar-open");
       }
 
-      // Scroll target into view if requested
-      if (s.scrollIntoView && s.selector) {
-        const el = document.querySelector<HTMLElement>(s.selector);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-          await sleep(400);
-          if (cancelled()) return;
-          syncHostOffset();
-        }
-      }
-
-      // Find element with retries, fall back to fallbackRect
-      const rect =
-        (await findElement(s.selector, 5, cancelRef)) ??
-        (s.fallbackRect?.() ?? null);
-
-      if (!cancelled()) {
-        setTargetRect(rect);
-      }
+      setShownStep(step);
+      moveSpotlight(rect ?? s.fallbackRect?.() ?? null);
+      setCardVisible(true);
     };
 
     void runStep();
 
     return () => {
-      cancelRef.current = true;
+      stale = true;
     };
   }, [step, syncHostOffset]);
+
+  // However the tour ends, the details panel doesn't stay held open.
+  useEffect(() => () => document.body.classList.remove("cub-tour-bar-open"), []);
 
   // Demo message rail: the markers come in one by one, then the bright one
   // moves down them the way it follows you through a chat.
@@ -416,6 +428,11 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
     if (current.id !== "messageRail") {
       setDemoRailDots(0);
       setDemoRailActive(0);
+      return;
+    }
+    if (prefersReducedMotion()) {
+      setDemoRailDots(DEMO_RAIL_MARKERS);
+      setDemoRailActive(DEMO_RAIL_MARKERS - 1);
       return;
     }
     let dots = 0;
@@ -434,53 +451,53 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
     return () => window.clearInterval(id);
   }, [current.id]);
 
-  // Re-measure on resize
+  // Keep to the target when the window changes, something scrolls, or Claude
+  // moves the composer under us. A glide in progress is left to land first.
   useEffect(() => {
-    const remeasure = () => {
-      const s = STEPS[step];
-      const el = s.selector ? document.querySelector<HTMLElement>(s.selector) : null;
-      if (el) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 || r.height > 0) {
-          setTargetRect({ top: r.top, left: r.left, width: r.width, height: r.height });
-          return;
-        }
+    if (step !== shownStep) return;
+    const s = STEPS[shownStep];
+    const find = () => (s.selector ? document.querySelector<HTMLElement>(s.selector) : null);
+    let target = find();
+    const track = () => {
+      if (Date.now() < glideUntilRef.current) return;
+      syncHostOffset();
+      // Claude rebuilt what the target sits in, so it's back where it started.
+      const found = find();
+      if (found && found !== target) {
+        target = found;
+        if (s.scrollIntoView) found.scrollIntoView({ behavior: "auto", block: "center" });
       }
-      if (s.fallbackRect) setTargetRect(s.fallbackRect());
+      const rect = measureTarget(s.selector) ?? s.fallbackRect?.();
+      if (!rect) return;
+      setGliding(false);
+      setTargetRect((previous) => (sameRect(previous, rect) ? previous : rect));
     };
-    window.addEventListener("resize", remeasure);
-    window.addEventListener("scroll", remeasure, true);
+    const onResize = () => {
+      // Centred cards have no target to follow, but still need placing again.
+      setViewport({ width: window.innerWidth, height: window.innerHeight });
+      track();
+    };
+    const id = window.setInterval(track, TRACK_INTERVAL_MS);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", track, true);
     return () => {
-      window.removeEventListener("resize", remeasure);
-      window.removeEventListener("scroll", remeasure, true);
+      window.clearInterval(id);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("scroll", track, true);
     };
-  }, [step]);
+  }, [step, shownStep, syncHostOffset]);
 
-  const dismiss = useCallback(() => {
-    cancelRef.current = true;
-    document.body.classList.remove("cub-tour-bar-open");
-    onComplete();
-  }, [onComplete]);
-
-  const next = () => {
-    if (step < totalSteps - 1) {
-      setTargetRect(null);
-      setStep((s) => s + 1);
-    } else {
-      dismiss();
-    }
-  };
-
-  const prev = () => {
-    if (step > 0) {
-      setTargetRect(null);
-      setStep((s) => s - 1);
-    }
+  const go = (delta: 1 | -1) => {
+    // Still changing steps: a repeated key press would act on the old card.
+    if (step !== shownStep) return;
+    if (step + delta >= totalSteps) onComplete();
+    else setStep(Math.max(0, step + delta));
   };
 
   const choose = (choice: TourChoice, value: boolean) => {
+    if (step !== shownStep) return;
     void updateSettings({ [choice.setting]: value }).catch(() => undefined);
-    next();
+    go(1);
   };
 
   const railRect = getDemoRailRect();
@@ -499,6 +516,8 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
 
   const cardVp = computeCardPos(targetRect, { width: cardWidth, height: cardSize.height });
   // Adjust for host offset so positioning works even when a parent has CSS transforms
+  // With nothing to point at, the spotlight closes to a point behind the card and
+  // goes on dimming the page, so the dimming never blinks between steps.
   const spotlightStyle = targetRect
     ? {
         top: targetRect.top - PAD - hostOffset.top,
@@ -506,7 +525,19 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
         width: targetRect.width + PAD * 2,
         height: targetRect.height + PAD * 2,
       }
-    : null;
+    : {
+        top: viewport.height / 2 - hostOffset.top,
+        left: viewport.width / 2 - hostOffset.left,
+        width: 0,
+        height: 0,
+      };
+  const spotlightClass = [
+    "cub-tour-spotlight",
+    gliding ? "cub-tour-spotlight--glide" : "",
+    targetRect ? "" : "cub-tour-spotlight--closed",
+  ]
+    .filter(Boolean)
+    .join(" ");
   const cardStyle = {
     top: cardVp.top - hostOffset.top,
     left: cardVp.left - hostOffset.left,
@@ -516,7 +547,7 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
   const rootClass = [
     "cub-tour-root",
     light ? "cub-tour-light" : "",
-    fading ? "cub-tour-fading" : "",
+    cardVisible ? "" : "cub-tour-fading",
     current.allowInteraction ? "cub-tour-interactive" : "",
   ]
     .filter(Boolean)
@@ -526,14 +557,9 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
 
   return (
     <div className={rootClass}>
-      {/* Interaction blocker — transparent when spotlight dims things, solid when no target */}
-      <div
-        className="cub-tour-backdrop"
-        style={{ background: spotlightStyle ? "transparent" : "rgba(0,0,0,0.52)" }}
-      />
-      {spotlightStyle && (
-        <div className="cub-tour-spotlight" style={spotlightStyle} />
-      )}
+      {/* Blocks clicks on the page; the spotlight does the dimming. */}
+      <div className="cub-tour-backdrop" />
+      <div className={spotlightClass} style={spotlightStyle} />
       {current.id === "messageRail" && demoRailDots > 0 && (
         <div className={demoRailClass} style={demoRailStyle}>
           {Array.from({ length: demoRailDots }, (_, i) => (
@@ -545,11 +571,13 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
           ))}
         </div>
       )}
+      {/* A region, not a dialog: Claude ignores its settings shortcut while a
+          dialog is up or holds the focus, and the tour opens settings with it. */}
       <div
         ref={cardRef}
         className={`cub-tour-card${current.choice ? " cub-tour-card--choice" : ""}`}
         style={cardStyle}
-        role="dialog"
+        role="region"
         aria-label={t("tourAria", "Feature tour: $1", title)}
       >
         {cardVp.arrowSide === "bottom" && (
@@ -561,21 +589,21 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
         {/* Scrolls when the card is taller than the window (a short window, or
             zoomed in), so its buttons stay reachable; the arrows stay outside. */}
         <div className="cub-tour-card-scroll">
-          <div className="cub-tour-step-count">{t("tourStepCount", "$1 of $2", [step + 1, totalSteps])}</div>
+          <div className="cub-tour-step-count">{t("tourStepCount", "$1 of $2", [shownStep + 1, totalSteps])}</div>
           <div className="cub-tour-title">{title}</div>
           <p className="cub-tour-body">{current.body()}</p>
           {current.id === "threadView" && <ThreadViewPreview />}
           {current.choice && <p className="cub-tour-question">{current.choice.question()}</p>}
           <div className="cub-tour-buttons">
-            <button className="cub-tour-btn-skip" type="button" onClick={dismiss}>
+            <button className="cub-tour-btn-skip" type="button" onClick={onComplete}>
               {t("tourSkip", "Skip")}
             </button>
             <div className="cub-tour-nav">
-              {step > 0 && (
+              {shownStep > 0 && (
                 <button
                   className="cub-tour-btn-back"
                   type="button"
-                  onClick={prev}
+                  onClick={() => go(-1)}
                   aria-label={t("tourBack", "Previous step")}
                 >
                   ←
@@ -591,7 +619,7 @@ export const OnboardingTour = ({ onComplete }: OnboardingTourProps) => {
                   </button>
                 </>
               ) : (
-                <button className="cub-tour-btn-next" type="button" onClick={next}>
+                <button className="cub-tour-btn-next" type="button" onClick={() => go(1)}>
                   {isLast ? t("tourDone", "Done") : t("tourNext", "Next →")}
                 </button>
               )}

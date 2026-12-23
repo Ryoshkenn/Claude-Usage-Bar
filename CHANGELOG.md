@@ -2,6 +2,22 @@
 
 All notable changes since the 1.0.0 Chrome Web Store release are documented here.
 
+## [Unreleased]
+
+### Changed
+- New installs show the percentage beside the usage bar, next to the context ring. Existing choices are kept.
+
+### Fixed
+- Fixed the tour's card swinging through the middle of the page, and the dimming flickering, on every step. The card now fades from one place to the next while the highlight glides, and the settings steps no longer appear in the wrong spot first.
+- Fixed a tour step left early finishing late and moving the next step's highlight.
+- Fixed the tour's pace estimates step not opening settings. Claude now ignores its settings shortcut while a dialog is open, and the tour's card counted as one.
+- Fixed Usage Bar's settings sometimes opening on Claude's own Account page, or not at all, from the tour, the details panel's arrow and the popup. Claude swaps its settings dialog as it loads, and our panel was dropped with the first one.
+- Fixed the usage bar and its details panel disappearing during the tour's steps about them.
+- Fixed the tour's card covering the settings it points at.
+- Fixed the thread view preview flipping from "Done" back to "Working" as its card is settled.
+- The tour's highlight follows its target when the page moves under it, and its motion is off when the system asks for reduced motion.
+- The tour's own animations no longer make Usage Bar re-read the page.
+
 ## [1.8.0] - 2026-12-18
 
 ### Added

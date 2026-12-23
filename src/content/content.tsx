@@ -140,7 +140,7 @@ const readElementLightMode = (element: Element | null): boolean | null => {
 const isOwnElement = (el: Element | null): boolean =>
   !!el &&
   (Boolean(host?.contains(el)) ||
-    el.closest?.('#claude-usage-bar-root, [class*="cub-"]') != null);
+    el.closest?.('#claude-usage-bar-root, [class*="cub-"]:not(body)') != null);
 
 const readComputedLightMode = (): boolean | null => {
   const selectors = [

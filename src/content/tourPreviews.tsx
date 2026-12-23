@@ -5,7 +5,7 @@ import { t } from "../shared/i18n";
 // before it's switched on. They draw nothing from the page: titles and times
 // are made up.
 
-const prefersReducedMotion = (): boolean =>
+export const prefersReducedMotion = (): boolean =>
   typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 
@@ -75,6 +75,8 @@ export const ThreadViewPreview = () => {
   const showFresh = phase !== "idle";
   const freshCard = phase === "started" || phase === "working" || phase === "done";
   const todayCount = 2 + (phase === "settled" ? 1 : 0);
+  // A settled card keeps its done look while it folds away.
+  const finished = phase === "done" || phase === "settled";
   const steps: [ThreadPhase, string][] = [
     ["started", t("tourThreadStepStart", "Started")],
     ["working", t("threadStatusWorking", "Working")],
@@ -113,15 +115,15 @@ export const ThreadViewPreview = () => {
               data-state={phase}
             >
               <span className="cub-tour-thread-meta">
-                <span className="cub-tour-thread-when" data-state={phase === "done" ? "done" : "working"}>
-                  {phase === "done" ? <Check /> : <Spinner />}
-                  {phase === "done"
+                <span className="cub-tour-thread-when" data-state={finished ? "done" : "working"}>
+                  {finished ? <Check /> : <Spinner />}
+                  {finished
                     ? t("threadStatusDone", "Done")
                     : t("threadWorkingFor", "Working $1", t("threadAgoSeconds", "$1s", workingFor))}
                 </span>
               </span>
               <span className="cub-tour-thread-title">{fresh}</span>
-              {phase === "done" && (
+              {finished && (
                 <span className="cub-tour-thread-settle">
                   <Check />
                   {t("threadSettle", "Settle")}
